@@ -3,16 +3,66 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runBo } from './bo-model.mjs';
 import { runOneUniverse, newOneLog, updateOneLog, oneRecord, renderOneLatest, ONE_CFG } from './one-scan.mjs';
+import { parseOneLog, diffOne } from './one-parity.mjs';
 
-// 300 quiet bars around 10 (a 1% daily range), then the given closes.
-function bars(tail) {
+// 300 quiet bars around 10 (a 1% daily range), then the given tail: a close, or { close, high } for a custom bar.
+function bars(tail, { volume = 1000 } = {}) {
   const out = [];
   let t = Date.UTC(2020, 0, 1) / 1000;
-  const push = (c) => { const d = new Date(t * 1000).toISOString().slice(0, 10); out.push({ time: t, date: d, open: c, high: c * 1.005, low: c * 0.995, close: c, volume: 1000 }); t += 86400; };
+  const push = (x) => {
+    const c = typeof x === 'number' ? x : x.close, h = typeof x === 'number' ? c * 1.005 : x.high;
+    out.push({ time: t, date: new Date(t * 1000).toISOString().slice(0, 10), open: c, high: h, low: c * 0.995, close: c, volume });
+    t += 86400;
+  };
   for (let i = 0; i < 300; i++) push(10 + 0.05 * Math.sin(i / 3));
-  for (const c of tail) push(c);
+  for (const x of tail) push(x);
   return out;
 }
+const flat = (n, c) => Array.from({ length: n }, () => c);
+
+test('exit bar does not reopen: a breakout on the bar the position closes is not taken', () => {
+  // entry at 10.5 (bar 300), flat until the 120-bar cap (bar 420), whose close 10.6 is also a first close above the 120-day high
+  const b = bars([10.5, ...flat(119, 10.5), 10.6, 10.6]);
+  const rows = runBo('AAA', b, ONE_CFG, { live: true });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].reason, 'Time');
+  assert.equal(rows[0].close, b[420].date);
+  assert.ok(!rows.some((r) => r.open === b[420].date), 'nothing opens on the exit bar');
+  assert.ok(!rows.openPos || rows.openPos.open !== b[420].date);
+});
+
+test('stop wins over target on the same bar', () => {
+  const rows = runBo('AAA', bars([10.5, { close: 10.0, high: 11.0 }, 10.0, 10.0]), ONE_CFG, { live: true });
+  assert.equal(rows[0].reason, 'Stop');
+  assert.equal(rows[0].targetHit, false);
+});
+
+test('target on the 120th bar sells the rest at that close', () => {
+  const rows = runBo('AAA', bars([10.5, ...flat(119, 10.5), { close: 10.55, high: 11.0 }, 10.55]), ONE_CFG, { live: true });
+  assert.equal(rows[0].reason, 'Target, then Time');
+  assert.equal(rows[0].bars, 120);
+  assert.equal(rows[0].targetHit, true);
+});
+
+test('no volume, no signal', () => {
+  const rows = runBo('AAA', bars([10.5, 10.6], { volume: NaN }), ONE_CFG, { live: true });
+  assert.equal(rows.length, 0);
+  assert.equal(rows.openPos, null);
+});
+
+test('parseOneLog reads the ONE line of the Pine Logs export', () => {
+  const text = 'Date,Message\n2026-11-29 15:00,"ONE,COMI,1D,2026-10-01 00:00,2026-11-05 00:00,BO,100.5,94.5,106.5,1,Target+Trail,103.25,2.437"\n2026-11-29 15:00,"TRADE,PB,COMI,1D,x"\n';
+  const [t] = parseOneLog(text);
+  assert.deepEqual(t, { symbol: 'COMI', open: '2026-10-01', close: '2026-11-05', src: 'BO', entry: 100.5, stop: 94.5, target: 106.5, targetHit: true, reason: 'Target, then Trail', exit: 103.25, pnl: 2.437 });
+  assert.equal(parseOneLog(text).length, 1);
+});
+
+test('diffOne matches by open date and reports differences', () => {
+  const a = { symbol: 'X', open: '2026-01-01', close: '2026-02-01', src: 'BO', entry: 10, stop: 9, target: 11, targetHit: true, reason: 'Stop', exit: 9, pnl: -10.3 };
+  const r = diffOne([a, { ...a, open: '2026-03-01' }], [{ ...a }, { ...a, open: '2026-04-01' }], () => {});
+  assert.deepEqual([r.matched, r.onlyTv, r.onlyPort, r.mismatched], [1, 1, 1, 0]);
+  assert.equal(diffOne([a], [{ ...a, exit: 9.5 }], () => {}).mismatched, 1);
+});
 
 test('live mode: a breakout on the last bar is an open position with target and stop at 3 ATR', () => {
   const b = bars([10.5]);
