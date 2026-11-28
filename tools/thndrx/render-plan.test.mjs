@@ -7,6 +7,8 @@ import { defaultValues, resolveConfig } from './inputs.mjs';
 import { PINE_COLORS, colorNew } from './colors.mjs';
 import { makeBars } from './test-bars.mjs';
 import { buildRenderPlan, priceRange, applyPineCaps, anchorBar, withTransp, futureTime, targetLabelText } from './render-plan.mjs';
+import { runBo } from '../backtest/bo-model.mjs';
+import { ONE_CFG } from '../backtest/one-scan.mjs';
 
 const wave = (n) => Array.from({ length: n }, (_, i) => +(100 + 20 * Math.sin(i / 9) + 8 * Math.sin(i / 3.1) + 0.02 * i).toFixed(4));
 const bars = makeBars(wave(500));
@@ -637,4 +639,29 @@ test('VLMRA daily matches engine trades', { skip: !dataDir }, () => {
     }
     assert.ok(plan.boxes.length > 0 && plan.lines.length > 0 && plan.labels.length > 0);
   }
+});
+
+// ---- Preset: EGX Daily · One Position (the one-position model, tools/backtest/bo-model.mjs) ----
+const ONE_VALUES = { ...defaultValues(), presetInput: 'EGX Daily · One Position' };
+// A steady uptrend: 5 one-position trades, 4 of them through the target, 1 stopped.
+const oneBars = makeBars(Array.from({ length: 900 }, (_, i) => +(100 + 0.2 * i + 10 * Math.sin(i / 13) + 5 * Math.sin(i / 2.3)).toFixed(4)));
+const oneKeysOf = (plan) => [...plan.lines, ...plan.labels, ...plan.boxes].map((x) => x.key);
+
+test('One Position preset draws only the one position, one result label per closed trade', () => {
+  const plan = buildRenderPlan(oneBars, ONE_VALUES, ctx);
+  const keys = oneKeysOf(plan);
+  assert.ok(!keys.some((k) => /^(trade|res):(PB|TR):/.test(k)), 'no pullback or trailing trade items');
+  const res = runEngine(oneBars, resolveConfig(ONE_VALUES).engineCfg, { symbol: ctx.symbol, mintick: ctx.mintick });
+  const longs = res.opens.filter((o) => o.side === 'long');
+  const ictOpens = { PB: new Set(longs.filter((o) => o.model === 'PB').map((o) => o.bar)), TR: new Set(longs.filter((o) => o.model === 'TR').map((o) => o.bar)) };
+  const rows = runBo(ctx.symbol, oneBars, ONE_CFG, { ictOpens, live: true });
+  assert.ok(rows.length > 0, 'the synthetic series closes one-position trades');
+  assert.equal(keys.filter((k) => k.startsWith('res:ONE:')).length, rows.length);
+  assert.equal(keys.filter((k) => k.startsWith('buy:ONE:')).length, rows.length + (rows.openPos ? 1 : 0));
+  assert.equal(keys.filter((k) => k.startsWith('tgt:ONE:')).length, rows.filter((r) => r.targetHit).length + (rows.openPos?.targetHit ? 1 : 0));
+  if (rows.openPos) assert.ok(keys.includes(`trade:ONE:${rows.openPos.openIdx}:entry`));
+});
+
+test('EGX Daily draws no one-position items', () => {
+  assert.ok(!oneKeysOf(buildRenderPlan(oneBars, { ...defaultValues(), presetInput: 'EGX Daily' }, ctx)).some((k) => k.includes(':ONE:')));
 });

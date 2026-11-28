@@ -6,9 +6,9 @@
 // docs/backtests/. Pure functions, shared by scan-egx.mjs and the dashboard, like scan-core.mjs for ICT.
 import { runEngine } from './ict-engine.mjs';
 import { EGX_CFG, riskPct } from './scan-core.mjs';
-import { runBo, prepBo } from './bo-model.mjs';
+import { runBo, prepBo, ONE_CFG } from './bo-model.mjs';
 
-export const ONE_CFG = { mode: 'BO|PB|TR', bank: 1 / 3, tAtr: 3 };
+export { ONE_CFG };
 export const ONE_START = '2026-11-29';
 export const ONE_REF = 'EGX100 2001-2026 in-sample: 3,634 trades, 63.7% wins, PF 2.28, +6.11% per trade (2020 onward: 65.8% wins, +6.91% per trade)';
 

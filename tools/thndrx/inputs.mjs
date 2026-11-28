@@ -167,14 +167,17 @@ export function resolveConfig(values) {
   engineCfg.killzoneAlwaysEarned = false;
   engineCfg.requireIndexTrend = false; // the index needs a second data feed ThndrX does not give us
 
-  const egx = values.presetInput === 'EGX Daily';
+  // 'EGX Daily · One Position' is EGX Daily plus the one-position model, which needs the trailing model's entries.
+  const onePreset = values.presetInput === 'EGX Daily · One Position';
+  const egx = values.presetInput === 'EGX Daily' || onePreset;
   if (egx) Object.assign(engineCfg, PRESETS['egx-daily']); // stopOnCloseOnly, runnerMode, trailFromEntry, longOnly, applyCosts, trailTier 'Major', minRiskTicks 10, killzoneAlwaysEarned
 
   const display = {};
   for (const { id } of INPUTS) if (!PRESET_RESOLVED.has(id) && id !== 'testStart') display[id] = values[id];
   display.panelPos = values.panelPosInput;
   display.panelBg = values.panelBgColor;
-  return { engineCfg, display, presetTag: egx ? ' · EGX DAILY' : '' };
+  if (onePreset) engineCfg.useTrailModel = true;
+  return { engineCfg, display, onePreset, presetTag: onePreset ? ' · EGX DAILY · ONE' : egx ? ' · EGX DAILY' : '' };
 }
 
 // Colours are stored as '#RRGGBB' or 'rgba(r, g, b, a)' only: the two forms render-plan's withTransp reads.

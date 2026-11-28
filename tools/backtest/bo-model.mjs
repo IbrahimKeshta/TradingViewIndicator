@@ -5,6 +5,11 @@
 //   runBo(bars, cfg, { indexBars, ictOpens }) -> rows { sym, open, close, t, pnl, bars, src, add }
 
 const COMM = 0.30; // % round trip, the tradePct convention of standard-report.mjs
+// The one-position model, frozen on 2026-11-29 (forward log from that date): one position per stock, BO | PB | TR,
+// 1/3 at +3 ATR, the rest on SMA20, 3-ATR close stop, 120-bar cap. Here rather than in one-scan.mjs so the ThndrX
+// bundle (no Node built-ins) can import it.
+export const ONE_CFG = Object.freeze({ mode: 'BO|PB|TR', bank: 1 / 3, tAtr: 3 });
+
 export const BO_DEFAULTS = {
   mode: 'BO', look: 120, volMult: 0, rearm: false, ictNear: 0, contin: false,
   trail: 'sma20', bank: 0.5, tAtr: 2, sAtr: 3, maxBars: 120, pyramid: false,
@@ -123,7 +128,7 @@ function openState(p, i0, e, a, stp, cfg) {
   const n = p.C.length, tgt = e + cfg.tAtr * a;
   let tBar = -1;
   for (let i = i0 + 1; i < n; i++) if (p.H[i] >= tgt) { tBar = i; break; }
-  return { target: tgt, targetHit: tBar >= 0, targetDate: tBar >= 0 ? p.bars[tBar].date : null, stop: stp, lastClose: p.C[n - 1],
+  return { target: tgt, targetHit: tBar >= 0, targetDate: tBar >= 0 ? p.bars[tBar].date : null, targetIdx: tBar >= 0 ? tBar : null, stop: stp, lastClose: p.C[n - 1],
     trailLine: cfg.trail === 'sma50' ? p.sma50[n - 1] : p.sma20[n - 1], barsHeld: n - 1 - i0, capBar: i0 + cfg.maxBars };
 }
 
@@ -145,13 +150,14 @@ export function runBo(sym, bars, cfgIn, { indexBars, ictOpens, prep, live = fals
     if (cfg.baseStop) { let lo = Infinity; for (let k = i - 9; k <= i; k++) lo = Math.min(lo, p.L[k]); stp = Math.min(Math.max(stp, lo - 0.25 * a), e - a); }
     const x = exitAt(p, i, e, a, stp, cfg);
     if (!x && live) {
-      rows.openPos = { sym, open: bars[i].date, entry: e, atr: a, src, ...openState(p, i, e, a, stp, cfg), capDate: null };
+      rows.openPos = { sym, open: bars[i].date, openIdx: i, entry: e, atr: a, src, ...openState(p, i, e, a, stp, cfg), capDate: null };
       break;
     }
     if (!x) continue;
     busyUntil = x.j;
     const row = { sym, open: bars[i].date, close: bars[x.j].date, t: bars[i].time, pnl: 100 * (x.price / e - 1) - COMM, bars: x.j - i, src, add: false, stopPct: 100 * (e - stp) / e,
-      entry: e, stop: stp, target: e + cfg.tAtr * a, targetHit: x.tBar !== undefined, exit: x.price, reason: x.reason };
+      entry: e, stop: stp, target: e + cfg.tAtr * a, targetHit: x.tBar !== undefined, exit: x.price, reason: x.reason,
+      openIdx: i, closeIdx: x.j, targetIdx: x.tBar ?? null };
     rows.push(row);
     if (cfg.pyramid && x.tBar !== undefined) {
       for (let k = x.tBar + 1; k < x.j; k++) {

@@ -274,3 +274,11 @@ test('messagePanel: one row with the message, in the chosen corner and backgroun
   assert.equal(messagePanel({ ...defaultValues(), panelPosInput: 'Bottom Left' }, 'x').position, 'bottom_left');
   assert.equal(messagePanel({ ...values, showStructurePanel: false }, 'Loading…'), null);
 });
+
+test('One Position preset: the panel shows its own block and no pullback or trailing blocks', () => {
+  const p = buildRenderPlan(makeBars(Array.from({ length: 900 }, (_, i) => +(100 + 0.2 * i + 10 * Math.sin(i / 13) + 5 * Math.sin(i / 2.3)).toFixed(4))), { ...defaultValues(), presetInput: 'EGX Daily · One Position' }, ctx).panel;
+  const ls = labels(p);
+  assert.ok(ls.includes('PERFORMANCE · ONE POSITION · EGX DAILY'));
+  assert.ok(!ls.some((l) => /^PERFORMANCE · (PULLBACK|TRAIL)|^PERFORMANCE · EGX/.test(l)));
+  assert.ok(ls.includes('Win rate') && ls.includes('Net') && ls.includes('Profit factor'));
+});

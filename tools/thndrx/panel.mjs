@@ -93,8 +93,33 @@ function pointBlock(s, title) {
 }
 
 // extra: { lastClose, warnings } come from the bars and from buildRenderPlan, which the engine result does not carry.
-export function buildPanel(res, resolved, ctx, { lastClose = NaN, warnings = [] } = {}) {
-  const { engineCfg, display, presetTag } = resolved;
+// The one position's panel rows (Pine: the oneOpenRows / oneStatsRows blocks): the open trade, then its stats in %.
+function oneBlocks(one, display, ctx, lastClose) {
+  const out = [];
+  const o = one?.openPos;
+  if (display.showTradePanel && o) {
+    const pct = 100 * (lastClose / o.entry - 1);
+    out.push(headerRow('ONE · LONG · ' + o.src, o.barsHeld + ' of 120 bars · ' + (pct >= 0 ? '+' : '') + fmtNum(pct, '0.0') + '%', pct >= 0 ? C.lime : C.red));
+    out.push(row('Entry / SL / Target', fmtPrice(o.entry, ctx.mintick) + ' / ' + fmtPrice(o.stop, ctx.mintick) + ' / ' + (o.targetHit ? '1/3 sold' : fmtPrice(o.target, ctx.mintick)), C.white));
+  }
+  if (display.showStatsPanel) {
+    const rs = one?.rows ?? [];
+    out.push(headerRow('PERFORMANCE · ONE POSITION · EGX DAILY', 'n = ' + rs.length, C.silver));
+    if (!rs.length) out.push(row('No closed trades', '—', C.gray));
+    else {
+      const wins = rs.filter((t) => t.pnl > 0), net = rs.reduce((a, t) => a + t.pnl, 0), avg = net / rs.length;
+      const winSum = wins.reduce((a, t) => a + t.pnl, 0), lossSum = net - winSum;
+      out.push(row('Win rate', fmtNum(100 * wins.length / rs.length, '0') + '%  (' + wins.length + 'W / ' + (rs.length - wins.length) + 'L)', C.white));
+      out.push(row('Net', (net >= 0 ? '+' : '') + fmtNum(net, '0.0') + '%', net >= 0 ? C.lime : C.red));
+      out.push(row('Avg per trade', (avg >= 0 ? '+' : '') + fmtNum(avg, '0.00') + '%', avg >= 0 ? C.lime : C.red));
+      out.push(row('Profit factor', lossSum < 0 ? fmtNum(winSum / -lossSum, '0.00') : '∞', C.white));
+    }
+  }
+  return out;
+}
+
+export function buildPanel(res, resolved, ctx, { lastClose = NaN, warnings = [], one = null } = {}) {
+  const { engineCfg, display, presetTag, onePreset } = resolved;
   if (!display.showStructurePanel) return null;
   const { majorSt, intSt, inRange, gate, pbTrade, trTrade } = res.final;
   const trail = engineCfg.useTrailModel;
@@ -122,6 +147,12 @@ export function buildPanel(res, resolved, ctx, { lastClose = NaN, warnings = [] 
   }
 
   const structAtr = res.series.structAtr[res.series.structAtr.length - 1];
+  // Preset: EGX Daily · One Position: the one position's rows replace the two slots' blocks (Pine: showPbTr).
+  if (onePreset) {
+    rows.push(...oneBlocks(one, display, ctx, lastClose));
+    if (warnings.length > 0) rows.push(row('Data', warnings.join(' · '), C.orange));
+    return { position: POSITIONS[display.panelPos] ?? 'bottom_left', bg: display.panelBg, rows };
+  }
   if (display.showTradePanel) {
     if (pbTrade) rows.push(...tradeBlock(pbTrade, openRof(pbTrade, lastClose), '', structAtr, ctx.mintick, display));
     if (trTrade) rows.push(...tradeBlock(trTrade, openRof(trTrade, lastClose), 'TRAIL ', structAtr, ctx.mintick, display));

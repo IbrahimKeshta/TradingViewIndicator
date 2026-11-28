@@ -8,6 +8,7 @@
 // by (bar, phase, insertion) and hands out `order`, so the numbering is Pine's object-creation order. applyPineCaps
 // then keeps the newest 500 boxes / lines / labels, as Pine deletes the oldest.
 import { runEngine, inSession } from '../backtest/ict-engine.mjs';
+import { runBo, ONE_CFG } from '../backtest/bo-model.mjs';
 import { htfBiasSeries } from './htf.mjs';
 import { resolveConfig } from './inputs.mjs';
 import { PINE_COLORS, colorNew, withTransp as colorWithTransp } from './colors.mjs';
@@ -36,6 +37,8 @@ export const PHASE = Object.freeze({
   TRADE_TR: 1877,   // drawTradeLevels(trailTrade)
   RESULT_PB: 1899,
   RESULT_TR: 1907,
+  TRADE_ONE: 1878, // the one position's levels, after the two slots' (Preset: EGX Daily · One Position)
+  RESULT_ONE: 1908, // its BUY / 1/3 at target / result labels
 });
 
 export const withTransp = colorWithTransp; // moved to colors.mjs; kept here for existing callers
@@ -355,8 +358,29 @@ function addLiveTrade(rb, model, t, tag, phase) {
   });
 }
 
+// The one position (Preset: EGX Daily · One Position): entry, the close-based stop, the target until 1/3 is sold, then the
+// SMA20 line the rest exits on, from the target bar at the last bar's SMA20.
+function addLiveOne(rb) {
+  const o = rb.one?.openPos;
+  if (!o) return;
+  const { bars, display, ctx } = rb;
+  const last = bars.length - 1, lastTime = bars[last].time, base = `trade:ONE:${o.openIdx}`;
+  const level = (part, fromBar, price, color, text, dotted) => {
+    rb.add('lines', { key: `${base}:${part}`, t1: bars[anchorBar(fromBar, last)].time, p1: price, t2: lastTime, p2: price, extendRight: true, color, style: dotted ? 'dotted' : 'solid', width: 1 }, last, PHASE.TRADE_ONE);
+    rb.add('labels', { key: `${base}:${part}:label`, time: lastTime, price, text, style: 'left', color, textColor: PINE_COLORS.white, size: 'tiny' }, last, PHASE.TRADE_ONE);
+  };
+  level('entry', o.openIdx, o.entry, display.tradeLongColor, 'ONE · ' + o.src + ' · Entry ' + fmtPrice(o.entry, ctx.mintick), false);
+  level('sl', o.openIdx, o.stop, display.tradeStopColor, 'SL (close) ' + fmtPrice(o.stop, ctx.mintick), false);
+  if (!o.targetHit) level('target', o.openIdx, o.target, display.tradeTargetColor, 'Target · sell 1/3 ' + fmtPrice(o.target, ctx.mintick), false);
+  else {
+    let s20 = 0; for (let k = last - 19; k <= last; k++) s20 += bars[k].close; s20 /= 20;
+    level('sma20', o.targetIdx, s20, display.tradeTargetColor, 'Exit on a close below SMA20 ' + fmtPrice(s20, ctx.mintick), true);
+  }
+}
+
 function addLiveTrades(rb) {
   if (!rb.display.showTradeLevels) return;
+  if (rb.engineCfg.onePreset) { addLiveOne(rb); return; }
   const { pbTrade, trTrade } = rb.res.final;
   if (pbTrade) addLiveTrade(rb, 'PB', pbTrade, '', PHASE.TRADE_PB);
   if (trTrade) addLiveTrade(rb, 'TR', trTrade, 'TRAIL · ', PHASE.TRADE_TR);
@@ -366,9 +390,24 @@ function addLiveTrades(rb) {
 // a trailing-model label that shares its bar with a pullback close moves 1.5 x structure ATR further from the price,
 // along the way its body already extends, so the two never stack.
 const LABEL_CLEAR_MULT = 1.5;
+// The one position's persistent labels: BUY at the open bar's low, "1/3 at target" at the target, the result % at the exit.
+function addOneHistory(rb) {
+  const { bars, display } = rb;
+  const rows = rb.one ? [...rb.one.rows, ...(rb.one.openPos ? [rb.one.openPos] : [])] : [];
+  for (const t of rows) {
+    rb.add('labels', { key: `buy:ONE:${t.openIdx}`, time: bars[t.openIdx].time, price: bars[t.openIdx].low, text: 'BUY · ' + t.src, style: 'up', color: colorNew(display.tradeLongColor, 20), textColor: PINE_COLORS.white, size: 'tiny' }, t.openIdx, PHASE.RESULT_ONE);
+    if (t.targetIdx != null) rb.add('labels', { key: `tgt:ONE:${t.targetIdx}`, time: bars[t.targetIdx].time, price: t.target, text: '1/3 at target', style: 'down', color: colorNew(display.tradeTargetColor, 20), textColor: PINE_COLORS.white, size: 'tiny' }, t.targetIdx, PHASE.RESULT_ONE);
+    if (t.closeIdx != null) rb.add('labels', {
+      key: `res:ONE:${t.closeIdx}`, time: bars[t.closeIdx].time, price: t.exit, text: (t.pnl >= 0 ? '+' : '') + fmtNum(t.pnl, '0.0') + '% · ' + t.reason,
+      style: 'up', color: colorNew(t.pnl > 0 ? PINE_COLORS.green : PINE_COLORS.red, 20), textColor: PINE_COLORS.white, size: 'small',
+    }, t.closeIdx, PHASE.RESULT_ONE);
+  }
+}
+
 function addTradeHistory(rb) {
   const { res, display, bars } = rb;
   if (!display.showTradeHistory) return;
+  if (rb.engineCfg.onePreset) { addOneHistory(rb); return; }
   const pbClosedAt = new Set(res.trades.filter((t) => t.model === 'PB').map((t) => t.closeIdx));
   for (const t of res.trades) {
     const isTr = t.model === 'TR';
@@ -403,15 +442,24 @@ export function runPlanEngine(bars, values, ctx) {
     }
   }
   const res = runEngine(bars, engineCfg, { symbol: ctx.symbol, mintick: ctx.mintick, htfBias, htfActive });
-  return { res, resolved, warnings };
+  // The one-position model reads the engine's pullback and trailing long entries as two of its signals (one-scan.mjs).
+  let one = null;
+  if (resolved.onePreset) {
+    const longs = res.opens.filter((o) => o.side === 'long');
+    const ictOpens = { PB: new Set(longs.filter((o) => o.model === 'PB').map((o) => o.bar)), TR: new Set(longs.filter((o) => o.model === 'TR').map((o) => o.bar)) };
+    const rows = runBo(ctx.symbol, bars, ONE_CFG, { ictOpens, live: true });
+    one = { rows: [...rows], openPos: rows.openPos };
+  }
+  return { res, resolved, warnings, one };
 }
 
 export const priceRange = barPriceRange; // moved to chart-port.mjs; kept here for existing callers
 
 // ctx: { symbol, mintick, resolution, lastBarOpen, historyNote?: string|null, volumeMissing?: boolean }
 export function buildRenderPlan(bars, values, ctx) {
-  const { res, resolved, warnings } = runPlanEngine(bars, values, ctx);
-  const { engineCfg, display } = resolved;
+  const { res, resolved, warnings, one } = runPlanEngine(bars, values, ctx);
+  const { display } = resolved;
+  const engineCfg = { ...resolved.engineCfg, onePreset: resolved.onePreset };
   const plan = emptyPlan();
   plan.meta = {
     symbol: ctx.symbol, resolution: ctx.resolution, bars: bars.length,
@@ -420,7 +468,7 @@ export function buildRenderPlan(bars, values, ctx) {
   };
   if (bars.length === 0) return plan;
 
-  const rb = createBuilder(plan, { bars, res, display, engineCfg, ctx });
+  const rb = createBuilder(plan, { bars, res, display, engineCfg, ctx, one });
   addZones(rb);
   addStructure(rb);
   addSignals(rb);
@@ -431,7 +479,7 @@ export function buildRenderPlan(bars, values, ctx) {
   addLiveTrades(rb);
   addTradeHistory(rb);
   rb.finalize();
-  plan.panel = buildPanel(res, resolved, ctx, { lastClose: bars[bars.length - 1].close, warnings });
+  plan.panel = buildPanel(res, resolved, ctx, { lastClose: bars[bars.length - 1].close, warnings, one });
   return plan;
 }
 
