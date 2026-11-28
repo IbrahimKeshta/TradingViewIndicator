@@ -1728,6 +1728,129 @@ if na(trailTrade) and trailShortEntry
         if na(openedSide)
             openedSide := "short"
 
+// ============================================================
+// ONE-POSITION SLOT (Preset: EGX Daily · One Position)
+// ============================================================
+// One position per stock, fed by three signals: a breakout (the first close above the prior
+// 120-bar high), or a long the pullback or trailing model opened on THIS bar (so this section
+// sits after both open blocks). Breakout first on a tie, then pullback, then trailing.
+//
+// Frozen on 2026-11-29 as ONE_CFG in tools/backtest/one-scan.mjs. The Node port
+// tools/backtest/bo-model.mjs (signal, exitAt) is the reference this section copies line for
+// line; tools/backtest/one-parity.mjs diffs the two through the ONE log line below. If they ever
+// disagree, this section changes, never the model.
+//
+// Runs only in that preset and only on confirmed bars. It never reads or writes activeTrade or
+// trailTrade beyond noticing that they opened, so the two models' trades are unchanged.
+ONE_LOOK     = 120
+ONE_T_ATR    = 3.0
+ONE_S_ATR    = 3.0
+ONE_BANK     = 1.0 / 3.0
+ONE_MAX_BARS = 120
+ONE_COMM     = 0.30
+ONE_MIN_BAR  = 260
+
+type OneTrade
+    string src
+    float  entry
+    float  atr
+    float  stop
+    float  target
+    int    openBar
+    int    openTime
+    int    targetBar
+    string reason
+    float  exitPrice
+    float  pnl
+
+// Global, so every bar computes them and their history ([1], [2]) exists. ATR is the SMA of the
+// true range, as in the Node port (not ta.atr, which is an RMA).
+oneAtr   = ta.sma(ta.tr(true), 14)
+oneHi    = ta.highest(high, ONE_LOOK)
+oneSma20 = ta.sma(close, 20)
+oneVol20 = ta.sma(nz(volume), 20)
+
+var OneTrade oneTrade = na
+var int   oneN       = 0
+var int   oneWins    = 0
+var float oneNet     = 0.0
+var float oneWinSum  = 0.0
+var float oneLossSum = 0.0
+oneOpenedNow = false
+oneTargetNow = false
+oneClosedNow = false
+
+// ---- free the slot on the bar after it closed (its last bar keeps it for labels and the log) ----
+// Nested, not `and`-chained: Pine does not short-circuit, and a field of a na object errors.
+if not na(oneTrade)
+    if not na(oneTrade.reason)
+        oneTrade := na
+
+// ---- exit: the order of exitAt in bo-model.mjs ----
+// Before the target: a close at or below the stop closes everything; else a high at the target
+// sells 1/3 there (and on the 120th bar the rest goes at that close); else the 120-bar cap.
+// After the target (from the next bar): the stop, then a close below SMA20 (only from the 4th bar
+// after entry), then the cap. The stop is tested before the target on the same bar.
+if onePreset and barstate.isconfirmed and not na(oneTrade)
+    if na(oneTrade.reason) and bar_index > oneTrade.openBar
+        capBar = oneTrade.openBar + ONE_MAX_BARS
+        string why = na
+        if na(oneTrade.targetBar)
+            if close <= oneTrade.stop
+                why := "Stop"
+            else if high >= oneTrade.target
+                oneTrade.targetBar := bar_index
+                oneTargetNow := true
+                if bar_index == capBar
+                    why := "Target, then Time"
+            else if bar_index == capBar
+                why := "Time"
+        else
+            if close <= oneTrade.stop
+                why := "Target, then Stop"
+            else if bar_index > oneTrade.openBar + 3 and close < oneSma20
+                why := "Target, then Trail"
+            else if bar_index == capBar
+                why := "Target, then Time"
+        if not na(why)
+            px = na(oneTrade.targetBar) ? close : ONE_BANK * oneTrade.target + (1.0 - ONE_BANK) * close
+            oneTrade.reason    := why
+            oneTrade.exitPrice := px
+            oneTrade.pnl       := 100.0 * (px / oneTrade.entry - 1.0) - ONE_COMM
+            oneN   += 1
+            oneNet += oneTrade.pnl
+            if oneTrade.pnl > 0
+                oneWins   += 1
+                oneWinSum += oneTrade.pnl
+            else
+                oneLossSum += oneTrade.pnl
+            oneClosedNow := true
+
+// ---- open: the first signal while the slot is empty ----
+// A trade that closed on this bar still holds the slot, so nothing reopens on its exit bar
+// (the Node port frees it from the next bar too).
+pbOpenNow = false
+if not na(activeTrade)
+    if activeTrade.openBar == bar_index and activeTrade.side == "long"
+        pbOpenNow := true
+trOpenNow = false
+if not na(trailTrade)
+    if trailTrade.openBar == bar_index and trailTrade.side == "long"
+        trOpenNow := true
+if onePreset and barstate.isconfirmed and na(oneTrade) and bar_index >= ONE_MIN_BAR
+    boNow = close > oneHi[1] and close[1] <= oneHi[2]
+    okBar = oneAtr / close >= 0.005 and oneVol20[1] > 0
+    string oneSrc = boNow ? "BO" : pbOpenNow ? "PB" : trOpenNow ? "TR" : na
+    if okBar and not na(oneSrc)
+        oneTrade := OneTrade.new(oneSrc, close, oneAtr, close - ONE_S_ATR * oneAtr, close + ONE_T_ATR * oneAtr, bar_index, time, na, na, na, na)
+        oneOpenedNow := true
+
+// ---- the ONE log line (one-parity.mjs reads it) ----
+// The reason loses its comma ("Target, then Trail" -> "Target+Trail") so the CSV keeps 13 fields.
+if logTrades and oneClosedNow
+    oneTf = "yyyy-MM-dd HH:mm"
+    log.info(str.format("ONE,{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11}", syminfo.ticker, timeframe.period, str.format_time(oneTrade.openTime, oneTf, syminfo.timezone), str.format_time(time, oneTf, syminfo.timezone), oneTrade.src, str.tostring(oneTrade.entry), str.tostring(oneTrade.stop), str.tostring(oneTrade.target), na(oneTrade.targetBar) ? "0" : "1", str.replace(oneTrade.reason, ", then ", "+"), str.tostring(oneTrade.exitPrice), str.tostring(oneTrade.pnl, "0.000")))
+
 // Open R, using initialStop always — the trailed stop would shrink the denominator and
 // overstate every result.
 openRof(Trade t) =>
@@ -2117,6 +2240,11 @@ alertcondition(majorEventFired and majorState.lastType == "BOS", title = "Major 
 alertcondition(tradeOpened, title = "Trade Opened", message = "Trade opened on {{ticker}} {{interval}} — check the panel for side, grade, stop and targets.")
 alertcondition(targetJustHit, title = "Target Hit", message = "Take-profit target reached on {{ticker}} {{interval}}.")
 alertcondition(tradeClosed, title = "Trade Closed", message = "Trade closed on {{ticker}} {{interval}} — see the result label on the chart for R and reason.")
+
+// The one-position model (Preset: EGX Daily · One Position). Each fires on the bar's close.
+alertcondition(oneOpenedNow, title = "One Position: Buy", message = "One Position: buy {{ticker}} {{interval}} at the close. See the chart for the stop and the target.")
+alertcondition(oneTargetNow, title = "One Position: Target (sell 1/3)", message = "One Position: {{ticker}} {{interval}} reached its target, 1/3 sold there. The rest now exits on a close below SMA20.")
+alertcondition(oneClosedNow, title = "One Position: Exit", message = "One Position: {{ticker}} {{interval}} closed. See the result label on the chart.")
 
 // Data Window readouts — the verification surface. Values are gathered inside an `if` rather
 // than with ternaries on activeTrade, because reading a field of a `na` object is a runtime
