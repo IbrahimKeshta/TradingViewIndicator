@@ -131,6 +131,31 @@ export const DEFAULTS = Object.freeze({
   // R1: after an initial-stop exit with no target hit, watch the N bars AFTER the stop bar; re-enter at the close of the first bar that
   //     closes back beyond the old stop; stop = sweep extreme (lowest low since the stop bar) - stopBufferMult x ATR. 0 = off.
   reentryBars: 0,
+  // ---- 2026-11-28 win/loss search (docs/superpowers/plans/2026-11-28-ict-win-loss-search.md). ALL OFF by default. ----
+  // bankLegs: with Runner on, how many thirds are banked at targets before the rest rides the trail (2 = the Runner as in Pine).
+  bankLegs: 2,
+  // scoreRunnerMin: trades scoring >= this bank only TP1 (bankLegs 1); others use bankLegs. 0 = off.
+  scoreRunnerMin: 0,
+  // tpAtrMult k: targets TP1 = max(entry + k x ATR, min-target floor), TP2 = TP1 + k x ATR, TP3 = TP2 + k x ATR. 0 = swing targets.
+  tpAtrMult: 0,
+  // trailBufferMult: ATR buffer of the structural trailing stop (null = stopBufferMult; the initial stop always uses stopBufferMult).
+  trailBufferMult: null,
+  // runnerAtrTrail k: from TP2 on, the stop follows highest high since entry - k x ATR instead of the swing trail (never lowered). 0 = off.
+  runnerAtrTrail: 0,
+  // invalidationAfterTp: CHoCH exit once TP1 is hit: null = same as before TP1 ('invalidation'), 'off', 'major'.
+  invalidationAfterTp: null,
+  // beAtR x: once the high has reached entry + x R, the stop is at least the entry (shorts mirrored). 0 = off.
+  beAtR: 0,
+  // ---- 2026-11-28 profit locks (the Smart Confluence "lock rungs" of github.com/AhmedElmasry700/smart-indicator). OFF by default. ----
+  // lockRungs [[arm %, floor %], ...]: once the high has reached entry x (1 + arm/100), the trade cannot end below entry x
+  //   (1 + floor/100): a resting intraday stop at the floor (fill = min(floor, open) less lockSlipPct), checked before the normal
+  //   stop, armed from the bar after the high. Longs only. null = off.
+  lockRungs: null,
+  lockSlipPct: 0.3,
+  // lockTicketBars N: after a 'Lock' exit, buy again (same model slot, no other gates) at the close of the first bar within N bars
+  //   that closes above the earlier trade's highest high; stop = that close minus the earlier trade's initial risk. One re-entry
+  //   per chain. 0 = off.
+  lockTicketBars: 0,
   // S4 phantom-wick guard: on a bar whose open is within one tick of the previous close AND whose extreme toward the stop (low for longs,
   //     high for shorts) is within one tick of the open (a synthetic-open bar), the stop is tested against the close instead of the extreme.
   phantomGuard: false,
@@ -674,6 +699,12 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     return [bp, bl];
   };
   const selectTargets = (isLong, entry, risk, floorR, atr) => {
+    if (cfg.tpAtrMult > 0 && !isNa(atr)) {
+      const d = isLong ? 1 : -1, k = cfg.tpAtrMult * atr, floorP = entry + d * floorR * risk;
+      let p1 = entry + d * k;
+      if (isLong ? p1 < floorP : p1 > floorP) p1 = floorP;
+      return { p1, p2: p1 + d * k, p3: p1 + 2 * d * k, liq1: false, liq2: false, liq3: false };
+    }
     const prices = [], liqs = [];
     let floorP = isLong ? entry + floorR * risk : entry - floorR * risk;
     for (let k = 1; k <= 3; k++) {
@@ -692,7 +723,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
 
   // ---- trade accounting ----
   const legR = (price, entry, rr, isLong) => (rr > 0 ? (isLong ? price - entry : entry - price) / rr : 0.0);
-  const legsAt = (t) => (t.runner && t.tpHit > 2 ? 2 : t.tpHit);
+  const legsAt = (t) => { const bank = t.bankLegs ?? 2; return t.runner && t.tpHit > bank ? bank : t.tpHit; };
   const blendedResultR = (t) => {
     const rr = Math.abs(t.entry - t.initialStop), isLong = t.side === 'long', legs = legsAt(t);
     let total = (3 - legs) * legR(t.closePrice, t.entry, rr, isLong);
@@ -741,6 +772,11 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
         return true;
       }
     }
+    if (cfg.lockRungs && isLong && t.lockFloor > 0 && L[i] <= t.lockFloor) {
+      t.closePrice = Math.min(t.lockFloor, O[i]) * (1 - cfg.lockSlipPct / 100);
+      t.closeReason = 'Lock';
+      return true;
+    }
     const stopHit = closeTest ? (isLong ? C[i] <= t.stop : C[i] >= t.stop) : (isLong ? L[i] <= t.stop : H[i] >= t.stop);
     if (stopHit) {
       t.closePrice = closeTest ? C[i] : (isLong ? Math.min(t.stop, O[i]) : Math.max(t.stop, O[i]));
@@ -758,11 +794,12 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
       return true;
     }
     let chochAgainst = isLong ? (intSt.bearBreak && intSt.lastType === 'CHoCH') : (intSt.bullBreak && intSt.lastType === 'CHoCH');
-    if (cfg.invalidation !== 'on') {
-      if (cfg.invalidation === 'off') chochAgainst = false;
-      else if (cfg.invalidation === 'major') chochAgainst = isLong ? (majorSt.bearBreak && majorSt.lastType === 'CHoCH') : (majorSt.bullBreak && majorSt.lastType === 'CHoCH');
-      else if (cfg.invalidation === 'belowEntry') chochAgainst = chochAgainst && (isLong ? C[i] < t.entry : C[i] > t.entry);
-      else throw new Error('bad invalidation ' + cfg.invalidation);
+    const invMode = t.tpHit >= 1 && cfg.invalidationAfterTp ? cfg.invalidationAfterTp : cfg.invalidation;
+    if (invMode !== 'on') {
+      if (invMode === 'off') chochAgainst = false;
+      else if (invMode === 'major') chochAgainst = isLong ? (majorSt.bearBreak && majorSt.lastType === 'CHoCH') : (majorSt.bullBreak && majorSt.lastType === 'CHoCH');
+      else if (invMode === 'belowEntry') chochAgainst = chochAgainst && (isLong ? C[i] < t.entry : C[i] > t.entry);
+      else throw new Error('bad invalidation ' + invMode);
     }
     if (chochAgainst) {
       t.closePrice = C[i]; t.closeReason = 'Invalidated';
@@ -774,12 +811,19 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     }
     if (t.chandelier || cfg.trailFromEntry || t.tpHit >= 1) {
       let candidate = NaN;
-      if (t.chandelier) candidate = isLong ? trailLongStop : trailShortStop;
+      if (cfg.runnerAtrTrail > 0 && t.runner && t.tpHit >= 2) {
+        if (!isNa(structAtr[i])) candidate = isLong ? t.entry + t.mfe - cfg.runnerAtrTrail * structAtr[i] : t.entry - t.mfe + cfg.runnerAtrTrail * structAtr[i];
+      } else if (t.chandelier) candidate = isLong ? trailLongStop : trailShortStop;
       else {
-        const anchor = trailAnchor(isLong);
-        if (!isNa(anchor)) candidate = isLong ? anchor - cfg.stopBufferMult * structAtr[i] : anchor + cfg.stopBufferMult * structAtr[i];
+        const anchor = trailAnchor(isLong), buf = cfg.trailBufferMult ?? cfg.stopBufferMult;
+        if (!isNa(anchor)) candidate = isLong ? anchor - buf * structAtr[i] : anchor + buf * structAtr[i];
       }
       if (!isNa(candidate) && (isLong ? candidate > t.stop : candidate < t.stop)) t.stop = candidate;
+    }
+    if (cfg.beAtR > 0 && t.mfe >= cfg.beAtR * Math.abs(t.entry - t.initialStop) && (isLong ? t.entry > t.stop : t.entry < t.stop)) t.stop = t.entry;
+    if (cfg.lockRungs && isLong) {
+      const upPct = 100 * t.mfe / t.entry;
+      for (const [arm, floor] of cfg.lockRungs) if (upPct >= arm) t.lockFloor = Math.max(t.lockFloor || 0, t.entry * (1 + floor / 100));
     }
     return false;
   };
@@ -790,7 +834,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     const r = gross - costs;
     const rr = Math.abs(t.entry - t.initialStop);
     const period = t.openTime >= cfg.testStart ? 'Test' : bars[i].time >= cfg.testStart ? 'Straddle' : 'Tuning';
-    const zone = t.zoneTier === 'NONE' ? '-' : t.zoneTier === 'RE' ? 'RE' : t.zoneTier === '' ? 'FVG' : 'OB-' + t.zoneTier;
+    const zone = t.zoneTier === 'NONE' ? '-' : t.zoneTier === 'RE' ? 'RE' : t.zoneTier === 'TK' ? 'TK' : t.zoneTier === '' ? 'FVG' : 'OB-' + t.zoneTier;
     trades.push({
       model, symbol,
       openDate: bars[t.openBar].date, closeDate: bars[i].date,
@@ -803,7 +847,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
       mfeR: rr > 0 ? t.mfe / rr : 0, maeR: rr > 0 ? t.mae / rr : 0,
       bars: i - t.openBar, riskAtr: structAtr[i] > 0 ? rr / structAtr[i] : 0,
       kz: +t.ptKillzone, mom: +t.ptMomentum, ma: +t.ptMa, maj: +t.ptMajorAgree, brk: +t.ptBreakStrength, part: +t.ptParticipation, ichi: +t.ptIchimoku,
-      period, runner: t.runner,
+      period, runner: t.runner, ticket: !!t.isTicket,
       reentry: t.isReentry, entryAtr: t.entryAtr, zoneBars: t.zoneBars,
       swIntRecent: t.swIntRecent, swMajRecent: t.swMajRecent, swIntNearBeyondStop: t.swIntNearBeyondStop, swMajNearBeyondStop: t.swMajNearBeyondStop,
       ...t.feat,
@@ -830,7 +874,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
   const mkTrade = (side, grade, score, of, entry, stop, zTop, zBot, tg, i, runner, chandelier, pts, zoneTier, zoneBar = NaN) => ({
     side, grade, score, scoreOf: of, entry, stop, initialStop: stop, zoneTop: zTop, zoneBottom: zBot,
     tp1: tg.p1, tp2: tg.p2, tp3: tg.p3, liq1: tg.liq1, liq2: tg.liq2, liq3: tg.liq3, openBar: i, tpHit: 0, closeReason: null, closePrice: NaN,
-    runner, chandelier,
+    runner, chandelier, bankLegs: cfg.scoreRunnerMin > 0 && score >= cfg.scoreRunnerMin ? 1 : cfg.bankLegs,
     ptKillzone: pts.kz, ptMomentum: pts.momOk, ptMa: pts.maOk, ptMajorAgree: pts.maj, ptBreakStrength: pts.brk, ptParticipation: pts.partOk, ptIchimoku: pts.ichiOk,
     zoneTier, openTime: bars[i].time, mfe: 0, mae: 0,
     // record-only extras (no effect on trading)
@@ -856,6 +900,22 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     return st;
   };
   let reWatch = null; // R1 watch after an initial-stop exit
+  const tickets = { PB: null, TR: null }; // lockTicketBars: re-buy watch after a 'Lock' exit, per model slot
+  const tryTicket = (slot, i) => {
+    const w = tickets[slot];
+    if (!w || i <= w.startBar) return null;
+    if (i > w.expire) { tickets[slot] = null; return null; }
+    if (!(C[i] > w.ref)) return null;
+    tickets[slot] = null;
+    const st = C[i] - w.risk;
+    if (!(st > 0)) return null;
+    const tg = selectTargets(true, C[i], w.risk, slot === 'PB' ? cfg.minTargetR : cfg.trailMinTargetR, structAtr[i]);
+    const [of, sc] = scoreTally(w.cs);
+    const t = mkTrade('long', gradeFor(sc, of), sc, of, C[i], st, NaN, NaN, tg, i, cfg.runnerMode, false, w.cs, 'TK');
+    t.isTicket = true;
+    noteOpen(slot, t, i);
+    return t;
+  };
 
   // ============================ bar loop ============================
   for (let i = 0; i < n; i++) {
@@ -1012,6 +1072,11 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     }
     if (pbClosed) recordResult(pbTrade, 'PB', i);
     if (trClosed) recordResult(trTrade, 'TR', i);
+    if (cfg.lockTicketBars > 0) {
+      for (const [slot, t, closed] of [['PB', pbTrade, pbClosed], ['TR', trTrade, trClosed]]) {
+        if (closed && t.closeReason === 'Lock' && !t.isTicket) tickets[slot] = { ref: t.entry + t.mfe, risk: t.entry - t.initialStop, startBar: i, expire: i + cfg.lockTicketBars, cs: csL };
+      }
+    }
     // free a slot on the bar AFTER it closed
     if (pbTrade && pbTrade.closeReason !== null && !pbClosed) pbTrade = null;
     if (trTrade && trTrade.closeReason !== null && !trClosed) trTrade = null;
@@ -1064,6 +1129,10 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
       }
     }
 
+    if (cfg.lockTicketBars > 0) {
+      if (pbTrade && pbTrade.openBar === i && !pbTrade.isTicket) tickets.PB = null; // a regular setup took the slot
+      else if (!pbTrade) { const t = tryTicket('PB', i); if (t) pbTrade = t; }
+    }
     if (opts.onBar) opts.onBar(i, { inRange, intTrend: intSt.trend, majorTrend: majorSt.trend, trailDir, trailFlipLong, trailFlipShort, trailLongStop, trailShortStop, trailAtr: trailAtr[i], structAtr: structAtr[i], bullTouch, bearTouch, effBullHit, effBearHit, scoreLong, scoreShort, ofLong, ofShort, csL, csS, longSetup, shortSetup, pbTrade, trTrade, majorHighs, majorLows, intHighs, intLows, bullFvg, bullOb, bearFvg, bearOb });
     // --- open: trailing stop model ---
     if (cfg.useTrailModel) {
@@ -1086,6 +1155,10 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
           noteOpen('TR', trTrade, i);
         }
       }
+    }
+    if (cfg.lockTicketBars > 0) {
+      if (trTrade && trTrade.openBar === i && !trTrade.isTicket) tickets.TR = null;
+      else if (!trTrade) { const t = tryTicket('TR', i); if (t) trTrade = t; }
     }
   }
 
