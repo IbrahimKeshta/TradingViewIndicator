@@ -333,8 +333,8 @@ at a time, so this is also the quickest way to see all of today's EGX Daily setu
 The same run also keeps a second forward test, from 2026-11-29: the **one-position model**. It holds one position per
 stock, opened by the first of a breakout (a close above the prior 120-day high) or this preset's PB or TR entry. It sells
 a third at entry + 3 ATR, exits the rest on a close below SMA20, and stops on a close 3 ATR below entry. In-sample it
-won 64% of trades against ICT's 45%, with about 1.8 times the net profit, but each loss is larger. It is not in the Pine
-script; the log decides whether it will be. Its files are `forward/one-position-latest.md` and
+won 64% of trades against ICT's 45%, with about 1.8 times the net profit, but each loss is larger. On the chart it is the
+[EGX Daily · One Position preset](#the-egx-daily--one-position-preset). Its files are `forward/one-position-latest.md` and
 `forward/one-position-log.json` (see `forward/README.md`).
 
 The **EGX Daily dashboard** (`tools/dashboard`) puts all of this on one local web page; start it with
@@ -369,6 +369,38 @@ means a weekly runner can give back a large part of its open gain before it clos
 price, are the alternative. Weekly bars come from the same price history as the daily research, and 2020–2026 (the
 pound's devaluations) favoured loose stops, so treat these numbers as weaker evidence than the daily ones. The record
 is in `docs/superpowers/plans/2026-11-23-egx-weekly-preset.md`.
+
+### The EGX Daily · One Position preset
+
+Choose **Preset → EGX Daily · One Position** to trade one position per stock instead of the two models' two. It
+applies everything the EGX Daily preset forces, switches the trailing-stop model on (its entries are one of the
+signals), and adds a third trade slot on top:
+
+- **Entry**, at the close of the first bar with any of: a **breakout** (BO), the first close above the highest high of
+  the previous 120 bars; a long the **pullback model** (PB) opened on that bar; a long the **trailing model** (TR)
+  opened on that bar. BO wins a tie, then PB, then TR. While the position is open, every other signal is ignored.
+- **Exit**: sell **1/3 at the target**, entry + 3 × ATR(14) of the entry bar (a resting limit: an intraday high fills
+  it). The rest exits at the first **close below SMA20**, counted from the 4th bar after entry. **Stop**: a close at or
+  below entry − 3 × ATR closes everything that is left; it is tested on the close, before the target on the same bar.
+  After 120 bars the position is closed at the close.
+- **Result** is in %: the blended exit against the entry, minus 0.30% commission. A win is a result above zero.
+
+What the chart shows in this preset: only the one position. The pullback and trailing models still run underneath,
+because they are two of its signals, but their boxes, levels, result labels and panel rows are hidden. The position
+draws its entry, its stop (marked *close*), and its target until the third is sold, then the SMA20 line the rest exits
+on. History labels mark each **BUY · BO / PB / TR**, each **1/3 at target**, and each exit with its result and reason
+(Stop, Time, or Target then Stop / Trail / Time). The panel adds **ONE · LONG** for the open position (bars held of 120,
+open %, entry / stop / target) and **PERFORMANCE · ONE POSITION · EGX DAILY**: trades, win rate, net %, average % per
+trade and profit factor. Three alerts go with it (see [Alerts](#alerts)), and the Strategy Tester can trade it (Backtest
+Model **One Position**).
+
+In-sample, over 101 EGX30/EGX70 stocks on dividend-adjusted daily bars (2001–2026): 3,634 trades, 63.7% won, profit
+factor 2.28, +6.11% per trade, against 44.5%, 1.77 and +2.97% for the two models together; from 2020 on, 65.8% won.
+The cost: each losing trade is larger (about −13% against −7%), because the stop sits 3 ATR away. Every one of those
+years was used while choosing it, so these are backtest numbers, not proof. The forward test that decides runs from
+2026-11-29 (`forward/one-position-log.json`, see `forward/README.md`). The model is frozen; the Node port
+(`tools/backtest/bo-model.mjs`) is its reference, and `tools/backtest/one-parity.mjs` checks the chart against it
+trade for trade from a *Log Closed Trades* export.
 
 ## The second entry model
 
@@ -652,7 +684,7 @@ These are expected. Anything else is a bug.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Backtest Model | Pullback | Which entry model sends orders. Selecting Trail does not switch the trail model on — `Enable Trailing Stop Model` does |
+| Backtest Model | Pullback | Which entry model sends orders. Selecting Trail does not switch the trail model on — `Enable Trailing Stop Model` does. **One Position** sends the one-position trades (needs Preset: EGX Daily · One Position): a full entry at the close, a limit for 1/3 at the target, the rest closed at the engine's exit close; its engine rows are in % |
 | Sizing | Fixed Cash Risk | `Fixed Cash Risk` for the cross-check, `% of Equity Risk` for compounding |
 | Risk per Trade (cash) | 1000 | Cash lost if the initial stop is hit |
 | Risk per Trade (% of equity) | 1.0 | Share of current equity lost if the initial stop is hit |
@@ -687,6 +719,9 @@ Set these up with the alarm-clock icon → *Condition: ICT + RSI/MA Confluence*.
 | Bullish / Bearish Watch-Zone | Price is approaching an unmitigated zone during a killzone — a heads-up, not a signal |
 | Major CHoCH | The major trend reversed |
 | Major BOS | The major trend continued |
+| One Position: Buy | The one-position model opened at this close (EGX Daily · One Position preset) |
+| One Position: Target (sell 1/3) | Its target was reached: a third is sold there, the rest now exits on a close below SMA20 |
+| One Position: Exit | It closed; the result label on the chart carries the % and the reason |
 
 TradingView alert messages can't carry script values, so they point you at the chart rather than
 claiming to quote a price or an R figure.
@@ -709,7 +744,7 @@ claiming to quote a price or an R figure.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Preset | Custom | **EGX Daily** forces Stop on Close Only, Runner, Trailing Tier Major, Trail From Entry, Long Trades Only, Apply Costs and Min Risk 10 ticks, whatever their own boxes say. See [The EGX Daily preset](#the-egx-daily-preset) |
+| Preset | Custom | **EGX Daily** forces Stop on Close Only, Runner, Trailing Tier Major, Trail From Entry, Long Trades Only, Apply Costs and Min Risk 10 ticks, whatever their own boxes say. See [The EGX Daily preset](#the-egx-daily-preset). **EGX Daily · One Position** adds the trailing model and one position per stock; see [its section](#the-egx-daily--one-position-preset) |
 | Minimum Score | 5 | Points needed, out of however many are enabled below |
 | Score: Killzone | on | **Leave on for EGX daily**: the point is earned on every EGX daily bar, and turning it off tested worse (see above). The EGX Daily preset counts it as earned |
 | Show Asia Killzone | off | On for 24-hour markets like crypto — off by default so it doesn't change existing saved charts |
