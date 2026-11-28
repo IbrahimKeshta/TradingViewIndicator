@@ -69,7 +69,7 @@ chochColor         = input.color(color.fuchsia, "CHoCH", group = "Structure Disp
 rayColor           = input.color(color.gray, "Rays", group = "Structure Display")
 
 // ---------------- Trade Engine ----------------
-presetInput        = input.string("Custom", "Preset", options = ["Custom", "EGX Daily"], group = "Trade Engine", tooltip = "Custom: every setting below is used exactly as set.\n\nEGX Daily: the best configuration found over 100 EGX stocks on daily bars, full history, after costs (2026-11-20). It FORCES these settings and ignores whatever their own boxes say: Stop on Close Only on, Runner on, Trailing Tier Major, Trail From Entry on, Long Trades Only on, Apply Costs on (with the slippage and commission set under Costs), Min Risk (ticks) 10, and the killzone point counted as earned (see Score: Killzone).\n\nIt does not switch the Trailing Stop Model on or off: that model has its own slot and its own PERFORMANCE rows.\n\nOn those stocks it took average R per trade from +0.10 to +0.48. Stop on Close and the runner settings each passed an out-of-sample test on their own; the combination was chosen from the full sample, so forward results are its real test. Measured on EGX daily charts only.")
+presetInput        = input.string("Custom", "Preset", options = ["Custom", "EGX Daily", "EGX Daily · One Position"], group = "Trade Engine", tooltip = "Custom: every setting below is used exactly as set.\n\nEGX Daily · One Position: everything EGX Daily forces, plus the Trailing Stop Model on, and ONE position per stock on top. It opens on the first of a breakout (the first close above the prior 120-bar high), a pullback-model long or a trailing-model long (breakout first on a tie), sells 1/3 at entry + 3 ATR, exits the rest on a close below SMA20 (from the 4th bar), stops on a close at or below entry - 3 ATR, and closes after 120 bars at most. The pullback and trailing models still run underneath as its signals, but only the one position is drawn and counted. Long only, EGX daily. In-sample on 101 EGX stocks (2001-2026): 64% of trades won against 45% for the two models, with about 1.8 times the net profit, but each loss is larger. Forward test since 2026-11-29.\n\nEGX Daily: the best configuration found over 100 EGX stocks on daily bars, full history, after costs (2026-11-20). It FORCES these settings and ignores whatever their own boxes say: Stop on Close Only on, Runner on, Trailing Tier Major, Trail From Entry on, Long Trades Only on, Apply Costs on (with the slippage and commission set under Costs), Min Risk (ticks) 10, and the killzone point counted as earned (see Score: Killzone).\n\nIt does not switch the Trailing Stop Model on or off: that model has its own slot and its own PERFORMANCE rows.\n\nOn those stocks it took average R per trade from +0.10 to +0.48. Stop on Close and the runner settings each passed an out-of-sample test on their own; the combination was chosen from the full sample, so forward results are its real test. Measured on EGX daily charts only.")
 minScore           = input.int(5, "Minimum Score", minval = 1, maxval = 15, group = "Trade Engine", tooltip = "How many scored points a setup needs, out of however many are switched on below. The panel shows both numbers — a disabled point is never counted in the denominator, so turning one off does not silently loosen or break the threshold.\n\nRaised from 4 to 5 when the confirmation points were added: at seven points, 4 would be a LOOSER gate than the old 4-of-5. TradingView keeps the value saved on an existing chart, so if this still reads 4, it was carried over and should be raised by hand.")
 scoreKillzone      = input.bool(true, "Score: Killzone", group = "Trade Engine", tooltip = "One point when the signal bar falls inside a drawn killzone session. If both killzone sessions are disabled for display, this point excludes itself automatically whatever this is set to.\n\nOn EGX daily bars the bar opens inside the London window, so this point is earned on every bar: with it on, Minimum Score 5 means 4 of the other 6 points. Turning it off raises that to 5 of 6, which tested WORSE on 100 EGX stocks (+0.46R vs +0.51R per trade, fewer trades, worse in both periods). Leave it on for EGX daily. The EGX Daily preset counts it as earned whatever this is set to.")
 scoreMa            = input.bool(true, "Score: Moving Average", group = "Trade Engine")
@@ -120,7 +120,9 @@ minRiskTicksIn     = input.int(0, "Min Risk (ticks)", minval = 0, group = "Costs
 // ---- Preset resolution ----
 // The engine reads only these resolved names, never the *In inputs above, so a preset cannot be
 // half-applied. With Custom they equal the inputs exactly, so existing charts are unchanged.
-egxPreset          = presetInput == "EGX Daily"
+// "EGX Daily · One Position" is EGX Daily plus the one-position slot (ONE-POSITION SLOT below).
+onePreset          = presetInput == "EGX Daily · One Position"
+egxPreset          = presetInput == "EGX Daily" or onePreset
 stopOnCloseOnly    = egxPreset or stopOnCloseOnlyIn
 runnerMode         = egxPreset or runnerModeIn
 trailFromEntry     = egxPreset or trailFromEntryIn
@@ -129,7 +131,10 @@ applyCosts         = egxPreset or applyCostsIn
 trailTier          = egxPreset ? "Major" : trailTierInput
 minRiskTicks       = egxPreset ? 10 : minRiskTicksIn
 // Shown in the PERFORMANCE header, so a screenshot always says which settings produced its numbers.
-presetTag          = egxPreset ? " · EGX DAILY" : ""
+presetTag          = onePreset ? " · EGX DAILY · ONE" : egxPreset ? " · EGX DAILY" : ""
+// In the One Position preset the pullback and trailing models still run (they are two of its three signals), but
+// their levels, history labels and panel rows are not drawn: the chart shows the one position only.
+showPbTr           = not onePreset
 
 // ---------------- Validation ----------------
 testStart          = input.time(timestamp("01 Jan 2024 00:00 +0200"), "Test Start", group = "Validation", tooltip = "Data Window totals split closed trades into Tuning (entered before) and Test (entered on or after). A trade entered before and closed after is counted in neither, only as straddle.")
@@ -152,6 +157,8 @@ tradeTargetColor   = input.color(color.green, "Targets", group = "Trade Engine")
 // the flip bar, which puts the entry inside the base rather than at the top of the breakout
 // candle, and sizes risk from ATR rather than from zone height.
 useTrailModel   = input.bool(false, "Enable Trailing Stop Model", group = "Trailing Stop Model", tooltip = "Off by default. With this off the model never opens a trade, never accumulates and never draws — the pullback model's record is unchanged, which is the check to run first: its n and Total R must not move.")
+// The One Position preset needs the trailing model's entries as one of its signals, so it forces the model on.
+trailModelOn    = useTrailModel or onePreset
 trailAtrLength  = input.int(14, "Trail ATR Length", minval = 1, group = "Trailing Stop Model")
 trailAtrMult    = input.float(2.0, "Trail ATR Multiple", minval = 0.1, step = 0.1, group = "Trailing Stop Model", tooltip = "How far the trail sits from the running extreme. This IS the model's risk: entry to trail at the flip bar, so 2.0 means roughly two ATR of risk per trade — typically far wider than a zone-height stop, and correspondingly fewer, larger positions in R terms.")
 trailLookback   = input.int(22, "Trail Extreme Lookback", minval = 1, group = "Trailing Stop Model", tooltip = "Bars in the running high/low the trail hangs from. Longer gives the trend more room and flips later.")
@@ -1673,8 +1680,8 @@ trailStructOk(bool isLong) =>
         ok := not inRange and intState.trend == (isLong ? "up" : "down")
     ok
 
-trailLongEntry  = useTrailModel and barstate.isconfirmed and trailFlipLong  and trailStructOk(true)  and (not trailUseScore or scoreLong  >= minScore) and idxLongOk and avwapLongOk
-trailShortEntry = useTrailModel and barstate.isconfirmed and trailFlipShort and trailStructOk(false) and (not trailUseScore or scoreShort >= minScore) and not longOnly and idxShortOk and avwapShortOk
+trailLongEntry  = trailModelOn and barstate.isconfirmed and trailFlipLong  and trailStructOk(true)  and (not trailUseScore or scoreLong  >= minScore) and idxLongOk and avwapLongOk
+trailShortEntry = trailModelOn and barstate.isconfirmed and trailFlipShort and trailStructOk(false) and (not trailUseScore or scoreShort >= minScore) and not longOnly and idxShortOk and avwapShortOk
 
 // A flip can fire with the close sitting almost exactly on its own trail, and nothing in the
 // model bounds that distance. While the stop stayed frozen at its entry value that only inflated
@@ -1871,9 +1878,9 @@ if barstate.islast
     array.clear(tradeLabels)
     box.delete(tradeBox)
     box.delete(trailBox)
-    if showTradeLevels and tradeIsLive()
+    if showTradeLevels and showPbTr and tradeIsLive()
         tradeBox := drawTradeLevels(activeTrade, "")
-    if showTradeLevels and tradeLiveOf(trailTrade)
+    if showTradeLevels and showPbTr and tradeLiveOf(trailTrade)
         trailBox := drawTradeLevels(trailTrade, "TRAIL · ")
 
 // Persistent — deliberately not tracked in tradeLines/tradeLabels, so the redraw above never
@@ -1894,10 +1901,10 @@ if barstate.islast
 // because a fixed price offset would be invisible on one instrument and absurd on another.
 LABEL_CLEAR_MULT = 1.5
 
-if pbClosed and showTradeHistory
+if pbClosed and showTradeHistory and showPbTr
     resCol = closedR >= 0 ? color.new(color.green, 20) : color.new(color.red, 20)
     label.new(bar_index, activeTrade.closePrice, (closedR >= 0 ? "+" : "") + str.tostring(closedR, "0.0") + "R · " + activeTrade.closeReason, style = activeTrade.side == "long" ? label.style_label_up : label.style_label_down, color = resCol, textcolor = color.white, size = size.tiny)
-if trClosed and showTradeHistory
+if trClosed and showTradeHistory and showPbTr
     resCol = trailClosedR >= 0 ? color.new(color.green, 20) : color.new(color.red, 20)
     // Computed INSIDE the guard. trClosed is the proof that trailTrade is not na; hoisting this
     // to global scope would dereference a na object on every bar the trail slot is empty, which
@@ -2028,7 +2035,7 @@ if barstate.islast
         // The trail model has no gate to report — it waits for a flip, which is not a condition
         // that can be "nearly met" — so it contributes only its current side, and only when it
         // is enabled. With it off this row is character-for-character what it was.
-        trailMark   = useTrailModel ? " · T:" + (trailDir == 1 ? "L" : "S") : ""
+        trailMark   = trailModelOn ? " · T:" + (trailDir == 1 ? "L" : "S") : ""
         gateText    = (gateLong ? "L" : "S") + " · " + gateReason + " · " + str.tostring(gateScore) + "/" + str.tostring(gateOf) + trailMark
         gateCol     = gateReady ? color.lime : gateReason == "score short" ? color.orange : color.gray
         gateRows    = showGatePanel ? 1 : 0
@@ -2039,20 +2046,20 @@ if barstate.islast
         // overwrites silently, so a base that skips an optional block above it does not error —
         // it just eats that block's last row, which is exactly how the gate row disappeared once
         // already.
-        pbRows = showTradePanel and tradeIsLive() ? 6 : 0
-        trRows = showTradePanel and tradeLiveOf(trailTrade) ? 6 : 0
+        pbRows = showTradePanel and showPbTr and tradeIsLive() ? 6 : 0
+        trRows = showTradePanel and showPbTr and tradeLiveOf(trailTrade) ? 6 : 0
         // 7 rows once a model has anything to report — header, three overall rows, three grades.
         // 2 before its first trade closes: a header with an empty-state row under it, rather than
         // six rows of 0% and +0.00R that read like a result.
-        pbStatsRows = showStatsPanel ? (pbTrades > 0 ? 7 : 2) : 0
+        pbStatsRows = showStatsPanel and showPbTr ? (pbTrades > 0 ? 7 : 2) : 0
         // The trailing model's block appears only when the model is enabled. With it off the
         // panel is row-for-row identical to the single-model version.
-        trStatsRows = showStatsPanel and useTrailModel ? (trTrades > 0 ? 7 : 2) : 0
+        trStatsRows = showStatsPanel and showPbTr and trailModelOn ? (trTrades > 0 ? 7 : 2) : 0
         // 8 rows (header + 7 points) once the model has a closed trade to break down; 0 otherwise
         // — this block has no empty-state row, since it is opt-in and only worth showing once
         // there is something to show.
-        pbPointRows = showPointStats and pbTrades > 0 ? 8 : 0
-        trPointRows = showPointStats and useTrailModel and trTrades > 0 ? 8 : 0
+        pbPointRows = showPointStats and showPbTr and pbTrades > 0 ? 8 : 0
+        trPointRows = showPointStats and showPbTr and trailModelOn and trTrades > 0 ? 8 : 0
         structPanel := table.new(panelPos, 2, 5 + confirmRows + gateRows + pbRows + trRows + pbStatsRows + trStatsRows + pbPointRows + trPointRows, bgcolor = panelBgColor, border_width = 1)
         table.cell(structPanel, 0, 0, "STRUCTURE", text_color = color.white, bgcolor = color.new(color.gray, 50))
         table.cell(structPanel, 1, 0, "", bgcolor = color.new(color.gray, 50))
@@ -2082,11 +2089,11 @@ if barstate.islast
         if trRows > 0
             tradePanelBlock(trailTrade, trailOpenR, "TRAIL ", trBase)
         if pbStatsRows > 0
-            statsPanelBlock(MODEL_PULLBACK, (useTrailModel ? "PERFORMANCE · PULLBACK" : "PERFORMANCE") + presetTag, pbStatsBase)
+            statsPanelBlock(MODEL_PULLBACK, (trailModelOn ? "PERFORMANCE · PULLBACK" : "PERFORMANCE") + presetTag, pbStatsBase)
         if trStatsRows > 0
             statsPanelBlock(MODEL_TRAIL, "PERFORMANCE · TRAIL" + presetTag, trStatsBase)
         if pbPointRows > 0
-            pointStatsPanelBlock(MODEL_PULLBACK, useTrailModel ? "POINTS · PULLBACK" : "POINTS", pbPointBase)
+            pointStatsPanelBlock(MODEL_PULLBACK, trailModelOn ? "POINTS · PULLBACK" : "POINTS", pbPointBase)
         if trPointRows > 0
             pointStatsPanelBlock(MODEL_TRAIL, "POINTS · TRAIL", trPointBase)
 
