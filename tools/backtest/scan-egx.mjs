@@ -12,6 +12,8 @@
 // Options: --data DIR (default data/egx-div, dividend-adjusted = what TradingView charts show and what the port matches)
 //          --log FILE (default forward/egx-daily-log.json)   --out FILE (default forward/latest.md)
 //          --start YYYY-MM-DD (forward start, default 2026-11-21; only used when the log is created)
+//          --one-log FILE (default forward/one-position-log.json)   --one-out FILE (default forward/one-position-latest.md)
+//          --no-one (skip the one-position model, see one-scan.mjs)
 //
 // The log is append-only on purpose. A trade is written the first time it is seen and never rewritten; a close is added
 // once. The engine recomputes from full history on every run, and dividend adjustment rescales old prices, so prices in
@@ -26,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { loadSymbol, loadMeta, loadIndexBars } from './data.mjs';
 import { parseArgs } from './egx100-common.mjs';
 import { EGX_CFG, UNIVERSE, dropUnfinished, runUniverse, newLog, updateLog, renderLatest, trimUnfinishedCsvs } from './scan-core.mjs';
+import { runOneUniverse, newOneLog, updateOneLog, renderOneLatest } from './one-scan.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -33,6 +36,8 @@ const args = parseArgs();
 const dataDir = path.resolve(root, args.data || 'data/egx-div');
 const logFile = path.resolve(root, args.log || 'forward/egx-daily-log.json');
 const outFile = path.resolve(root, args.out || 'forward/latest.md');
+const oneLogFile = path.resolve(root, args['one-log'] || 'forward/one-position-log.json');
+const oneOutFile = path.resolve(root, args['one-out'] || 'forward/one-position-latest.md');
 // --no-trail scans the pullback model alone (see EGX_CFG).
 const TRAIL = !args['no-trail'];
 const CFG = EGX_CFG(TRAIL);
@@ -75,3 +80,14 @@ const text = renderLatest({ session, symbols, stale, missing, lastDate, closedAl
 fs.mkdirSync(path.dirname(outFile), { recursive: true });
 fs.writeFileSync(outFile, text + '\n');
 console.log(text);
+
+// ---- 5. one-position model (its own forward log, see one-scan.mjs) ----
+if (!args['no-one']) {
+  const one = runOneUniverse(barsBySym, meta, indexBars);
+  const oneLog = fs.existsSync(oneLogFile) ? JSON.parse(fs.readFileSync(oneLogFile, 'utf8')) : newOneLog(session);
+  updateOneLog(oneLog, one.closedAll, one.openAll, session);
+  fs.writeFileSync(oneLogFile, JSON.stringify(oneLog, null, 1) + '\n');
+  const oneText = renderOneLatest({ session, symbols, closedAll: one.closedAll, openAll: one.openAll, log: oneLog });
+  fs.writeFileSync(oneOutFile, oneText + '\n');
+  console.log('\n' + oneText);
+}

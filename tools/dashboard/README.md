@@ -42,7 +42,8 @@ It shows next to R wherever a closed trade appears (exits, day by day, a stock's
   only. The "Decide before the close" box changes until the close, and nothing in it is logged.
 - **From 15:00 Cairo** a bar dated today counts as finished. The next refresh (every 30 minutes outside the session)
   sees that the log is behind and runs the end-of-day scan: a full download, then exactly what `scan-egx.mjs` does
-  (`forward/latest.md` and the forward log). The mode then reads **FINAL**.
+  (`forward/latest.md` and the forward log, plus the one-position model's `forward/one-position-latest.md` and
+  `forward/one-position-log.json`; `--no-one` skips those). The mode then reads **FINAL**.
 - **Nothing provisional reaches the disk.** Full downloads made during the session have today's forming bar trimmed
   off every CSV, in the server and in `scan-egx.mjs` alike. Run during the session, `scan-egx.mjs` scans up to the
   last finished bar.

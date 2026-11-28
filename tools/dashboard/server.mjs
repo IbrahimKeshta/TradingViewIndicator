@@ -22,6 +22,7 @@ import { parseArgs } from '../backtest/egx100-common.mjs';
 import {
   EGX_CFG, UNIVERSE, cairoParts, isBarFinished, dropUnfinished, runUniverse, newLog, updateLog, renderLatest, forwardRecord, trimUnfinishedCsvs, resultPct, openPct,
 } from '../backtest/scan-core.mjs';
+import { runOneUniverse, newOneLog, updateOneLog, renderOneLatest } from '../backtest/one-scan.mjs';
 import { fetchTail as feedTail, mergeTail } from './live-feed.mjs';
 import { provisional, openRows, dayByDay, evaluate } from './state.mjs';
 
@@ -52,6 +53,8 @@ async function pool(items, n, fn) {
 export function createDashboard({
   dataDir = path.join(root, 'data/egx-div'), logFile = path.join(root, 'forward/egx-daily-log.json'), outFile = path.join(root, 'forward/latest.md'),
   now = () => new Date(), fetchTail = feedTail, fullFetch = (syms) => defaultFullFetch(dataDir, syms, now), universe = UNIVERSE, trail = true,
+  // The one-position model (one-scan.mjs) keeps its own forward log next to the ICT one. one = false skips it.
+  oneLogFile = path.join(path.dirname(logFile), 'one-position-log.json'), oneOutFile = path.join(path.dirname(outFile), 'one-position-latest.md'), one = true,
 } = {}) {
   const cfg = EGX_CFG(trail);
   let meta, symbols, missing, disk, diskIndex;
@@ -150,6 +153,13 @@ export function createDashboard({
         fs.writeFileSync(logFile, JSON.stringify(log, null, 1) + '\n');
         fs.mkdirSync(path.dirname(outFile), { recursive: true });
         fs.writeFileSync(outFile, renderLatest({ session, symbols, stale, missing, lastDate, closedAll, openAll, log, trail }) + '\n');
+        if (one) {
+          const o = runOneUniverse(barsBySym, meta, index);
+          const oneLog = fs.existsSync(oneLogFile) ? JSON.parse(fs.readFileSync(oneLogFile, 'utf8')) : newOneLog(session);
+          updateOneLog(oneLog, o.closedAll, o.openAll, session);
+          fs.writeFileSync(oneLogFile, JSON.stringify(oneLog, null, 1) + '\n');
+          fs.writeFileSync(oneOutFile, renderOneLatest({ session, symbols, closedAll: o.closedAll, openAll: o.openAll, log: oneLog }) + '\n');
+        }
         eodError = null;
       } catch (e) { eodError = 'end-of-day scan failed: ' + String(e.message || e); }
       finally { phase = null; eodRunning = null; }
@@ -253,6 +263,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     logFile: path.resolve(root, args.log || 'forward/egx-daily-log.json'),
     outFile: path.resolve(root, args.out || 'forward/latest.md'),
     trail: !args['no-trail'],
+    one: !args['no-one'],
   });
   serve(dash, +(args.port || 8787));
   const run = () => dash.tick().then((did) => did && console.log(new Date().toISOString(), did, dash.state().error || '')).catch((e) => console.error(e));

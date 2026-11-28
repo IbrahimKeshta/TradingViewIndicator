@@ -330,6 +330,13 @@ and EGX70 stock after each session. It lists new entries, trades closed and ever
 and next target, and keeps an append-only log of every trade opened from 2026-11-21 on. The Pine script sees one chart
 at a time, so this is also the quickest way to see all of today's EGX Daily setups at once. See `forward/README.md`.
 
+The same run also keeps a second forward test, from 2026-11-29: the **one-position model**. It holds one position per
+stock, opened by the first of a breakout (a close above the prior 120-day high) or this preset's PB or TR entry. It sells
+a third at entry + 3 ATR, exits the rest on a close below SMA20, and stops on a close 3 ATR below entry. In-sample it
+won 64% of trades against ICT's 45%, with about 1.8 times the net profit, but each loss is larger. It is not in the Pine
+script; the log decides whether it will be. Its files are `forward/one-position-latest.md` and
+`forward/one-position-log.json` (see `forward/README.md`).
+
 The **EGX Daily dashboard** (`tools/dashboard`) puts all of this on one local web page; start it with
 `tools\dashboard\start.cmd`. While the session is open it refreshes every 5 minutes and shows what the close would do
 if prices held: open trades that would exit (a close at or below the stop, or a CHoCH), trades that would open, and

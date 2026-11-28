@@ -59,3 +59,28 @@ data, so `latest.md` shows what the indicator shows on each chart with `Preset: 
   The cause is not confirmed. The likeliest one is a dividend paid after those readings, which rescales old prices and
   moves which small-stop trades clear the 10-tick floor. Before acting on a signal for one of those stocks, check it on
   its chart.
+
+## The one-position model (forward test from 2026-11-29)
+
+A second, separate forward test, chosen on 2026-11-28 after the accuracy research (see
+`docs/superpowers/plans/2026-11-28-one-trade-model-search.md` and the 2026-11-28 reports in `docs/backtests/`). It is
+not a Pine script yet: whether it becomes one depends on this log.
+
+- **One position per stock.** It opens on the first of three signals: **BO**, the first close above the prior 120-day
+  high; **PB** or **TR**, the EGX Daily preset's own ICT entries. BO wins a tie. While the position is open, every other
+  signal on that stock is ignored.
+- **Exit.** Sell 1/3 at the **target**, entry + 3 ATR(14), as a resting limit order (it fills on an intraday high).
+  The rest goes at the first **close below SMA20**, counted from the 4th bar. **Stop:** a close at or below entry − 3 ATR
+  closes the whole position. After 120 bars it is closed at the close.
+- **Result %** is the blended exit against the entry, minus 0.30% commission. Win = result > 0.
+- **In-sample reference** (EGX100, 2001–2026, every year already used in earlier tests): 3,634 trades, 63.7% wins,
+  PF 2.28, +6.11% per trade; from 2020 on, 65.8% wins and +6.91% per trade. Expect each losing trade to be larger than
+  an ICT loss (about −13% against −7%), because the stop sits 3 ATR away.
+
+| File | What |
+|---|---|
+| `one-position-latest.md` | The latest scan: buys at this session's close, targets reached, positions closed, and every open position with its stop, target and SMA20 line. Positions opened before 2026-11-29 are shown, marked "before start", and never counted. |
+| `one-position-log.json` | Its forward log, append-only like `egx-daily-log.json` (the same `revised` / `vanished` flags). |
+
+Both are written by the same end-of-day run as the ICT files: `scan-egx.mjs` (`--no-one` skips it) and the dashboard.
+The model's code is `tools/backtest/one-scan.mjs` on top of `tools/backtest/bo-model.mjs`.
