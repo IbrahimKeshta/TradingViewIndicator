@@ -69,7 +69,7 @@ chochColor         = input.color(color.fuchsia, "CHoCH", group = "Structure Disp
 rayColor           = input.color(color.gray, "Rays", group = "Structure Display")
 
 // ---------------- Trade Engine ----------------
-presetInput        = input.string("Custom", "Preset", options = ["Custom", "EGX Daily"], group = "Trade Engine", tooltip = "Custom: every setting below is used exactly as set.\n\nEGX Daily: the best configuration found over 100 EGX stocks on daily bars, full history, after costs (2026-11-20). It FORCES these settings and ignores whatever their own boxes say: Stop on Close Only on, Runner on, Trailing Tier Major, Trail From Entry on, Long Trades Only on, Apply Costs on (with the slippage and commission set under Costs), Min Risk (ticks) 10, and the killzone point counted as earned (see Score: Killzone).\n\nIt does not switch the Trailing Stop Model on or off: that model has its own slot and its own PERFORMANCE rows.\n\nOn those stocks it took average R per trade from +0.10 to +0.48. Stop on Close and the runner settings each passed an out-of-sample test on their own; the combination was chosen from the full sample, so forward results are its real test. Measured on EGX daily charts only.")
+presetInput        = input.string("Custom", "Preset", options = ["Custom", "EGX Daily", "EGX Daily · One Position"], group = "Trade Engine", tooltip = "Custom: every setting below is used exactly as set.\n\nEGX Daily · One Position: everything EGX Daily forces, plus the Trailing Stop Model on, and ONE position per stock on top. It opens on the first of a breakout (the first close above the prior 120-bar high), a pullback-model long or a trailing-model long (breakout first on a tie), sells 1/3 at entry + 3 ATR, exits the rest on a close below SMA20 (from the 4th bar), stops on a close at or below entry - 3 ATR, and closes after 120 bars at most. The pullback and trailing models still run underneath as its signals, but only the one position is drawn and counted. Long only, EGX daily. In-sample on 101 EGX stocks (2001-2026): 64% of trades won against 45% for the two models, with about 1.8 times the net profit, but each loss is larger. Forward test since 2026-11-29.\n\nEGX Daily: the best configuration found over 100 EGX stocks on daily bars, full history, after costs (2026-11-20). It FORCES these settings and ignores whatever their own boxes say: Stop on Close Only on, Runner on, Trailing Tier Major, Trail From Entry on, Long Trades Only on, Apply Costs on (with the slippage and commission set under Costs), Min Risk (ticks) 10, and the killzone point counted as earned (see Score: Killzone).\n\nIt does not switch the Trailing Stop Model on or off: that model has its own slot and its own PERFORMANCE rows.\n\nOn those stocks it took average R per trade from +0.10 to +0.48. Stop on Close and the runner settings each passed an out-of-sample test on their own; the combination was chosen from the full sample, so forward results are its real test. Measured on EGX daily charts only.")
 minScore           = input.int(5, "Minimum Score", minval = 1, maxval = 15, group = "Trade Engine", tooltip = "How many scored points a setup needs, out of however many are switched on below. The panel shows both numbers — a disabled point is never counted in the denominator, so turning one off does not silently loosen or break the threshold.\n\nRaised from 4 to 5 when the confirmation points were added: at seven points, 4 would be a LOOSER gate than the old 4-of-5. TradingView keeps the value saved on an existing chart, so if this still reads 4, it was carried over and should be raised by hand.")
 scoreKillzone      = input.bool(true, "Score: Killzone", group = "Trade Engine", tooltip = "One point when the signal bar falls inside a drawn killzone session. If both killzone sessions are disabled for display, this point excludes itself automatically whatever this is set to.\n\nOn EGX daily bars the bar opens inside the London window, so this point is earned on every bar: with it on, Minimum Score 5 means 4 of the other 6 points. Turning it off raises that to 5 of 6, which tested WORSE on 100 EGX stocks (+0.46R vs +0.51R per trade, fewer trades, worse in both periods). Leave it on for EGX daily. The EGX Daily preset counts it as earned whatever this is set to.")
 scoreMa            = input.bool(true, "Score: Moving Average", group = "Trade Engine")
@@ -120,7 +120,9 @@ minRiskTicksIn     = input.int(0, "Min Risk (ticks)", minval = 0, group = "Costs
 // ---- Preset resolution ----
 // The engine reads only these resolved names, never the *In inputs above, so a preset cannot be
 // half-applied. With Custom they equal the inputs exactly, so existing charts are unchanged.
-egxPreset          = presetInput == "EGX Daily"
+// "EGX Daily · One Position" is EGX Daily plus the one-position slot (ONE-POSITION SLOT below).
+onePreset          = presetInput == "EGX Daily · One Position"
+egxPreset          = presetInput == "EGX Daily" or onePreset
 stopOnCloseOnly    = egxPreset or stopOnCloseOnlyIn
 runnerMode         = egxPreset or runnerModeIn
 trailFromEntry     = egxPreset or trailFromEntryIn
@@ -129,7 +131,10 @@ applyCosts         = egxPreset or applyCostsIn
 trailTier          = egxPreset ? "Major" : trailTierInput
 minRiskTicks       = egxPreset ? 10 : minRiskTicksIn
 // Shown in the PERFORMANCE header, so a screenshot always says which settings produced its numbers.
-presetTag          = egxPreset ? " · EGX DAILY" : ""
+presetTag          = onePreset ? " · EGX DAILY · ONE" : egxPreset ? " · EGX DAILY" : ""
+// In the One Position preset the pullback and trailing models still run (they are two of its three signals), but
+// their levels, history labels and panel rows are not drawn: the chart shows the one position only.
+showPbTr           = not onePreset
 
 // ---------------- Validation ----------------
 testStart          = input.time(timestamp("01 Jan 2024 00:00 +0200"), "Test Start", group = "Validation", tooltip = "Data Window totals split closed trades into Tuning (entered before) and Test (entered on or after). A trade entered before and closed after is counted in neither, only as straddle.")
@@ -152,6 +157,8 @@ tradeTargetColor   = input.color(color.green, "Targets", group = "Trade Engine")
 // the flip bar, which puts the entry inside the base rather than at the top of the breakout
 // candle, and sizes risk from ATR rather than from zone height.
 useTrailModel   = input.bool(false, "Enable Trailing Stop Model", group = "Trailing Stop Model", tooltip = "Off by default. With this off the model never opens a trade, never accumulates and never draws — the pullback model's record is unchanged, which is the check to run first: its n and Total R must not move.")
+// The One Position preset needs the trailing model's entries as one of its signals, so it forces the model on.
+trailModelOn    = useTrailModel or onePreset
 trailAtrLength  = input.int(14, "Trail ATR Length", minval = 1, group = "Trailing Stop Model")
 trailAtrMult    = input.float(2.0, "Trail ATR Multiple", minval = 0.1, step = 0.1, group = "Trailing Stop Model", tooltip = "How far the trail sits from the running extreme. This IS the model's risk: entry to trail at the flip bar, so 2.0 means roughly two ATR of risk per trade — typically far wider than a zone-height stop, and correspondingly fewer, larger positions in R terms.")
 trailLookback   = input.int(22, "Trail Extreme Lookback", minval = 1, group = "Trailing Stop Model", tooltip = "Bars in the running high/low the trail hangs from. Longer gives the trend more room and flips later.")
@@ -1673,8 +1680,8 @@ trailStructOk(bool isLong) =>
         ok := not inRange and intState.trend == (isLong ? "up" : "down")
     ok
 
-trailLongEntry  = useTrailModel and barstate.isconfirmed and trailFlipLong  and trailStructOk(true)  and (not trailUseScore or scoreLong  >= minScore) and idxLongOk and avwapLongOk
-trailShortEntry = useTrailModel and barstate.isconfirmed and trailFlipShort and trailStructOk(false) and (not trailUseScore or scoreShort >= minScore) and not longOnly and idxShortOk and avwapShortOk
+trailLongEntry  = trailModelOn and barstate.isconfirmed and trailFlipLong  and trailStructOk(true)  and (not trailUseScore or scoreLong  >= minScore) and idxLongOk and avwapLongOk
+trailShortEntry = trailModelOn and barstate.isconfirmed and trailFlipShort and trailStructOk(false) and (not trailUseScore or scoreShort >= minScore) and not longOnly and idxShortOk and avwapShortOk
 
 // A flip can fire with the close sitting almost exactly on its own trail, and nothing in the
 // model bounds that distance. While the stop stayed frozen at its entry value that only inflated
@@ -1720,6 +1727,135 @@ if na(trailTrade) and trailShortEntry
         tradeOpened := true
         if na(openedSide)
             openedSide := "short"
+
+// ============================================================
+// ONE-POSITION SLOT (Preset: EGX Daily · One Position)
+// ============================================================
+// One position per stock, fed by three signals: a breakout (the first close above the prior
+// 120-bar high), or a long the pullback or trailing model opened on THIS bar (so this section
+// sits after both open blocks). Breakout first on a tie, then pullback, then trailing.
+//
+// Frozen on 2026-11-29 as ONE_CFG in tools/backtest/one-scan.mjs. The Node port
+// tools/backtest/bo-model.mjs (signal, exitAt) is the reference this section copies line for
+// line; tools/backtest/one-parity.mjs diffs the two through the ONE log line below. If they ever
+// disagree, this section changes, never the model.
+//
+// Runs only in that preset and only on confirmed bars. It never reads or writes activeTrade or
+// trailTrade beyond noticing that they opened, so the two models' trades are unchanged.
+ONE_LOOK     = 120
+ONE_T_ATR    = 3.0
+ONE_S_ATR    = 3.0
+ONE_BANK     = 1.0 / 3.0
+ONE_MAX_BARS = 120
+ONE_COMM     = 0.30
+ONE_MIN_BAR  = 260
+
+type OneTrade
+    string src
+    float  entry
+    float  atr
+    float  stop
+    float  target
+    int    openBar
+    int    openTime
+    int    targetBar
+    string reason
+    float  exitPrice
+    float  pnl
+
+// Global, so every bar computes them and their history ([1], [2]) exists. ATR is the SMA of the
+// true range, as in the Node port (not ta.atr, which is an RMA).
+oneAtr   = ta.sma(ta.tr(true), 14)
+oneHi    = ta.highest(high, ONE_LOOK)
+oneSma20 = ta.sma(close, 20)
+oneVol20 = ta.sma(nz(volume), 20)
+
+var OneTrade oneTrade = na
+var int   oneN       = 0
+var int   oneWins    = 0
+var float oneNet     = 0.0
+var float oneWinSum  = 0.0
+var float oneLossSum = 0.0
+oneOpenedNow = false
+oneTargetNow = false
+oneClosedNow = false
+
+// ---- free the slot on the bar after it closed (its last bar keeps it for labels and the log) ----
+// Nested, not `and`-chained: Pine does not short-circuit, and a field of a na object errors.
+if not na(oneTrade)
+    if not na(oneTrade.reason)
+        oneTrade := na
+
+// ---- exit: the order of exitAt in bo-model.mjs ----
+// Before the target: a close at or below the stop closes everything; else a high at the target
+// sells 1/3 there (and on the 120th bar the rest goes at that close); else the 120-bar cap.
+// After the target (from the next bar): the stop, then a close below SMA20 (only from the 4th bar
+// after entry), then the cap. The stop is tested before the target on the same bar.
+if onePreset and barstate.isconfirmed and not na(oneTrade)
+    if na(oneTrade.reason) and bar_index > oneTrade.openBar
+        capBar = oneTrade.openBar + ONE_MAX_BARS
+        string why = na
+        if na(oneTrade.targetBar)
+            if close <= oneTrade.stop
+                why := "Stop"
+            else if high >= oneTrade.target
+                oneTrade.targetBar := bar_index
+                oneTargetNow := true
+                if bar_index == capBar
+                    why := "Target, then Time"
+            else if bar_index == capBar
+                why := "Time"
+        else
+            if close <= oneTrade.stop
+                why := "Target, then Stop"
+            else if bar_index > oneTrade.openBar + 3 and close < oneSma20
+                why := "Target, then Trail"
+            else if bar_index == capBar
+                why := "Target, then Time"
+        if not na(why)
+            px = na(oneTrade.targetBar) ? close : ONE_BANK * oneTrade.target + (1.0 - ONE_BANK) * close
+            oneTrade.reason    := why
+            oneTrade.exitPrice := px
+            oneTrade.pnl       := 100.0 * (px / oneTrade.entry - 1.0) - ONE_COMM
+            oneN   += 1
+            oneNet += oneTrade.pnl
+            if oneTrade.pnl > 0
+                oneWins   += 1
+                oneWinSum += oneTrade.pnl
+            else
+                oneLossSum += oneTrade.pnl
+            oneClosedNow := true
+
+// ---- open: the first signal while the slot is empty ----
+// A trade that closed on this bar still holds the slot, so nothing reopens on its exit bar
+// (the Node port frees it from the next bar too).
+pbOpenNow = false
+if not na(activeTrade)
+    if activeTrade.openBar == bar_index and activeTrade.side == "long"
+        pbOpenNow := true
+trOpenNow = false
+if not na(trailTrade)
+    if trailTrade.openBar == bar_index and trailTrade.side == "long"
+        trOpenNow := true
+if onePreset and barstate.isconfirmed and na(oneTrade) and bar_index >= ONE_MIN_BAR
+    boNow = close > oneHi[1] and close[1] <= oneHi[2]
+    okBar = oneAtr / close >= 0.005 and oneVol20[1] > 0
+    string oneSrc = boNow ? "BO" : pbOpenNow ? "PB" : trOpenNow ? "TR" : na
+    if okBar and not na(oneSrc)
+        oneTrade := OneTrade.new(oneSrc, close, oneAtr, close - ONE_S_ATR * oneAtr, close + ONE_T_ATR * oneAtr, bar_index, time, na, na, na, na)
+        oneOpenedNow := true
+
+// ---- the ONE log line (one-parity.mjs reads it) ----
+// The reason loses its comma ("Target, then Trail" -> "Target+Trail") so the CSV keeps 13 fields.
+if logTrades and oneClosedNow
+    oneTf = "yyyy-MM-dd HH:mm"
+    log.info(str.format("ONE,{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11}", syminfo.ticker, timeframe.period, str.format_time(oneTrade.openTime, oneTf, syminfo.timezone), str.format_time(time, oneTf, syminfo.timezone), oneTrade.src, str.tostring(oneTrade.entry), str.tostring(oneTrade.stop), str.tostring(oneTrade.target), na(oneTrade.targetBar) ? "0" : "1", str.replace(oneTrade.reason, ", then ", "+"), str.tostring(oneTrade.exitPrice), str.tostring(oneTrade.pnl, "0.000")))
+
+// True while a one-position trade is open (not on its exit bar). Read by the drawing and the panel.
+oneLive = false
+if not na(oneTrade)
+    if na(oneTrade.reason)
+        oneLive := true
 
 // Open R, using initialStop always — the trailed stop would shrink the denominator and
 // overstate every result.
@@ -1871,10 +2007,19 @@ if barstate.islast
     array.clear(tradeLabels)
     box.delete(tradeBox)
     box.delete(trailBox)
-    if showTradeLevels and tradeIsLive()
+    if showTradeLevels and showPbTr and tradeIsLive()
         tradeBox := drawTradeLevels(activeTrade, "")
-    if showTradeLevels and tradeLiveOf(trailTrade)
+    if showTradeLevels and showPbTr and tradeLiveOf(trailTrade)
         trailBox := drawTradeLevels(trailTrade, "TRAIL · ")
+    // The one position: entry, stop (tested on the close), and the target until 1/3 is sold;
+    // after that, the SMA20 line the rest exits on, from the target bar at today's SMA20 value.
+    if showTradeLevels and oneLive
+        tradeLevelLine(oneTrade.openBar, oneTrade.entry, tradeLongColor, "ONE · " + oneTrade.src + " · Entry " + str.tostring(oneTrade.entry, format.mintick), false)
+        tradeLevelLine(oneTrade.openBar, oneTrade.stop, tradeStopColor, "SL (close) " + str.tostring(oneTrade.stop, format.mintick), false)
+        if na(oneTrade.targetBar)
+            tradeLevelLine(oneTrade.openBar, oneTrade.target, tradeTargetColor, "Target · sell 1/3 " + str.tostring(oneTrade.target, format.mintick), false)
+        else
+            tradeLevelLine(oneTrade.targetBar, oneSma20, tradeTargetColor, "Exit on a close below SMA20 " + str.tostring(oneSma20, format.mintick), true)
 
 // Persistent — deliberately not tracked in tradeLines/tradeLabels, so the redraw above never
 // deletes it. These labels are the per-trade record; the panel's PERFORMANCE rows are the
@@ -1894,10 +2039,10 @@ if barstate.islast
 // because a fixed price offset would be invisible on one instrument and absurd on another.
 LABEL_CLEAR_MULT = 1.5
 
-if pbClosed and showTradeHistory
+if pbClosed and showTradeHistory and showPbTr
     resCol = closedR >= 0 ? color.new(color.green, 20) : color.new(color.red, 20)
     label.new(bar_index, activeTrade.closePrice, (closedR >= 0 ? "+" : "") + str.tostring(closedR, "0.0") + "R · " + activeTrade.closeReason, style = activeTrade.side == "long" ? label.style_label_up : label.style_label_down, color = resCol, textcolor = color.white, size = size.tiny)
-if trClosed and showTradeHistory
+if trClosed and showTradeHistory and showPbTr
     resCol = trailClosedR >= 0 ? color.new(color.green, 20) : color.new(color.red, 20)
     // Computed INSIDE the guard. trClosed is the proof that trailTrade is not na; hoisting this
     // to global scope would dereference a na object on every bar the trail slot is empty, which
@@ -1905,6 +2050,17 @@ if trClosed and showTradeHistory
     clearBy = pbClosed ? LABEL_CLEAR_MULT * structAtr : 0.0
     trailLabelY = trailTrade.closePrice + (trailTrade.side == "long" ? -clearBy : clearBy)
     label.new(bar_index, trailLabelY, (trailClosedR >= 0 ? "+" : "") + str.tostring(trailClosedR, "0.0") + "R · T · " + trailTrade.closeReason, style = trailTrade.side == "long" ? label.style_label_up : label.style_label_down, color = resCol, textcolor = color.white, size = size.tiny)
+
+// The one position's per-trade record, persistent like the labels above: the buy and its signal,
+// the third sold at the target, and the result in % with the reason. Each flag is the proof that
+// oneTrade is not na on this bar.
+if oneOpenedNow and showTradeHistory
+    label.new(bar_index, low, "BUY · " + oneTrade.src, style = label.style_label_up, color = color.new(tradeLongColor, 20), textcolor = color.white, size = size.tiny)
+if oneTargetNow and showTradeHistory
+    label.new(bar_index, oneTrade.target, "1/3 at target", style = label.style_label_down, color = color.new(tradeTargetColor, 20), textcolor = color.white, size = size.tiny)
+if oneClosedNow and showTradeHistory
+    oneResCol = oneTrade.pnl > 0 ? color.new(color.green, 20) : color.new(color.red, 20)
+    label.new(bar_index, oneTrade.exitPrice, (oneTrade.pnl >= 0 ? "+" : "") + str.tostring(oneTrade.pnl, "0.0") + "% · " + oneTrade.reason, style = label.style_label_up, color = oneResCol, textcolor = color.white, size = size.small)
 
 // "+0.34R" / "-1.20R". Two decimals, where the per-trade result labels use one — an average over
 // a small sample moves in the second decimal and rounding it away hides the movement.
@@ -2028,7 +2184,7 @@ if barstate.islast
         // The trail model has no gate to report — it waits for a flip, which is not a condition
         // that can be "nearly met" — so it contributes only its current side, and only when it
         // is enabled. With it off this row is character-for-character what it was.
-        trailMark   = useTrailModel ? " · T:" + (trailDir == 1 ? "L" : "S") : ""
+        trailMark   = trailModelOn ? " · T:" + (trailDir == 1 ? "L" : "S") : ""
         gateText    = (gateLong ? "L" : "S") + " · " + gateReason + " · " + str.tostring(gateScore) + "/" + str.tostring(gateOf) + trailMark
         gateCol     = gateReady ? color.lime : gateReason == "score short" ? color.orange : color.gray
         gateRows    = showGatePanel ? 1 : 0
@@ -2039,21 +2195,25 @@ if barstate.islast
         // overwrites silently, so a base that skips an optional block above it does not error —
         // it just eats that block's last row, which is exactly how the gate row disappeared once
         // already.
-        pbRows = showTradePanel and tradeIsLive() ? 6 : 0
-        trRows = showTradePanel and tradeLiveOf(trailTrade) ? 6 : 0
+        pbRows = showTradePanel and showPbTr and tradeIsLive() ? 6 : 0
+        trRows = showTradePanel and showPbTr and tradeLiveOf(trailTrade) ? 6 : 0
         // 7 rows once a model has anything to report — header, three overall rows, three grades.
         // 2 before its first trade closes: a header with an empty-state row under it, rather than
         // six rows of 0% and +0.00R that read like a result.
-        pbStatsRows = showStatsPanel ? (pbTrades > 0 ? 7 : 2) : 0
+        pbStatsRows = showStatsPanel and showPbTr ? (pbTrades > 0 ? 7 : 2) : 0
         // The trailing model's block appears only when the model is enabled. With it off the
         // panel is row-for-row identical to the single-model version.
-        trStatsRows = showStatsPanel and useTrailModel ? (trTrades > 0 ? 7 : 2) : 0
+        trStatsRows = showStatsPanel and showPbTr and trailModelOn ? (trTrades > 0 ? 7 : 2) : 0
         // 8 rows (header + 7 points) once the model has a closed trade to break down; 0 otherwise
         // — this block has no empty-state row, since it is opt-in and only worth showing once
         // there is something to show.
-        pbPointRows = showPointStats and pbTrades > 0 ? 8 : 0
-        trPointRows = showPointStats and useTrailModel and trTrades > 0 ? 8 : 0
-        structPanel := table.new(panelPos, 2, 5 + confirmRows + gateRows + pbRows + trRows + pbStatsRows + trStatsRows + pbPointRows + trPointRows, bgcolor = panelBgColor, border_width = 1)
+        pbPointRows = showPointStats and showPbTr and pbTrades > 0 ? 8 : 0
+        trPointRows = showPointStats and showPbTr and trailModelOn and trTrades > 0 ? 8 : 0
+        // The one position (its preset only): 2 rows for the open trade, then its stats block, 5 rows
+        // once a trade has closed, else a header and an empty-state row.
+        oneOpenRows  = onePreset and showTradePanel and oneLive ? 2 : 0
+        oneStatsRows = onePreset and showStatsPanel ? (oneN > 0 ? 5 : 2) : 0
+        structPanel := table.new(panelPos, 2, 5 + confirmRows + gateRows + pbRows + trRows + pbStatsRows + trStatsRows + pbPointRows + trPointRows + oneOpenRows + oneStatsRows, bgcolor = panelBgColor, border_width = 1)
         table.cell(structPanel, 0, 0, "STRUCTURE", text_color = color.white, bgcolor = color.new(color.gray, 50))
         table.cell(structPanel, 1, 0, "", bgcolor = color.new(color.gray, 50))
         table.cell(structPanel, 0, 1, "Major trend", text_color = color.silver)
@@ -2077,18 +2237,44 @@ if barstate.islast
         trStatsBase = pbStatsBase + pbStatsRows
         pbPointBase = trStatsBase + trStatsRows
         trPointBase = pbPointBase + pbPointRows
+        oneOpenBase  = trPointBase + trPointRows
+        oneStatsBase = oneOpenBase + oneOpenRows
         if pbRows > 0
             tradePanelBlock(activeTrade, tradeOpenR, "", pbBase)
         if trRows > 0
             tradePanelBlock(trailTrade, trailOpenR, "TRAIL ", trBase)
         if pbStatsRows > 0
-            statsPanelBlock(MODEL_PULLBACK, (useTrailModel ? "PERFORMANCE · PULLBACK" : "PERFORMANCE") + presetTag, pbStatsBase)
+            statsPanelBlock(MODEL_PULLBACK, (trailModelOn ? "PERFORMANCE · PULLBACK" : "PERFORMANCE") + presetTag, pbStatsBase)
         if trStatsRows > 0
             statsPanelBlock(MODEL_TRAIL, "PERFORMANCE · TRAIL" + presetTag, trStatsBase)
         if pbPointRows > 0
-            pointStatsPanelBlock(MODEL_PULLBACK, useTrailModel ? "POINTS · PULLBACK" : "POINTS", pbPointBase)
+            pointStatsPanelBlock(MODEL_PULLBACK, trailModelOn ? "POINTS · PULLBACK" : "POINTS", pbPointBase)
         if trPointRows > 0
             pointStatsPanelBlock(MODEL_TRAIL, "POINTS · TRAIL", trPointBase)
+        if oneOpenRows > 0
+            oneHdr = color.new(color.gray, 50)
+            oneOpenPct = 100.0 * (close / oneTrade.entry - 1.0)
+            table.cell(structPanel, 0, oneOpenBase, "ONE · LONG · " + oneTrade.src, text_color = color.white, bgcolor = oneHdr)
+            table.cell(structPanel, 1, oneOpenBase, str.tostring(bar_index - oneTrade.openBar) + " of " + str.tostring(ONE_MAX_BARS) + " bars · " + (oneOpenPct >= 0 ? "+" : "") + str.tostring(oneOpenPct, "0.0") + "%", text_color = oneOpenPct >= 0 ? color.lime : color.red, bgcolor = oneHdr)
+            table.cell(structPanel, 0, oneOpenBase + 1, "Entry / SL / Target", text_color = color.silver)
+            table.cell(structPanel, 1, oneOpenBase + 1, str.tostring(oneTrade.entry, format.mintick) + " / " + str.tostring(oneTrade.stop, format.mintick) + " / " + (na(oneTrade.targetBar) ? str.tostring(oneTrade.target, format.mintick) : "1/3 sold"), text_color = color.white)
+        if oneStatsRows > 0
+            oneHdr2 = color.new(color.gray, 50)
+            table.cell(structPanel, 0, oneStatsBase, "PERFORMANCE · ONE POSITION · EGX DAILY", text_color = color.white, bgcolor = oneHdr2)
+            table.cell(structPanel, 1, oneStatsBase, "n = " + str.tostring(oneN), text_color = color.silver, bgcolor = oneHdr2)
+            if oneN == 0
+                table.cell(structPanel, 0, oneStatsBase + 1, "No closed trades", text_color = color.silver)
+                table.cell(structPanel, 1, oneStatsBase + 1, "—", text_color = color.gray)
+            else
+                oneAvg = oneNet / oneN
+                table.cell(structPanel, 0, oneStatsBase + 1, "Win rate", text_color = color.silver)
+                table.cell(structPanel, 1, oneStatsBase + 1, str.tostring(100.0 * oneWins / oneN, "0") + "%  (" + str.tostring(oneWins) + "W / " + str.tostring(oneN - oneWins) + "L)", text_color = color.white)
+                table.cell(structPanel, 0, oneStatsBase + 2, "Net", text_color = color.silver)
+                table.cell(structPanel, 1, oneStatsBase + 2, (oneNet >= 0 ? "+" : "") + str.tostring(oneNet, "0.0") + "%", text_color = oneNet >= 0 ? color.lime : color.red)
+                table.cell(structPanel, 0, oneStatsBase + 3, "Avg per trade", text_color = color.silver)
+                table.cell(structPanel, 1, oneStatsBase + 3, (oneAvg >= 0 ? "+" : "") + str.tostring(oneAvg, "0.00") + "%", text_color = oneAvg >= 0 ? color.lime : color.red)
+                table.cell(structPanel, 0, oneStatsBase + 4, "Profit factor", text_color = color.silver)
+                table.cell(structPanel, 1, oneStatsBase + 4, oneLossSum < 0 ? str.tostring(oneWinSum / -oneLossSum, "0.00") : "∞", text_color = color.white)
 
 // ============================================================
 // ALERTS
@@ -2110,6 +2296,17 @@ alertcondition(majorEventFired and majorState.lastType == "BOS", title = "Major 
 alertcondition(tradeOpened, title = "Trade Opened", message = "Trade opened on {{ticker}} {{interval}} — check the panel for side, grade, stop and targets.")
 alertcondition(targetJustHit, title = "Target Hit", message = "Take-profit target reached on {{ticker}} {{interval}}.")
 alertcondition(tradeClosed, title = "Trade Closed", message = "Trade closed on {{ticker}} {{interval}} — see the result label on the chart for R and reason.")
+
+// The one-position model (Preset: EGX Daily · One Position). alert() calls, not alertcondition():
+// each alertcondition counts toward Pine's 64-plot limit and the script is at 63 (three of them
+// made 66, a runtime error). alert() costs no plot and can carry the prices. Create one alert with
+// the condition "Any alert() function call". Each fires once, at the bar's close.
+if oneOpenedNow
+    alert("One Position: BUY " + syminfo.ticker + " at " + str.tostring(oneTrade.entry, format.mintick) + " (" + oneTrade.src + "). Stop: a close at or below " + str.tostring(oneTrade.stop, format.mintick) + ". Target, sell 1/3: " + str.tostring(oneTrade.target, format.mintick) + ".", alert.freq_once_per_bar_close)
+if oneTargetNow
+    alert("One Position: " + syminfo.ticker + " reached its target " + str.tostring(oneTrade.target, format.mintick) + ", 1/3 sold. The rest exits on a close below SMA20 (now " + str.tostring(oneSma20, format.mintick) + ").", alert.freq_once_per_bar_close)
+if oneClosedNow
+    alert("One Position: " + syminfo.ticker + " closed at " + str.tostring(oneTrade.exitPrice, format.mintick) + ", " + oneTrade.reason + ", result " + (oneTrade.pnl >= 0 ? "+" : "") + str.tostring(oneTrade.pnl, "0.0") + "%.", alert.freq_once_per_bar_close)
 
 // Data Window readouts — the verification surface. Values are gathered inside an `if` rather
 // than with ternaries on activeTrade, because reading a field of a `na` object is a runtime

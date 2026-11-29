@@ -13,7 +13,7 @@
 //
 // No plot is added: the indicator sits at Pine's 64-plot cap, and a 65th is a runtime error that
 // only appears on the chart. The readouts go in a table instead.
-btModelInput    = input.string("Pullback", "Backtest Model", options = ["Pullback", "Trail"], group = "Strategy Tester", tooltip = "Which entry model sends orders to the Strategy Tester. A strategy holds one net position per symbol, while the two models can be open at once and in opposite directions, so one run tests one model. The other still draws and still reports in the panel. Selecting Trail does not switch the trail model on — Enable Trailing Stop Model does.")
+btModelInput    = input.string("Pullback", "Backtest Model", options = ["Pullback", "Trail", "One Position"], group = "Strategy Tester", tooltip = "One Position sends the one-position trades (Preset: EGX Daily · One Position; with any other preset it sends nothing): a full entry at the close, a limit for 1/3 at the target, and the rest closed at the close of the bar the engine exits. Its engine rows are in %, not R.\n\nWhich entry model sends orders to the Strategy Tester. A strategy holds one net position per symbol, while the two models can be open at once and in opposite directions, so one run tests one model. The other still draws and still reports in the panel. Selecting Trail does not switch the trail model on — Enable Trailing Stop Model does.")
 btSizingInput   = input.string("Fixed Cash Risk", "Sizing", options = ["Fixed Cash Risk", "% of Equity Risk"], group = "Strategy Tester", tooltip = "Fixed Cash Risk puts the same cash amount at risk on every trade, so Net Profit divided by that amount is the result in R — use it to check the Tester against the PERFORMANCE rows. % of Equity Risk compounds, which is the realistic view.")
 btRiskCash      = input.float(1000.0, "Risk per Trade (cash)", minval = 0.01, group = "Strategy Tester", tooltip = "Cash lost if the initial stop is hit. Used in Fixed Cash Risk mode.")
 btRiskPct       = input.float(1.0, "Risk per Trade (% of equity)", minval = 0.01, maxval = 100.0, step = 0.1, group = "Strategy Tester", tooltip = "Share of current equity lost if the initial stop is hit. Used in % of Equity Risk mode.")
@@ -24,17 +24,19 @@ btPanelPosInput = input.string("Bottom Left", "Backtest Panel Position", options
 
 btIsTrail   = btModelInput == "Trail"
 btFixedCash = btSizingInput == "Fixed Cash Risk"
+btIsOne     = btModelInput == "One Position"
 btModelIdx  = btIsTrail ? MODEL_TRAIL : MODEL_PULLBACK
 // The slot's own close flag, never the shared tradeClosed — the other model closing must not
 // flatten this one's position.
-btClosedNow = btIsTrail ? trClosed : pbClosed
+// One Position runs its own branch below, so the two-model blocks never see a close in that mode.
+btClosedNow = btIsOne ? false : btIsTrail ? trClosed : pbClosed
 
 // A second reference to the selected slot's trade, for reading only. UDTs are references, so
 // this is the same object the engine holds; nothing below assigns to a field of it.
 Trade bt = na
 if btIsTrail
     bt := trailTrade
-else
+else if not btIsOne
     bt := activeTrade
 
 var int   btEntries = 0
@@ -208,6 +210,42 @@ if btClosedNow
         btSentN += 1
         btSentR += btIsTrail ? trailClosedR : closedR
 
+// ---- One Position ----
+// The one-position slot (src/ict-rsi-ma-indicator.pine, ONE-POSITION SLOT). Sized from its stop like
+// the other models. A market entry at the signal close; a limit for 1/3 at the target, rounded to
+// the far tick like the other targets; the rest is closed on the bar the engine exits, at that close
+// (every exit of this model is close-based). Known difference: a bar whose high reaches the target
+// while its close is at or below the stop is a plain stop for the engine (the stop is tested first)
+// but fills the limit in the Tester.
+var float btOneQty   = 0.0
+var float btSentPct  = 0.0
+if btIsOne and oneOpenedNow
+    btOneRisk = oneTrade.entry - oneTrade.stop
+    btOneCash = btFixedCash ? btRiskCash : strategy.equity * btRiskPct / 100.0
+    btQ       = btOneRisk > 0 ? btOneCash / btOneRisk : 0.0
+    if btMaxPosPct > 0
+        btOneMax = strategy.equity * btMaxPosPct / 100.0 / oneTrade.entry
+        if btQ > btOneMax
+            btQ := btOneMax
+            btCapped += 1
+    btQ := btLots(btQ)
+    if btQ > 0
+        strategy.entry("ONE", strategy.long, qty = btQ)
+        btThird = btLots(btQ / 3.0)
+        if btThird > 0
+            strategy.exit("ONE-T", from_entry = "ONE", qty = btThird, limit = btTickUp(oneTrade.target))
+        btOneQty  := btQ
+        btEntries += 1
+    else
+        btOneQty  := 0.0
+        btSkipped += 1
+if btIsOne and oneClosedNow
+    strategy.cancel("ONE-T")
+    strategy.close("ONE", comment = oneTrade.reason)
+    if btOneQty > 0
+        btSentN   += 1
+        btSentPct += oneTrade.pnl
+
 // ---- BACKTEST table ----
 // Puts both sides of the cross-check next to each other. Tester R is only meaningful under Fixed
 // Cash Risk, and the two only agree exactly while flat: an open trade is in entries sent but not
@@ -221,9 +259,9 @@ if barstate.islast
             "Top Left"     => position.top_left
             "Bottom Right" => position.bottom_right
             => position.bottom_left
-        btEngineN = array.get(statTrades, btModelIdx)
+        btEngineN = btIsOne ? oneN : array.get(statTrades, btModelIdx)
         btEngineR = array.get(statSumR,   btModelIdx)
-        btIsOpen  = tradeLiveOf(bt)
+        btIsOpen  = btIsOne ? oneLive : tradeLiveOf(bt)
         btPanel := table.new(btPanelPos, 2, 10, bgcolor = panelBgColor, border_width = 1)
         table.cell(btPanel, 0, 0, "BACKTEST", text_color = color.white, bgcolor = color.new(color.gray, 50))
         table.cell(btPanel, 1, 0, btModelInput, text_color = color.silver, bgcolor = color.new(color.gray, 50))
@@ -235,10 +273,10 @@ if barstate.islast
         table.cell(btPanel, 1, 3, str.tostring(btEngineN) + (btIsOpen ? "  (+1 open)" : ""), text_color = color.white)
         table.cell(btPanel, 0, 4, "Tester R", text_color = color.silver)
         table.cell(btPanel, 1, 4, btFixedCash ? str.tostring(strategy.netprofit / btRiskCash, "0.00") + "R" : "n/a (% sizing)", text_color = color.white)
-        table.cell(btPanel, 0, 5, "Engine R, sent trades", text_color = color.silver)
-        table.cell(btPanel, 1, 5, str.tostring(btSentR, "0.00") + "R  (" + str.tostring(btSentN) + ")", text_color = color.white)
-        table.cell(btPanel, 0, 6, "Engine Total R", text_color = color.silver)
-        table.cell(btPanel, 1, 6, str.tostring(btEngineR, "0.00") + "R", text_color = color.white)
+        table.cell(btPanel, 0, 5, btIsOne ? "Engine %, sent trades" : "Engine R, sent trades", text_color = color.silver)
+        table.cell(btPanel, 1, 5, btIsOne ? str.tostring(btSentPct, "0.0") + "%  (" + str.tostring(btSentN) + ")" : str.tostring(btSentR, "0.00") + "R  (" + str.tostring(btSentN) + ")", text_color = color.white)
+        table.cell(btPanel, 0, 6, btIsOne ? "Engine net %" : "Engine Total R", text_color = color.silver)
+        table.cell(btPanel, 1, 6, btIsOne ? str.tostring(oneNet, "0.0") + "%" : str.tostring(btEngineR, "0.00") + "R", text_color = color.white)
         table.cell(btPanel, 0, 7, "Capped trades", text_color = color.silver)
         table.cell(btPanel, 1, 7, str.tostring(btCapped), text_color = btCapped > 0 ? color.orange : color.white)
         table.cell(btPanel, 0, 8, "Diverged trades", text_color = color.silver)

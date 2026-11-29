@@ -32,6 +32,17 @@ coder. `node tools/release/changelog.mjs check` validates the file; `notes <slug
 
 ### [Unreleased]
 
+### [1.1.0] - 2026-11-30
+
+#### Added
+
+- Preset **EGX Daily · One Position**: one position per stock, opened by a 120-bar breakout or a pullback or
+  trailing-model long, a third sold at entry + 3 ATR, the rest out on a close below SMA20, stop on a close 3 ATR
+  below entry, 120 bars at most. Only that position is drawn and counted (the two models run underneath as its
+  signals), with its own PERFORMANCE block, one alert (Any alert() function call: buy, target, exit, with their prices) and a `ONE` line in
+  Log Closed Trades. Charts on Custom or EGX Daily look exactly as before. (#16)
+- Strategy Tester: Backtest Model **One Position**. (#16)
+
 ### [1.0.0] - 2026-11-26
 
 First versioned release: the script as of pull request #15. Earlier work was not versioned.
@@ -96,6 +107,13 @@ First versioned release.
 ## thndrx — ThndrX userscripts
 
 ### [Unreleased]
+
+### [0.3.0] - 2026-11-30
+
+#### Added
+
+- The ICT overlay offers the new preset **EGX Daily · One Position** and draws the one position, its labels and its
+  PERFORMANCE block, as the Pine script does. (#16)
 
 ### [0.2.0] - 2026-11-26
 

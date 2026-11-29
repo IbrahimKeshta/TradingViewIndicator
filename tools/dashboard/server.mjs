@@ -22,6 +22,7 @@ import { parseArgs } from '../backtest/egx100-common.mjs';
 import {
   EGX_CFG, UNIVERSE, cairoParts, isBarFinished, dropUnfinished, runUniverse, newLog, updateLog, renderLatest, forwardRecord, trimUnfinishedCsvs, resultPct, openPct,
 } from '../backtest/scan-core.mjs';
+import { runOneUniverse, newOneLog, updateOneLog, renderOneLatest, oneRecord } from '../backtest/one-scan.mjs';
 import { fetchTail as feedTail, mergeTail } from './live-feed.mjs';
 import { provisional, openRows, dayByDay, evaluate } from './state.mjs';
 
@@ -52,6 +53,8 @@ async function pool(items, n, fn) {
 export function createDashboard({
   dataDir = path.join(root, 'data/egx-div'), logFile = path.join(root, 'forward/egx-daily-log.json'), outFile = path.join(root, 'forward/latest.md'),
   now = () => new Date(), fetchTail = feedTail, fullFetch = (syms) => defaultFullFetch(dataDir, syms, now), universe = UNIVERSE, trail = true,
+  // The one-position model (one-scan.mjs) keeps its own forward log next to the ICT one. one = false skips it.
+  oneLogFile = path.join(path.dirname(logFile), 'one-position-log.json'), oneOutFile = path.join(path.dirname(outFile), 'one-position-latest.md'), one = true,
 } = {}) {
   const cfg = EGX_CFG(trail);
   let meta, symbols, missing, disk, diskIndex;
@@ -112,7 +115,9 @@ export function createDashboard({
     const finishedIndex = Object.fromEntries(Object.entries(index).map(([k, b]) => [k, dropUnfinished(b, t)]));
     const withRun = runUniverse(bars, meta, index, cfg);
     const withoutRun = runUniverse(finishedBars, meta, finishedIndex, cfg);
-    live = { bars, index, errors, withRun, withoutRun, at: t.toISOString() };
+    // The one-position model on the same bars: with the forming bar (what the close would do) and without it.
+    const oneRuns = one ? { withRun: runOneUniverse(bars, meta, index), withoutRun: runOneUniverse(finishedBars, meta, finishedIndex) } : null;
+    live = { bars, index, errors, withRun, withoutRun, one: oneRuns, at: t.toISOString() };
   }
 
   function refresh() {
@@ -150,6 +155,13 @@ export function createDashboard({
         fs.writeFileSync(logFile, JSON.stringify(log, null, 1) + '\n');
         fs.mkdirSync(path.dirname(outFile), { recursive: true });
         fs.writeFileSync(outFile, renderLatest({ session, symbols, stale, missing, lastDate, closedAll, openAll, log, trail }) + '\n');
+        if (one) {
+          const o = runOneUniverse(barsBySym, meta, index);
+          const oneLog = fs.existsSync(oneLogFile) ? JSON.parse(fs.readFileSync(oneLogFile, 'utf8')) : newOneLog(session);
+          updateOneLog(oneLog, o.closedAll, o.openAll, session);
+          fs.writeFileSync(oneLogFile, JSON.stringify(oneLog, null, 1) + '\n');
+          fs.writeFileSync(oneOutFile, renderOneLatest({ session, symbols, closedAll: o.closedAll, openAll: o.openAll, log: oneLog }) + '\n');
+        }
         eodError = null;
       } catch (e) { eodError = 'end-of-day scan failed: ' + String(e.message || e); }
       finally { phase = null; eodRunning = null; }
@@ -196,7 +208,32 @@ export function createDashboard({
       })),
       evaluation: evaluate(withoutRun.closedAll, withoutRun.openAll, finSession, symbols),
       forward: log ? { start: log.start, updated: log.updated, ...forwardRecord(log) } : null,
+      one: oneState(c, forming, finSession),
       stale: staleRows, missing, refreshing: !!(inflight || eodRunning), error,
+    };
+  }
+
+  // The one-position model's part of the page: positions as of the last close priced at the live price, what the close
+  // would do (provisional, never logged), the last finished session and its forward record (one-position-log.json).
+  function oneState(c, forming, finSession) {
+    if (!one || !live?.one) return null;
+    const { withRun: oR, withoutRun: oF } = live.one, bars = live.bars;
+    const key = (x) => `${x.symbol}|${x.openDate}`;
+    const closingNow = new Set(forming ? oR.closedAll.filter((x) => x.closeDate === c.date).map(key) : []);
+    const targetNow = new Set(forming ? [...oR.openAll.filter((x) => x.targetDate === c.date), ...oR.closedAll.filter((x) => x.closeDate === c.date && x.targetHit)].map(key) : []);
+    const open = oF.openAll.map((o) => {
+      const b = bars[o.symbol], lastClose = b[b.length - 1].close;
+      return { ...o, lastClose, livePct: 100 * (lastClose / o.entry - 1), wouldExit: closingNow.has(key(o)), wouldTarget: !o.targetHit && targetNow.has(key(o)) };
+    }).sort((a, b) => (a.openDate < b.openDate ? 1 : -1));
+    let fw = null;
+    try { if (fs.existsSync(oneLogFile)) { const lg = JSON.parse(fs.readFileSync(oneLogFile, 'utf8')); fw = { start: lg.start, updated: lg.updated, ...oneRecord(lg) }; } } catch { fw = null; }
+    return {
+      open,
+      provisional: forming
+        ? { entries: oR.openAll.filter((x) => x.openDate === c.date), targets: oR.openAll.filter((x) => x.targetDate === c.date), exits: oR.closedAll.filter((x) => x.closeDate === c.date) }
+        : { entries: [], targets: [], exits: [] },
+      final: { session: finSession, entries: [...oF.closedAll, ...oF.openAll].filter((x) => x.openDate === finSession), exits: oF.closedAll.filter((x) => x.closeDate === finSession) },
+      forward: fw,
     };
   }
 
@@ -253,6 +290,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     logFile: path.resolve(root, args.log || 'forward/egx-daily-log.json'),
     outFile: path.resolve(root, args.out || 'forward/latest.md'),
     trail: !args['no-trail'],
+    one: !args['no-one'],
   });
   serve(dash, +(args.port || 8787));
   const run = () => dash.tick().then((did) => did && console.log(new Date().toISOString(), did, dash.state().error || '')).catch((e) => console.error(e));

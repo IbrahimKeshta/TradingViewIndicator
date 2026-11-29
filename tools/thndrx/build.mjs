@@ -19,10 +19,10 @@ export const BUNDLES = Object.freeze({
     out: 'thndrx-ict.user.js',
     name: 'ThndrX ICT + RSI/MA Confluence',
     description: 'The ICT + RSI/MA Confluence indicator drawn on the ThndrX chart (unsaved drawings, settings in localStorage).',
-    source: 'tools/thndrx and tools/backtest/ict-engine.mjs',
+    source: 'tools/thndrx, tools/backtest/ict-engine.mjs and tools/backtest/bo-model.mjs',
     entry: 'thndrx/main.mjs', start: 'start',
     modules: [
-      'backtest/ict-engine.mjs', 'thndrx/colors.mjs', 'thndrx/format.mjs', 'thndrx/inputs.mjs', 'thndrx/htf.mjs',
+      'backtest/ict-engine.mjs', 'backtest/bo-model.mjs', 'thndrx/colors.mjs', 'thndrx/format.mjs', 'thndrx/inputs.mjs', 'thndrx/htf.mjs',
       'thndrx/panel.mjs', 'thndrx/chart-port.mjs', 'thndrx/render-plan.mjs', 'thndrx/painter.mjs', 'thndrx/ui.mjs', 'thndrx/ict-ui.mjs',
       'thndrx/overlay.mjs', 'thndrx/main.mjs',
     ],

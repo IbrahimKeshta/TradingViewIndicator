@@ -18,6 +18,17 @@ test('schema matches every input declared in the Pine', () => {
   assert.deepEqual(INPUTS.map((i) => i.id), ids);
 });
 
+test('the Preset input mirrors the Pine options and tooltip', () => {
+  const src = fs.readFileSync(new URL('../../src/ict-rsi-ma-indicator.pine', import.meta.url), 'utf8');
+  const line = src.split(/\r?\n/).find((l) => l.startsWith('presetInput '));
+  const options = JSON.parse(/options = (\[[^\]]*\])/.exec(line)[1]);
+  const tooltip = JSON.parse(/tooltip = ("(?:[^"\\]|\\.)*")/.exec(line)[1]);
+  const p = INPUTS.find((i) => i.id === 'presetInput');
+  assert.deepEqual(p.options, options);
+  assert.equal(p.tooltip, tooltip);
+  assert.ok(options.includes('EGX Daily · One Position'));
+});
+
 test('the four Index Filter inputs are flagged unavailable', () => {
   const idx = INPUTS.filter((i) => i.group === 'Index Filter');
   assert.deepEqual(idx.map((i) => i.id), ['requireIndexTrend', 'indexMode', 'idxRegimeLen', 'idxSlopeLen']);

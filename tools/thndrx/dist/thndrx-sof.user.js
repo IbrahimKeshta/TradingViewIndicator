@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         ThndrX Session Order Flow
-// @version      0.2.0
+// @version      0.3.0
 // @description  The Session Order Flow indicator drawn on the ThndrX chart, with intrabars from Thndr's own feed (unsaved drawings, settings in localStorage).
 // @match        https://x.thndr.app/*
 // @grant        none

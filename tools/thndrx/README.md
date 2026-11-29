@@ -36,7 +36,7 @@ Both `dist/` files are generated. After changing anything under `tools/thndrx/` 
 
 ## Settings
 
-The dialog mirrors the Pine inputs: the same groups, names, defaults and tooltips, including `Preset: EGX Daily`.
+The dialog mirrors the Pine inputs: the same groups, names, defaults and tooltips, including `Preset: EGX Daily` and `Preset: EGX Daily · One Position` (the one-position model from `tools/backtest/bo-model.mjs`, run on the engine's own pullback and trailing entries).
 Save validates every field; Reset to defaults only refills the form. Settings are stored in this browser's
 `localStorage` (key `thndrx-ict:inputs:v1`), so they survive a reload but do not follow you to another browser or
 profile, and clearing site data resets them.

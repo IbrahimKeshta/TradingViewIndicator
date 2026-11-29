@@ -190,3 +190,23 @@ test('trades carry their % result: closed resultPct, open openPct', async () => 
   assert.ok(st.closed.every((t) => typeof t.resultPct === 'number'));
   assert.ok(st.open.every((t) => typeof t.openPct === 'number'));
 });
+
+test('state carries the one-position model: open positions, last session, provisional and its forward record', async () => {
+  const fx = fixture();
+  const dash = createDashboard({
+    dataDir: fx.data, logFile: fx.logFile, outFile: fx.outFile, universe: ['AAA', 'BBB'], now: () => cairo('2026-11-22', '12:00'),
+    fetchTail: async (sym) => tailOf(fx.bars[sym.split(':')[1]]), fullFetch: async () => { throw new Error('not expected'); },
+  });
+  await dash.refresh();
+  const s = dash.state();
+  assert.ok(s.one, 'state.one');
+  // the open positions are the model's on the finished bars (the forming 2026-11-22 bar dropped)
+  const { runOneUniverse } = await import('../backtest/one-scan.mjs');
+  const fin = Object.fromEntries(Object.entries(fx.bars).map(([k, b]) => [k, b]));
+  const ref = runOneUniverse(fin, { AAA: { mintick: 0.01 }, BBB: { mintick: 0.01 } }, {});
+  assert.deepEqual(s.one.open.map((o) => `${o.symbol}|${o.openDate}|${o.src}`).sort(), ref.openAll.map((o) => `${o.symbol}|${o.openDate}|${o.src}`).sort());
+  for (const o of s.one.open) for (const k of ['entry', 'stop', 'target', 'lastClose', 'livePct']) assert.equal(typeof o[k], 'number', k);
+  assert.ok(Array.isArray(s.one.final.entries) && Array.isArray(s.one.final.exits));
+  assert.ok(Array.isArray(s.one.provisional.entries) && Array.isArray(s.one.provisional.targets) && Array.isArray(s.one.provisional.exits));
+  assert.equal(s.one.forward, null, 'no one-position log yet');
+});
