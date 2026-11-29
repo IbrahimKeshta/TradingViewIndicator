@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         ThndrX ICT + RSI/MA Confluence
-// @version      0.2.0
+// @version      0.3.0
 // @description  The ICT + RSI/MA Confluence indicator drawn on the ThndrX chart (unsaved drawings, settings in localStorage).
 // @match        https://x.thndr.app/*
 // @grant        none

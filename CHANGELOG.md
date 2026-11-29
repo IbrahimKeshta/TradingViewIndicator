@@ -108,10 +108,12 @@ First versioned release.
 
 ### [Unreleased]
 
+### [0.3.0] - 2026-11-30
+
 #### Added
 
 - The ICT overlay offers the new preset **EGX Daily · One Position** and draws the one position, its labels and its
-  PERFORMANCE block, as the Pine script does.
+  PERFORMANCE block, as the Pine script does. (#16)
 
 ### [0.2.0] - 2026-11-26
 
