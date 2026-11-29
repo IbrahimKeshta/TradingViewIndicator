@@ -391,7 +391,7 @@ draws its entry, its stop (marked *close*), and its target until the third is so
 on. History labels mark each **BUY · BO / PB / TR**, each **1/3 at target**, and each exit with its result and reason
 (Stop, Time, or Target then Stop / Trail / Time). The panel adds **ONE · LONG** for the open position (bars held of 120,
 open %, entry / stop / target) and **PERFORMANCE · ONE POSITION · EGX DAILY**: trades, win rate, net %, average % per
-trade and profit factor. Three alerts go with it (see [Alerts](#alerts)), and the Strategy Tester can trade it (Backtest
+trade and profit factor. One alert covers it, **Any alert() function call** (see [Alerts](#alerts)), and the Strategy Tester can trade it (Backtest
 Model **One Position**).
 
 In-sample, over 101 EGX30/EGX70 stocks on dividend-adjusted daily bars (2001–2026): 3,634 trades, 63.7% won, profit
@@ -719,12 +719,11 @@ Set these up with the alarm-clock icon → *Condition: ICT + RSI/MA Confluence*.
 | Bullish / Bearish Watch-Zone | Price is approaching an unmitigated zone during a killzone — a heads-up, not a signal |
 | Major CHoCH | The major trend reversed |
 | Major BOS | The major trend continued |
-| One Position: Buy | The one-position model opened at this close (EGX Daily · One Position preset) |
-| One Position: Target (sell 1/3) | Its target was reached: a third is sold there, the rest now exits on a close below SMA20 |
-| One Position: Exit | It closed; the result label on the chart carries the % and the reason |
+| Any alert() function call | **EGX Daily · One Position preset only.** One alert covers the one position's three events, each with its prices: *BUY* (entry, signal, stop, target), *reached its target, 1/3 sold* (and today's SMA20), *closed* (exit, reason, result %). These are `alert()` calls rather than named alert conditions because each named condition counts toward Pine's 64-plot limit, and the script is at 63 |
 
 TradingView alert messages can't carry script values, so they point you at the chart rather than
-claiming to quote a price or an R figure.
+claiming to quote a price or an R figure. The one-position alerts are the exception: `alert()` messages can, so
+they carry the prices.
 
 ## Settings
 

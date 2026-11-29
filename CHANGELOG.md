@@ -37,7 +37,7 @@ coder. `node tools/release/changelog.mjs check` validates the file; `notes <slug
 - Preset **EGX Daily · One Position**: one position per stock, opened by a 120-bar breakout or a pullback or
   trailing-model long, a third sold at entry + 3 ATR, the rest out on a close below SMA20, stop on a close 3 ATR
   below entry, 120 bars at most. Only that position is drawn and counted (the two models run underneath as its
-  signals), with its own PERFORMANCE block, three alerts (One Position: Buy, Target, Exit) and a `ONE` line in
+  signals), with its own PERFORMANCE block, one alert (Any alert() function call: buy, target, exit, with their prices) and a `ONE` line in
   Log Closed Trades. Charts on Custom or EGX Daily look exactly as before.
 - Strategy Tester: Backtest Model **One Position**.
 

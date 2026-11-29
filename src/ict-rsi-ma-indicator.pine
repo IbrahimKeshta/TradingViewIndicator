@@ -2297,10 +2297,16 @@ alertcondition(tradeOpened, title = "Trade Opened", message = "Trade opened on {
 alertcondition(targetJustHit, title = "Target Hit", message = "Take-profit target reached on {{ticker}} {{interval}}.")
 alertcondition(tradeClosed, title = "Trade Closed", message = "Trade closed on {{ticker}} {{interval}} — see the result label on the chart for R and reason.")
 
-// The one-position model (Preset: EGX Daily · One Position). Each fires on the bar's close.
-alertcondition(oneOpenedNow, title = "One Position: Buy", message = "One Position: buy {{ticker}} {{interval}} at the close. See the chart for the stop and the target.")
-alertcondition(oneTargetNow, title = "One Position: Target (sell 1/3)", message = "One Position: {{ticker}} {{interval}} reached its target, 1/3 sold there. The rest now exits on a close below SMA20.")
-alertcondition(oneClosedNow, title = "One Position: Exit", message = "One Position: {{ticker}} {{interval}} closed. See the result label on the chart.")
+// The one-position model (Preset: EGX Daily · One Position). alert() calls, not alertcondition():
+// each alertcondition counts toward Pine's 64-plot limit and the script is at 63 (three of them
+// made 66, a runtime error). alert() costs no plot and can carry the prices. Create one alert with
+// the condition "Any alert() function call". Each fires once, at the bar's close.
+if oneOpenedNow
+    alert("One Position: BUY " + syminfo.ticker + " at " + str.tostring(oneTrade.entry, format.mintick) + " (" + oneTrade.src + "). Stop: a close at or below " + str.tostring(oneTrade.stop, format.mintick) + ". Target, sell 1/3: " + str.tostring(oneTrade.target, format.mintick) + ".", alert.freq_once_per_bar_close)
+if oneTargetNow
+    alert("One Position: " + syminfo.ticker + " reached its target " + str.tostring(oneTrade.target, format.mintick) + ", 1/3 sold. The rest exits on a close below SMA20 (now " + str.tostring(oneSma20, format.mintick) + ").", alert.freq_once_per_bar_close)
+if oneClosedNow
+    alert("One Position: " + syminfo.ticker + " closed at " + str.tostring(oneTrade.exitPrice, format.mintick) + ", " + oneTrade.reason + ", result " + (oneTrade.pnl >= 0 ? "+" : "") + str.tostring(oneTrade.pnl, "0.0") + "%.", alert.freq_once_per_bar_close)
 
 // Data Window readouts — the verification surface. Values are gathered inside an `if` rather
 // than with ternaries on activeTrade, because reading a field of a `na` object is a runtime
