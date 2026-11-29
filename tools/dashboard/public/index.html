@@ -77,6 +77,22 @@
   </header>
   <div id="banner"></div>
 
+  <section id="one" hidden>
+    <h2 id="one-h">One position (Preset: EGX Daily · One Position)</h2>
+    <p class="note">One position per stock, opened by the first of a breakout (BO: first close above the prior 120-day high), an ICT pullback (PB) or trailing (TR) entry. Sell 1/3 at the <b>target</b> (entry + 3 ATR, a limit order); the rest exits on the first <b>close below SMA20</b>; <b>stop</b> = a close at or below the stop; 120 bars at most. Forward test since 2026-11-29.</p>
+    <div class="grid3" id="one-decide-wrap">
+      <div><h2 class="flag"><span class="ic good" aria-hidden="true">+</span>Would buy at the close</h2><div id="o-entries"></div></div>
+      <div><h2 class="flag"><span class="ic warn" aria-hidden="true">▲</span>Would sell 1/3 at target</h2><div id="o-targets"></div></div>
+      <div><h2 class="flag"><span class="ic crit" aria-hidden="true">✕</span>Would exit at the close</h2><div id="o-exits"></div></div>
+    </div>
+    <h2 id="one-open-h" style="margin-top:12px">Open positions</h2>
+    <div class="scroll"><table id="one-open"></table></div>
+    <div class="grid3" style="margin-top:12px">
+      <div><h2 id="one-final-h">Last finished session</h2><div id="o-final"></div></div>
+      <div><h2>Forward record</h2><div id="o-fw"></div></div>
+    </div>
+  </section>
+
   <section id="decide" hidden>
     <h2>Decide before the close (if it closed now)</h2>
     <p class="note">Provisional: the preset run on today's unfinished bar as if the session ended at the last price. It changes until the close; nothing here is logged.</p>
@@ -175,6 +191,9 @@ function render() {
   if (S.missing.length) warn.push('No data: ' + S.missing.map(esc).join(', '));
   $('banner').innerHTML = warn.length ? `<div class="banner">${warn.join('<br>')}</div>` : '';
 
+  // One position
+  renderOne();
+
   // Decide before the close
   $('decide').hidden = S.mode !== 'live';
   if (S.mode === 'live') {
@@ -216,6 +235,32 @@ const COLS = [
   { k: 'n12', t: '12m trades' }, { k: 'winPct12', t: '12m win %' }, { k: 'totalR12', t: '12m total R' }, { k: 'avgR12', t: '12m avg R' },
   { k: 'last', t: 'Last trade', l: 1 }, { k: 'openN', t: 'Open', l: 1 },
 ];
+function renderOne() {
+  const O = S.one;
+  $('one').hidden = !O;
+  if (!O) return;
+  const live = S.mode === 'live';
+  $('one-decide-wrap').hidden = !live;
+  if (live) {
+    list($('o-entries'), O.provisional.entries, (t) => `<b>${esc(t.symbol)}</b> ${t.src} · buy ${px(t.entry)} · stop ${px(t.stop)} · target ${px(t.target)}`);
+    list($('o-targets'), O.provisional.targets, (t) => `<b>${esc(t.symbol)}</b> · 1/3 at ${px(t.target)} <span class="muted">(opened ${t.openDate})</span>`);
+    list($('o-exits'), O.provisional.exits, (t) => `<b>${esc(t.symbol)}</b> · ${esc(t.reason)} at ${px(t.exit)} · <b>${sgn(t.pnl, 1)}%</b> <span class="muted">(opened ${t.openDate})</span>`);
+  }
+  $('one-open-h').textContent = `Open positions (${O.open.length})`;
+  table($('one-open'), [{ t: 'Stock', l: 1 }, { t: 'Signal', l: 1 }, { t: 'Opened', l: 1 }, { t: 'Bars' }, { t: 'Entry' }, { t: 'Stop (close)' }, { t: 'Target' }, { t: 'Rest exits below SMA20' }, { t: 'Last' }, { t: 'Open %' }, { t: 'Bars left' }, { t: '', l: 1 }],
+    O.open.map((t) => `<tr class="click" data-sym="${esc(t.symbol)}"><td><b>${esc(t.symbol)}</b></td><td class="l">${t.src}</td><td class="l">${t.openDate}</td><td>${t.bars}</td><td>${px(t.entry)}</td><td>${px(t.stop)}</td><td>${t.targetHit ? '1/3 sold ' + t.targetDate : px(t.target)}</td><td>${t.targetHit ? px(t.trailLine) : '<span class="muted">after the target</span>'}</td><td>${px(t.lastClose)}</td><td><b>${sgn(t.livePct, 1)}</b></td><td>${t.barsLeft}</td><td class="l">${
+      t.wouldExit ? '<span class="flag"><span class="ic crit" aria-hidden="true">✕</span>Would exit</span>' : t.wouldTarget ? '<span class="flag"><span class="ic warn" aria-hidden="true">▲</span>Would sell 1/3</span>' : ''}</td></tr>`), 'No open positions.');
+  $('one-final-h').textContent = `Last finished session: ${O.final.session}`;
+  $('o-final').innerHTML = (O.final.entries.length || O.final.exits.length)
+    ? [...O.final.entries.map((t) => `<div><span class="flag"><span class="ic good" aria-hidden="true">+</span>in</span> <b>${esc(t.symbol)}</b> ${t.src} at ${px(t.entry)}, stop ${px(t.stop)}, target ${px(t.target)}</div>`),
+       ...O.final.exits.map((t) => `<div><span class="flag"><span class="ic crit" aria-hidden="true">✕</span>out</span> <b>${esc(t.symbol)}</b> · ${esc(t.reason)} at ${px(t.exit)} · <b>${sgn(t.pnl, 1)}%</b> <span class="muted">(opened ${t.openDate})</span></div>`)].join('')
+    : '<div class="empty">None.</div>';
+  const F = O.forward;
+  $('o-fw').innerHTML = F
+    ? `<div class="tile"><div class="meta">since ${F.start} · closed ${F.closed} · open ${F.open}</div><div class="big">${F.closed ? F.wr.toFixed(0) + '%' : '–'} <span class="meta">won</span></div><div class="meta">net ${sgn(F.net, 1)}% · avg ${F.closed ? sgn(F.avg, 2) + '%' : '–'} · PF ${F.pf == null ? '–' : F.pf.toFixed(2)} · in-sample 63.7% won, +6.11% per trade</div></div>`
+    : '<div class="empty">No one-position log yet: the first end-of-day scan (after 15:00 Cairo) creates it.</div>';
+}
+
 function renderEval() {
   const tot = S.evaluation.totals;
   $('totals').innerHTML = ['PB', 'TR'].map((m) => { const a = tot[m], b = tot[m + '12']; return `<div class="tile"><div class="meta">${m === 'PB' ? 'PB pullback (the tested preset)' : 'TR trailing-stop model'}</div><div class="big">${sgn(a.avgR, 3)}R <span class="meta">avg over ${a.n.toLocaleString()} trades, ${num(a.winPct, 1)}% wins</span></div><div class="meta">last 12 months: ${b.n} trades, ${sgn(b.avgR, 3)}R avg, ${num(b.winPct, 1)}% wins, total ${sgn(b.totalR, 1)}R</div></div>`; }).join('');

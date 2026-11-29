@@ -24,6 +24,7 @@ behind, the server catches it up by itself. It is reachable from this PC only.
 | Section | What |
 |---|---|
 | Header | The mode, the session, when prices were last fetched (Cairo time), a **Refresh now** button, and a red banner for stale stocks, missing data or errors. |
+| **One position** | The one-position model (Preset: EGX Daily · One Position, see `forward/README.md`). While the session is open: what the close would do (**would buy**, **would sell 1/3 at target**, **would exit**). Always: its open positions as of the last close priced at the latest price (signal, entry, close-based stop, target or "1/3 sold", the SMA20 line the rest exits on, open %, bars left of 120, and a flag), the last finished session's buys and exits, and its forward record from `forward/one-position-log.json`. Off with `--no-one`. |
 | **Decide before the close** | Only while the session is open (mode **LIVE**). The preset run on today's unfinished bar as if the session ended at the last price: trades that would **exit** (a close at or below the stop, or a CHoCH), trades that would **open**, targets that would be **hit**. |
 | Open trades | Every trade open as of the last finished close, priced at the latest price: stop now, the distance to it (% and R), next target, open R and open %, and a "Would exit" or "Would hit TPn" flag. Trades closest to their stop come first. Click a row for the stock's trades. |
 | Last finished session | Entries and exits of the last session that closed, as the scanner reports them. |
