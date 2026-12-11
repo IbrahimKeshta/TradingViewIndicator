@@ -262,7 +262,9 @@ export function pickFinalists(log) {
   const prom = by('PROMISING');
   return { picks: prom.map((x) => x.id), label: prom.length ? 'PROMISING' : 'none' };
 }
-// Finalists, copied from the committed DISCOVERY run before CONFIRM is computed. Empty until then.
+// Finalists, copied from the committed DISCOVERY run before CONFIRM is computed.
+// DISCOVERY result (2026-12-11, docs/backtests/2026-12-11-r5-discovery.md): all 25 variants FAIL (best 3/7 items met); no PASS
+// and no PROMISING variant. No finalist: CONFIRM-1/2 are NOT run for any variant and --finalist has nothing to run.
 export const FINALISTS = {};
 
 // ---- formatting -------------------------------------------------------------------------------------------------------------------------
@@ -335,6 +337,28 @@ function stepDiscovery(S, X, o) {
   return { one: { real: one.real, base: one.base }, log: log.map((x) => ({ id: x.id, fam: x.fam, from: x.from, cfg: x.cfg, real: x.real, base: x.base, g: x.g })), bestH: bh.id, pick };
 }
 
+// Information only (added after DISCOVERY was read; no rule, gate or variant changes): where the longest losing streak sits
+// (entry order, as met()), and the streak under round 4's entry-date cut, to show what the close-date cut does to long holds.
+export function streakAt(rows) {
+  const a = [...rows].sort((x, y) => x.t - y.t || (x.sym < y.sym ? -1 : x.sym > y.sym ? 1 : 0));
+  let best = { n: 0 }, cur = 0, from = null;
+  for (const r of a) { if (r.pnl <= 0) { if (!cur) from = r.open; cur++; if (cur > best.n) best = { n: cur, from, to: r.open }; } else cur = 0; }
+  return best;
+}
+function stepStreaks(S, X, o) {
+  const J = {};
+  const D = JSON.parse(fs.readFileSync(new URL('../../docs/backtests/r5/discovery.json', import.meta.url), 'utf8'));
+  o('## Longest losing streak, DISCOVERY, real fills (information)', '', '| Model | Streak (close-date cut, the protocol) | First → last entry of that streak | Streak if cut by entry date (round 4) | Trades closed 2020+ that the close cut drops: n / WR / total % |', '|---|---|---|---|---|');
+  for (const [id, cfg] of [['ONE', ONE_H], ...D.log.map((x) => [x.id, x.cfg])]) {
+    const all = runH(S, X, cfg, 'real'), dc = disc(all), de = all.filter((r) => r.open < CUT), drop = de.filter((r) => r.close >= CUT);
+    const a = streakAt(dc), b = streakAt(de);
+    J[id] = { close: a, entry: b, dropped: drop.length };
+    o(`| ${id} | ${a.n} | ${a.from} → ${a.to} | ${b.n} | ${drop.length} / ${share(drop, (r) => r.pnl > 0).toFixed(0)}% / ${sg(drop.reduce((s, r) => s + r.pnl, 0))}% |`);
+  }
+  o('');
+  return J;
+}
+
 function setsFor(S, X, E, XE, cfg, fills) { return { 'CONFIRM-1': conf1(runH(S, X, cfg, fills)), 'CONFIRM-2': runH(E, XE, cfg, fills, true) }; }
 function stepConfirm(S, X, E, XE, o) {
   if (!Object.keys(FINALISTS).length) throw new Error('no finalists committed');
@@ -405,6 +429,7 @@ function main() {
   o(`<!-- r5-hybrid.mjs --step ${step} | ${U.symbols.length} EGX100 stocks -->`, '');
   if (step === 'baseline') return finish(stepBaseline(U, X, o));
   if (step === 'discovery') return finish(stepDiscovery(U, X, o));
+  if (step === 'streaks') return finish(stepStreaks(U, X, o));
   if (step === 'confirm') { const E = loadList(splitExtra(extraDir).open, extraDir, dataDir); return finish(stepConfirm(U, X, E, ctx(E, M), o)); }
   throw new Error('unknown --step');
 }
