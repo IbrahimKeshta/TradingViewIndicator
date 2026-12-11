@@ -231,7 +231,13 @@ export const VARIANTS = [
 //   Finalists: the eligible D1 and the eligible D2 variant with the highest combined net w/o top 5% (one per family); if a family
 //   has none eligible, the second-best eligible of the other family. If none is eligible at all: per family the variant with the
 //   highest add expectancy (avg % per add), labelled "not DISCOVERY-eligible", so CONFIRM is still recorded.
-export const FINALISTS = {};
+// Applied after the DISCOVERY run (docs/backtests/r2-adds/discovery.md): no variant was eligible (every add book had WR < 65%
+// under realistic fills), so the fallback picked the best add expectancy per family. Committed before CONFIRM was run.
+// D1-01 and D1-03 produced identical adds (an add's stop-out coincides with the core exit), D1-01 is first in the list.
+export const FINALISTS = {
+  A1: { from: 'D1-01', note: 'pyramid: once the core stop ≥ entry, add 1× on a close above the prior 20-bar high (next-open fill); stop = max(core entry, last 3/3 pivot low − 0.5 ATR); exits with the core runner or on its own close-based stop; not DISCOVERY-eligible (fallback)' },
+  A2: { from: 'D2-06', note: 'short-term add: once the core stop ≥ entry, buy a pullback turn (20-bar swing high, 1–3 ATR deep, low ≤ 3 bars old, close > prior high); stop = pullback low − 0.5 ATR; exit +1.5R (intraday, buffered) or after 10 bars; not DISCOVERY-eligible (fallback)' },
+};
 
 // ---- formatting ------------------------------------------------------------------------------------------------------------------
 const fi = (x) => Math.round(x).toLocaleString('en-US');
