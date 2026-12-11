@@ -245,4 +245,5 @@ async function main() {
   process.stdout.write(text + '\n');
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// run only as a CLI, so other scripts can import eqSim
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) main().catch((e) => { console.error(e); process.exit(1); });
