@@ -84,3 +84,38 @@ not a Pine script yet: whether it becomes one depends on this log.
 
 Both are written by the same end-of-day run as the ICT files: `scan-egx.mjs` (`--no-one` skips it) and the dashboard.
 The model's code is `tools/backtest/one-scan.mjs` on top of `tools/backtest/bo-model.mjs`.
+
+## Breakout F2 paper log (forward test from 2026-12-13)
+
+A paper log of the candidate successor to ONE from the 2026-12-11 EGX redesign program
+(`docs/backtests/2026-12-11-egx-redesign-results.md` on `research/egx-redesign`). Nothing is traded on it and nothing
+shipped (Pine, ThndrX, ONE) depends on it; the log decides whether it goes further. Verdict so far: PROMISING, not PASS.
+
+- **One position per stock**, long only, on the same EGX30/EGX70 stocks and dividend-adjusted bars as ONE.
+- **Entry:** the first close above the highest high of the previous 50 bars, at that close. The bar needs ATR14 of at
+  least 0.5% of the price and some volume in the 20 bars before it.
+- **Stop:** the lowest low of the 10 bars before the entry minus 0.25 ATR, kept between 1 and 3 ATR below the entry. A
+  close at or below it closes everything at that close. The stop is checked before the target on the same bar.
+- **Partial:** 1/3 at the **target**, entry + 0.5R (R = entry − stop), as a resting limit; it counts only when the high
+  clears the target by a tick or 0.1%, whichever is larger. The stop then moves to entry × 1.003 (still close-based),
+  and the rest goes at the first close below SMA20 (counted from the 4th bar), on that stop, or after 120 bars.
+- **Result %** is the blended exit against the entry, minus 0.30% commission. Win = result > 0. Trades held across an
+  unadjusted share restructuring are left out, as in the backtests.
+- **Reference:** EGX100 in-sample 71.0% wins, PF 2.72; EXAM (unseen stocks) 70.3%, PF 2.54. With realistic fills (next
+  open plus EGX slippage) the backtest wins about 66%: 15-19% of the winners are scratches of +1% or less after the partial, so
+  read the forward win rate against ~66%, and always next to total loss and the losing streak.
+
+| File | What |
+|---|---|
+| `f2-paper-latest.md` | The latest scan: new entries (entry, stop, target, R %), partials hit, trades closed (Result %, R), and every open position with its current stop, next action and bars left; then the forward record (closed, WR, PF, net %, total loss, longest losing streak). Positions opened before 2026-12-13 are shown, marked "before start", and never counted. |
+| `f2-paper-log.json` | Its forward log, append-only like the others: a trade is written when first seen, its partial and close are added once, and `revised` / `vanished` flag trades the recomputation no longer matches. |
+
+It does not download anything: run it after `scan-egx.mjs` has refreshed the bars, by the same 15:00 Cairo rule (a bar
+dated today is ignored before 15:00).
+
+```
+node tools/backtest/scan-f2.mjs --data data/egx-div        # writes forward/f2-paper-log.json and forward/f2-paper-latest.md
+```
+
+The code is `tools/backtest/f2-scan.mjs` (a standalone port of the research simulator, held to it trade for trade by
+`f2-scan.test.mjs`) and the CLI `tools/backtest/scan-f2.mjs`.
