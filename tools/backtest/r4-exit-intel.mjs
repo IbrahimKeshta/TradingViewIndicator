@@ -450,6 +450,46 @@ function stepConfirm(S, X, E, XE, o) {
   return J;
 }
 
+// Close-out (information, no pass rule): ONE's own figures on every set with the full column list, and an exit-reason autopsy of
+// ONE and four DISCOVERY variants. Runs no variant on CONFIRM (no finalist was committed).
+export const AUTOPSY_IDS = ['B01', 'B09', 'B14', 'B17'];
+function stepSummary(S, X, E, XE, o) {
+  const ctl = { DISCOVERY: control(S, X, WIN.DISCOVERY), 'CONFIRM-1': control(S, X, WIN['CONFIRM-1']), 'CONFIRM-2': control(E, XE, WIN['CONFIRM-2']) };
+  const J = { ctl, one: {}, autopsy: {} };
+  o('## One Position on every set (the reference; no round-4 variant is run on CONFIRM)', '', ...HEAD('Set, fills'));
+  for (const fl of ['real', 'base']) {
+    const u = runX(S, X, ONE_X, fl), c2 = runX(E, XE, ONE_X, fl, true);
+    const sets = { DISCOVERY: [disc(u), X], 'CONFIRM-1': [conf1(u), X], 'CONFIRM-2': [c2, XE] };
+    for (const [set, [rows, XX]] of Object.entries(sets)) { const m = withQ(rows, set, XX, ctl[set]); (J.one[fl] ||= {})[set] = m; o(plain(`ONE, ${set}${set === 'DISCOVERY' ? ' (in-sample)' : ''}, ${fl}`, m)); }
+  }
+  o('', `Controls (−10% first): DISCOVERY ${ctl.DISCOVERY.rev10.toFixed(1)}%, CONFIRM-1 ${ctl['CONFIRM-1'].rev10.toFixed(1)}%, CONFIRM-2 ${ctl['CONFIRM-2'].rev10.toFixed(1)}%. Exit quality = −10%-first rate after ONE's SMA20 runner exits − control.`, '');
+  o('## Exit autopsy, DISCOVERY, real fills (in-sample)', '');
+  // B01 and B09 are batch-1 configs; B14 and B17 (batch 2) are the configs logged in docs/backtests/2026-12-11-r4-phase-b.md
+  const b1 = batch1(PHASE_A.picks), LOGGED = { B14: { partial: 'none', runner: ['low20'], lock: false, cap: null }, B17: { partial: 'none', runner: ['choch'], lock: false, cap: null } };
+  const vs = [['ONE', ONE_X], ...AUTOPSY_IDS.map((id) => [id, LOGGED[id] || b1.find((v) => v.id === id).cfg])];
+  o('| Model | Exit | Trades | Share | WR | Avg % | Total % | Avg bars held |', '|---|---|---|---|---|---|---|---|');
+  for (const [id, cfg] of vs) {
+    const rows = disc(runX(S, X, cfg, 'real')), g = {};
+    for (const r of rows) {
+      const k = r.reason === 'Stop' ? 'Stop before +3 ATR' : r.reason === 'Time' ? 'Cap before +3 ATR' : r.reason.replace('Target, then ', 'After +3 ATR: ').replace('Trail', 'SMA20').replace('Runner', 'runner detector').replace('Time', 'cap').replace('Stop', 'initial stop').replace('Lock', '+1R lock');
+      (g[k] ||= []).push(r);
+    }
+    const tot = (a) => a.reduce((s, r) => s + r.pnl, 0);
+    J.autopsy[id] = {};
+    for (const [k, a] of Object.entries(g).sort((x, y) => y[1].length - x[1].length)) {
+      const w = a.filter((r) => r.pnl > 0).length, row = { n: a.length, wr: 100 * w / a.length, avg: tot(a) / a.length, tot: tot(a), bars: a.reduce((s, r) => s + r.bars, 0) / a.length };
+      J.autopsy[id][k] = row;
+      o(`| ${id} | ${k} | ${fi(row.n)} | ${(100 * row.n / rows.length).toFixed(1)}% | ${row.wr.toFixed(1)}% | ${sg(row.avg, 2)} | ${sg(row.tot)} | ${row.bars.toFixed(0)} |`);
+    }
+    const act = rows.filter((r) => r.targetHit), lostAfter = act.filter((r) => r.pnl <= 0);
+    o(`| ${id} | **all** | ${fi(rows.length)} | 100% | ${(100 * rows.filter((r) => r.pnl > 0).length / rows.length).toFixed(1)}% | ${sg(tot(rows) / rows.length, 2)} | ${sg(tot(rows))} | ${(rows.reduce((s, r) => s + r.bars, 0) / rows.length).toFixed(0)} |`);
+    o(`| ${id} | reached +3 ATR, then closed at a loss | ${fi(lostAfter.length)} | ${(100 * lostAfter.length / rows.length).toFixed(1)}% of trades, ${(100 * lostAfter.length / Math.max(1, act.length)).toFixed(1)}% of those that reached +3 ATR | 0% | ${sg(tot(lostAfter) / Math.max(1, lostAfter.length), 2)} | ${sg(tot(lostAfter))} | ${(lostAfter.reduce((s, r) => s + r.bars, 0) / Math.max(1, lostAfter.length)).toFixed(0)} |`);
+    J.autopsy[id].lostAfter = { n: lostAfter.length, of: act.length, tot: tot(lostAfter) };
+  }
+  o('');
+  return J;
+}
+
 // EXAM entry point (coordinator only): finalist vs ONE on a symbol list, real and base fills, point-in-time liquid, all years
 export function runFinalist(id, S) {
   const f = FINALISTS[id]; if (!f) throw new Error(`unknown finalist ${id}; known: ${Object.keys(FINALISTS).join(', ') || 'none'}`);
@@ -491,6 +531,7 @@ function main() {
   if (step === 'phase-a') return finish(stepPhaseA(S, X, o));
   if (step === 'phase-b') return finish(stepPhaseB(S, X, o));
   if (step === 'confirm') { const E = loadList(splitExtra(extraDir).open, extraDir, dataDir); return finish(stepConfirm(S, X, E, ctx(E), o)); }
+  if (step === 'summary') { const E = loadList(splitExtra(extraDir).open, extraDir, dataDir); return finish(stepSummary(S, X, E, ctx(E), o)); }
   throw new Error('unknown --step');
 }
 
