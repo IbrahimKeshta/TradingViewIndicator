@@ -187,7 +187,8 @@ export function phaseA(S, X) {
 }
 
 // Phase-A result, copied from the committed phase-a run (docs/backtests/2026-12-11-r4-phase-a.md) before Phase B was run.
-export const PHASE_A = { picks: null, top4: null };
+// Scores (DISCOVERY): choch +6.0, swing +5.3, low20 +5.2 (control −10%-first 44.2%, missed upside +14.5%).
+export const PHASE_A = { picks: ['choch', 'swing', 'low20'], top4: ['choch', 'swing', 'low20', 'low10'] };
 
 // ---- Phase B simulator -------------------------------------------------------------------------------------------------------------
 // cfg: { partial: 'p3' (1/3 at +3 ATR) | 'p5' (1/4 at +5 ATR) | 'none', runner: [det] or [d1,d2,d3] (2-of-3), lock: bool, cap: 120 | null }
