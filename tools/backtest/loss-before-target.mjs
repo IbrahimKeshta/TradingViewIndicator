@@ -212,7 +212,17 @@ function main() {
     for (const x of res) o(`| ${x.k} | ${x.m.DISCOVERY.wr.toFixed(1)}% | ${sg(x.m.DISCOVERY.loss)}% | ${yesNo(x.m.DISCOVERY.wr >= 62)} | ${pick && pick.k === x.k ? '**◆**' : ''} |`);
     o('');
     J.families[fk] = { name: F.name, variants: res.map((x) => ({ k: x.k, v: x.v, m: x.m })), pick: pick?.k ?? null };
-    if (!pick) { o(`**${fk}: FAIL** — no variant reaches WR ≥ 62% on DISCOVERY.`, ''); picks[fk] = { pass: false, none: true }; continue; }
+    // information only (the verdict uses the pick): every variant against every rule on every set
+    o('Rule check of every variant (information; the verdict uses the DISCOVERY pick only):', '', `| Variant | Set | ${Object.values(RULES).join(' | ')} | All |`, '|---|---|' + '---|'.repeat(Object.keys(RULES).length + 1));
+    for (const x of res) for (const s of SETS) { const j = judge(B[s], x.m[s]); o(`| ${x.k} | ${s} | ${Object.keys(RULES).map((r) => yesNo(j[r])).join(' | ')} | ${j.pass ? 'PASS' : 'FAIL'} |`); }
+    o('');
+    J.families[fk].ruleCheck = Object.fromEntries(res.map((x) => [x.k, Object.fromEntries(SETS.map((s) => [s, judge(B[s], x.m[s])]))]));
+    if (!pick) {
+      o(`**${fk}: FAIL** — no variant reaches WR ≥ 62% on DISCOVERY.`, '');
+      const info = pickVariant(res.map((x) => ({ ...x, m: x.m.DISCOVERY })), -Infinity), xi = res.find((y) => y.k === info.k);
+      picks[fk] = { pass: false, none: true, info: xi };
+      continue;
+    }
     const x = res.find((y) => y.k === pick.k), jd = Object.fromEntries(SETS.map((s) => [s, judge(B[s], x.m[s])])), pass = SETS.every((s) => jd[s].pass);
     o(`**Pick: ${x.k}.** Rules per set:`, '', `| Set | ${Object.values(RULES).join(' | ')} | All |`, '|---|' + '---|'.repeat(Object.keys(RULES).length + 1));
     for (const s of SETS) o(`| ${s} | ${Object.keys(RULES).map((r) => yesNo(jd[s][r])).join(' | ')} | **${jd[s].pass ? 'PASS' : 'FAIL'}** |`);
@@ -237,10 +247,11 @@ function main() {
   }
 
   // per-year, EGX100, picks vs baseline
-  const pk = Object.entries(picks).filter(([, p]) => p.x);
+  // the family's pick; a family without a pick is shown with its lowest-loss DISCOVERY variant ignoring the WR gate, marked †
+  const pk = Object.entries(picks).map(([f, p]) => [f, p.x ? p : { x: p.info, info: true }]).filter(([, p]) => p.x);
   o('## Per year, EGX100 (picks vs baseline; every year in-sample)', '');
-  o('Each cell: trades / WR / PF / total loss / net / streak. Bold = the variant moved total loss the right way.', '');
-  o(`| Year | Baseline | ${pk.map(([f, p]) => `${f}: ${p.x.k}`).join(' | ')} |`, '|---|' + '---|'.repeat(pk.length + 1));
+  o('Each cell: trades / WR / PF / total loss / net / streak. Bold = the variant made the year\'s total loss smaller. † = the family has no pick (no variant reached WR ≥ 62% on DISCOVERY); shown for information is its lowest-loss DISCOVERY variant with the WR gate ignored.', '');
+  o(`| Year | Baseline | ${pk.map(([f, p]) => `${f}: ${p.x.k}${p.info ? ' †' : ''}`).join(' | ')} |`, '|---|' + '---|'.repeat(pk.length + 1));
   const years = [...new Set(base.all.map((r) => r.open.slice(0, 4)))].sort();
   const cell = (m) => `${m.n} / ${m.wr.toFixed(1)}% / ${m.pf.toFixed(2)} / ${sg(m.loss)} / ${sg(m.net)} / ${m.streak}`;
   J.perYear = {};
@@ -263,7 +274,7 @@ function main() {
       if (b0.pnl <= 0 && r.pnl > b0.pnl) { sv++; saved += r.pnl - b0.pnl; }
       if (b0.pnl > 0 && r.pnl <= 0) { flip++; gave += b0.pnl - r.pnl; } else if (b0.pnl > 0 && r.pnl < b0.pnl) { shr++; gave += b0.pnl - r.pnl; }
     }
-    o(`| ${f}: ${p.x.k} | ${fi(n)} | ${fi(sv)} | ${sg(saved)} | ${fi(flip)} | ${fi(shr)} | ${sg(-gave)} | ${sg(d)} |`);
+    o(`| ${f}: ${p.x.k}${p.info ? ' †' : ''} | ${fi(n)} | ${fi(sv)} | ${sg(saved)} | ${fi(flip)} | ${fi(shr)} | ${sg(-gave)} | ${sg(d)} |`);
   }
   o('', `<!-- run time ${((Date.now() - t0) / 1000).toFixed(0)} s -->`);
   const text = L.join('\n');
