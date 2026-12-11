@@ -17,6 +17,8 @@ node tools/backtest/sof-vs-ict-report.mjs --data data/egx-div --out docs/backtes
 node tools/backtest/table-html.mjs --md <report.md> --out table.html --header "| Variant (current → variant)"   # page to screenshot
 node tools/backtest/one-validate.mjs --data data/egx-div --test all --out <report.md> [--json f.json]   # ONE validation: verify,random,walkforward,sensitivity,extra,fills,regime
 node tools/backtest/loss-before-target.mjs --data data/egx-div [--extra data/egx-div-extra] --out <report.md> [--json f.json]   # ONE: pre-declared pre-target exit/stop study
+node tools/backtest/rd-breakout.mjs --data data/egx-div --step measure|discovery|confirm [--extra data/egx-div-extra] [--out f.md] [--json f.json]   # redesign track 3: breakout with structure stop
+node tools/backtest/rd-breakout.mjs --data data/egx-div --extra data/egx-div-extra --finalist F1 --symbols-from exam   # coordinator only: one finalist vs ONE on the EXAM stocks
 ADJ=dividends node --experimental-websocket tools/backtest/fetch-egx.mjs data/egx-div   # all EGX30/EGX70, dividend-adjusted
 ADJ=dividends TF=1W node --experimental-websocket tools/backtest/fetch-egx.mjs data/wk-div   # the same, weekly bars
 ```
@@ -43,6 +45,7 @@ ADJ=dividends TF=1W node --experimental-websocket tools/backtest/fetch-egx.mjs d
 | `loss-before-target.mjs` | The pre-declared "loss before target" study of ONE (`docs/backtests/2026-12-11-one-loss-before-target.md`): five families of pre-target exits/stops (SMA exit, structure stop, progress exit, breakeven, fixed stop), picked on EGX100 pre-2020 and judged on EGX100 2020+ and the liquid extra stocks (point-in-time liquidity filter). Its simulator is `simOne` plus one hook per family; with no variant it matches `simOne` (= `runBo(ONE_CFG)`) trade for trade. Research only. Tests: `node --test tools/backtest/loss-before-target.test.mjs`. |
 | `bo-v2-search.mjs`, `one-trade-search.mjs` | The BO v2 and one-trade searches (`2026-11-28-bo-v2-search.md`, `2026-11-28-one-trade-model-search.md`). |
 | `profit-locks.mjs` | The Smart Confluence profit locks and re-buy on ICT, in that repo's table layout (`docs/backtests/2026-11-28-ict-profit-locks.md`). |
+| `rd-breakout.mjs` | EGX redesign program, track 3 (`docs/backtests/2026-12-11-rd-breakout.md`): breakout-base statistics (`--step measure`), the DISCOVERY variant log with finalists and a random-entry control (`--step discovery`), the single CONFIRM-1/2 run against ONE with the protocol gate (`--step confirm`), and `--finalist F1|F2 --symbols-from exam|open` or `--symbols A,B --dir <csv dir>` to run one finalist against ONE on any list (point-in-time liquid trades). The discovery/confirm steps never load the EXAM stocks. Research only. Tests: `node --test tools/backtest/rd-breakout.test.mjs`. |
 | `combo-report.mjs` | The standard 10-column table of ICT vs the three signals with the breakout exit (`docs/backtests/2026-11-28-three-signals-standard-table.md`). |
 | `exit-tests.mjs` | Backup-stop and time-stop grids against `egx-daily`, with the pass rules of `docs/superpowers/plans/2026-11-21-egx-daily-exit-tests.md`. |
 | `validate.mjs` | Acceptance test against `docs/superpowers/plans/2026-11-02-egx-trust-raw-results.tsv`. |
