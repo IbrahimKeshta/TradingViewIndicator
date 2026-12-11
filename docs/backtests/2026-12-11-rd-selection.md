@@ -4,7 +4,20 @@ Protocol: `2026-12-11-egx-redesign-protocol.md` (binding). Script: `tools/backte
 
 ## Verdict
 
-_(filled in after CONFIRM)_
+**Both finalists FAIL the protocol gate.** Neither goes to EXAM under the protocol (EXAM is for PASS or PROMISING only).
+
+- **F1 (market breadth ≥ 50% above SMA50 AND shadow-ONE equity not below its 50-day SMA): FAIL.** On CONFIRM-1 it is
+  *promising (safer, less profit)*: WR 65.9→66.1%, total loss −7,798→−6,039%, avg loser −13.47→−12.71%, streak 11→9,
+  DD −687→−352%, PF 2.50→2.67, but net without the top 5% of winners drops (+6,836→+5,982%). On CONFIRM-2 the drawdown is
+  7 points deeper (−379→−386%), so rule 3 fails, and net w/o top 5% drops again.
+- **F2 (market breadth ≥ 50% above SMA50 alone): FAIL.** CONFIRM-1 *promising*: WR 66.8%, total loss −18%, streak 9,
+  DD −391%, PF 2.71. CONFIRM-2: WR 67.1→68.9% and total loss −24%, but the losing streak gets longer (9→12) and DD deeper
+  (−379→−453%).
+- Plain reading: a market-breadth gate reliably cuts the number of losers and the total loss (−18 to −29% on both
+  confirm sets) and lifts WR by 0.2–1.8 points and PF by 0.17–0.32. But it mostly does that by trading less: winners are
+  cut almost as much, so profit without the top winners falls, and on the extra stocks the losing streak or drawdown does
+  not improve. It is not the step to 75% WR; the best DISCOVERY variant reached 65.8%.
+- Multiple testing: 32 variants on DISCOVERY (26 singles, 6 pairs), cap 40.
 
 ## Design (pre-declared 2026-12-11, committed before any variant result was read)
 
@@ -127,3 +140,70 @@ F1 = highest WR among eligible: **A2+C4**. F2 = highest net w/o top 5% among the
   is not below its own 50-market-day SMA.
 - **F2 = A2**: rule (a) alone.
 - Both keep ONE's trade mechanics exactly; a skipped signal leaves the stock flat.
+
+## CONFIRM results (run once, after the finalists were committed in a6c302f)
+
+`node tools/backtest/rd-selection.mjs --phase confirm --data G:/tradingViewIndicator/data/egx-div --extra G:/tradingViewIndicator/data/egx-div-extra`
+
+ONE is recomputed on each set with the same filters (CONFIRM-2: OPEN extras only, `liquidAt` on the entry bar). The
+CONFIRM-2 ONE row therefore differs from the loss-before-target report, which pooled all 197 extra stocks.
+
+Engine check: simSel(no gate) vs simOne(3/3/20/120) on UNIVERSE: 3637 vs 3637 trades, 0 differ: **identical**.
+
+### CONFIRM-1 (EGX30/EGX70, trades opened 2020-01-01 on; in-sample-ish)
+
+ONE: 99 stocks traded, 90 net-profitable (90.9%); net w/o best stock +11,330%.
+
+| ONE → finalist | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ONE | 1,697 | 1,118 / 579 | 65.9% | 2.50 | +19,528% | -7,798% | +11,729% | -13.47% | 11 | -687% | +6,836% |
+| F1: A2+C4 | 1,697 → **1,400** | 1,118 / 579 → **925 / 475** | 65.9% → **66.1%** 🟢⬆ | 2.50 → **2.67** 🟢⬆ | +19,528% → **+16,121%** 🔴⬇ | -7,798% → **-6,039%** 🟢⬆ | +11,729% → **+10,081%** 🔴⬇ | -13.47% → **-12.71%** 🟢⬆ | 11 → **9** 🟢⬆ | -687% → **-352%** 🟢⬆ | +6,836% → **+5,982%** 🔴⬇ |
+| F2: A2 | 1,697 → **1,503** | 1,118 / 579 → **1,004 / 499** | 65.9% → **66.8%** 🟢⬆ | 2.50 → **2.71** 🟢⬆ | +19,528% → **+17,262%** 🔴⬇ | -7,798% → **-6,369%** 🟢⬆ | +11,729% → **+10,893%** 🔴⬇ | -13.47% → **-12.76%** 🟢⬆ | 11 → **9** 🟢⬆ | -687% → **-391%** 🟢⬆ | +6,836% → **+6,458%** 🔴⬇ |
+
+| Finalist | 1 WR ≥ 65% | 2 loss & avg loss ≤ ONE | 3 streak & DD ≤ ONE | 4 net w/o top 5% ≥ ONE | 5 PF ≥ ONE | 6 trades ≥ 50% | 7 ≥ 60% stocks profitable | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| F1 (88% of 98 stocks profitable) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | n/a | **PROMISING** |
+| F2 (93% of 98 stocks profitable) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | n/a | **PROMISING** |
+
+### CONFIRM-2 (OPEN half of the extra stocks, 96 symbols, point-in-time liquid entries; quasi-out-of-sample)
+
+ONE: 65 stocks traded, 58 net-profitable (89.2%); net w/o best stock +7,618%.
+
+| ONE → finalist | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ONE | 1,165 | 782 / 383 | 67.1% | 2.40 | +13,803% | -5,749% | +8,054% | -15.01% | 9 | -379% | +4,811% |
+| F1: A2+C4 | 1,165 → **887** | 782 / 383 → **601 / 286** | 67.1% → **67.8%** 🟢⬆ | 2.40 → **2.60** 🟢⬆ | +13,803% → **+10,662%** 🔴⬇ | -5,749% → **-4,095%** 🟢⬆ | +8,054% → **+6,568%** 🔴⬇ | -15.01% → **-14.32%** 🟢⬆ | 9 | -379% → **-386%** 🔴⬇ | +4,811% → **+3,976%** 🔴⬇ |
+| F2: A2 | 1,165 → **975** | 782 / 383 → **672 / 303** | 67.1% → **68.9%** 🟢⬆ | 2.40 → **2.72** 🟢⬆ | +13,803% → **+11,899%** 🔴⬇ | -5,749% → **-4,381%** 🟢⬆ | +8,054% → **+7,518%** 🔴⬇ | -15.01% → **-14.46%** 🟢⬆ | 9 → **12** 🔴⬇ | -379% → **-453%** 🔴⬇ | +4,811% → **+4,700%** 🔴⬇ |
+
+| Finalist | 1 WR ≥ 65% | 2 loss & avg loss ≤ ONE | 3 streak & DD ≤ ONE | 4 net w/o top 5% ≥ ONE | 5 PF ≥ ONE | 6 trades ≥ 50% | 7 ≥ 60% stocks profitable | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| F1 (87% of 63 stocks profitable) | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | **FAIL** |
+| F2 (86% of 63 stocks profitable) | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | **FAIL** |
+
+
+| Finalist | CONFIRM-1 | CONFIRM-2 | Overall |
+|---|---|---|---|
+| F1 = A2 + C4 | PROMISING (misses rule 4) | FAIL (rule 3: DD −379→−386%; rule 4) | **FAIL** |
+| F2 = A2 | PROMISING (misses rule 4) | FAIL (rule 3: streak 9→12, DD −379→−453%; rule 4) | **FAIL** |
+
+## EXAM entry point (coordinator only; not run here)
+
+```
+node tools/backtest/rd-selection.mjs --phase exam --finalist F1 --symbols-from exam --confirm-exam \
+  --data G:/tradingViewIndicator/data/egx-div --extra G:/tradingViewIndicator/data/egx-div-extra --out <report.md>
+```
+`--symbols-from` also takes `open` or a comma list of symbols in the extra folder. It loads only those symbols, runs ONE
+and the finalist on them (point-in-time liquid entries), and prints the same tables and the 7-rule gate. The market
+state (breadth, shadow ONE) always comes from the UNIVERSE. In code: `variant(FINALISTS.F1)`, `buildMarket`,
+`gateMaker(M, S, X, v)`, `runSel(S, X, gateFor)`.
+
+## Limitations
+
+- **Survivorship in the market inputs:** breadth and the shadow ONE use today's EGX30/EGX70 list back to 2001. Stocks that
+  left the index are missing, so breadth in early years is measured on future survivors (and needs ≥ 10 stocks).
+- DISCOVERY and CONFIRM-1 years were all seen in earlier EGX100 research; only CONFIRM-2 is quasi-out-of-sample.
+- No random-skip control: part of the total-loss cut is just fewer trades. The avg loser and WR do improve on every set,
+  so it is not only count, but how much beyond a random skip of the same share was not measured.
+- Results are summed % per trade (not a portfolio with ~8 slots); the breadth and equity gates block whole periods,
+  so a real portfolio would hold cash in those weeks.
+- `docs/history/README.md` named in the brief does not exist in this checkout; not read.
