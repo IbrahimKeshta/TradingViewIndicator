@@ -326,6 +326,9 @@ export function pickFinalists(log) {
   return { picks: out.map((x) => x.id), fallback };
 }
 // Finalists, copied from the committed Phase-B run before CONFIRM was computed.
+// Phase-B result (2026-12-11, docs/backtests/2026-12-11-r4-phase-b.md): all 21 variants fail items 3, 4, 6 and 7 on DISCOVERY
+// (real fills); the main pool (1, 3, 4, 6, 7) and the fallback pool (3, 4, 6) are both empty. No finalist: CONFIRM-1/2 are NOT
+// run for any variant and --finalist has nothing to run.
 export const FINALISTS = {};
 
 // ---- formatting ----------------------------------------------------------------------------------------------------------------------
