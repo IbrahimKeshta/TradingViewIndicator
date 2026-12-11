@@ -27,6 +27,7 @@ node tools/backtest/r2-exits.mjs --data data/egx-div --extra data/egx-div-extra 
 node tools/backtest/r2-exits.mjs --data data/egx-div --extra data/egx-div-extra --finalist X1 --symbols-from exam --confirm-exam   # coordinator only (no finalist qualified on DISCOVERY)
 node tools/backtest/r2-adds.mjs --data data/egx-div --extra data/egx-div-extra --step baseline|discovery|confirm [--out f.md] [--json f.json]   # F2 round 2, track adds (D1 pyramid, D2 short-term add)
 node tools/backtest/r2-adds.mjs --data data/egx-div --extra data/egx-div-extra --finalist A1 --symbols-from exam   # coordinator only: adds finalist vs F2 on the EXAM stocks
+node tools/backtest/r2-recent.mjs --data data/egx-div [--out f.md] [--json f.json]   # ONE vs breakout F2 in 2025-2026: monthly table, cohorts, rolling-window percentiles, breadth (informational)
 ADJ=dividends node --experimental-websocket tools/backtest/fetch-egx.mjs data/egx-div   # all EGX30/EGX70, dividend-adjusted
 ADJ=dividends TF=1W node --experimental-websocket tools/backtest/fetch-egx.mjs data/wk-div   # the same, weekly bars
 ```
