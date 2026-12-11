@@ -5,8 +5,30 @@
 
 ## Verdict
 
-**PENDING — CONFIRM-1 / CONFIRM-2 not computed yet.** This version of the report is committed *before* the confirm sets
-are run: it fixes the variant log, the two finalists and their exact rules. The verdict is added in the next commit.
+**F1 — PROMISING (safer, less profit). F2 — PROMISING (safer, less profit). Neither PASSES.** Same verdict on CONFIRM-1 and CONFIRM-2.
+
+In plain words:
+- **The goals you asked for hold on both confirm sets:** win rate is higher (F1: 74.7% on 2020+ EGX100, 71.0% on the unseen-for-tuning
+  extra stocks; ONE 65.9% / 67.1%), total loss is less than half of ONE's, the average loser is ~3.5–4.5 points smaller
+  (−9 to −11% vs −13.5 to −15%), the longest losing streak is shorter (6–8 vs 9–11), and the drawdown is shallower.
+  F1 on 2020+ is 0.3 points short of the 75% milestone.
+- **It makes much less money.** Net is 37–47% of ONE's, PF is lower except F2 on CONFIRM-1, and the profit is thin once
+  the best 5% of winners are removed: on CONFIRM-2 only **+429% (F1) / +439% (F2) vs ONE +4,811%**. On the extra stocks
+  the result rests on a few big winners — the pattern you reject — so this is **not** a replacement for ONE.
+- The pullback/turn entry has a real edge on DISCOVERY (random entries with the same trend filter and exits: WR 61.3% vs 70.8%),
+  unlike ONE's entries. The weak part is the exit side: half (or a third) is banked at ~1 ATR and the locked rest rarely runs far.
+
+| Finalist | Set | Trades | WR | PF | Total loss | Avg loss | Net | Streak | Max DD | Net w/o top 5% | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ONE | CONFIRM-1 | 1,697 | 65.9% | 2.50 | −7,798% | −13.47% | +11,729% | 11 | −687% | +6,836% | ref |
+| **F1** | CONFIRM-1 | 1,285 | **74.7%** 🟢⬆ | 2.36 🔴⬇ | **−3,248%** 🟢⬆ | **−10.00%** 🟢⬆ | +4,411% 🔴⬇ | **6** 🟢⬆ | **−268%** 🟢⬆ | +1,438% 🔴⬇ | PROMISING (r4, r5 miss) |
+| **F2** | CONFIRM-1 | 1,348 | **70.5%** 🟢⬆ | **2.55** 🟢⬆ | **−3,563%** 🟢⬆ | **−8.97%** 🟢⬆ | +5,507% 🔴⬇ | **6** 🟢⬆ | **−350%** 🟢⬆ | +1,610% 🔴⬇ | PROMISING (r4 miss) |
+| ONE | CONFIRM-2 | 1,165 | 67.1% | 2.40 | −5,749% | −15.01% | +8,054% | 9 | −379% | +4,811% | ref |
+| **F1** | CONFIRM-2 | 810 | **71.0%** 🟢⬆ | 1.90 🔴⬇ | **−2,667%** 🟢⬆ | **−11.35%** 🟢⬆ | +2,405% 🔴⬇ | **7** 🟢⬆ | **−232%** 🟢⬆ | +429% 🔴⬇ | PROMISING (r4, r5 miss) |
+| **F2** | CONFIRM-2 | 859 | **68.1%** 🟢⬆ | 2.02 🔴⬇ | **−2,908%** 🟢⬆ | **−10.61%** 🟢⬆ | +2,965% 🔴⬇ | **8** 🟢⬆ | **−284%** 🟢⬆ | +439% 🔴⬇ | PROMISING (r4, r5 miss) |
+
+CONFIRM-2 = OPEN half of `egx-div-extra` (96 stocks), point-in-time liquid entries; ONE computed on the same stocks and filter.
+Stocks net-profitable on CONFIRM-2: F1 44/63 (69.8%), F2 43/63 (68.3%), ONE 58/65 (89.2%) — rule 7 (≥ 60%) holds, but clearly below ONE.
 
 ## Commands
 
@@ -190,10 +212,127 @@ Notes on the log (DISCOVERY only):
   Unlike ONE (no regime difference), buying dips does depend on the market: DISCOVERY trades with EGX30 below SMA200 had WR 58.9% (V11 breakdown).
 - The profit gap to ONE is structural: winners average ~+10% (half at ~1 ATR) vs ONE's ~+17%. Bank 1/3 (V26/V33) narrows it.
 
+## CONFIRM-1 and CONFIRM-2 (run once, after the finalists were committed in `60aab0a`)
+
+### F1 (V22): Pullback, half at the swing high
+
+| Set: ONE → finalist | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Avg R | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| CONFIRM-1 (EGX30/EGX70, 2020-01-01 on) | 1,697 → **1,285** | 1,118 / 579 → **960 / 325** | 65.9% → **74.7%** 🟢⬆ | 2.50 → **2.36** 🔴⬇ | +19,528% → **+7,660%** 🔴⬇ | -7,798% → **-3,248%** 🟢⬆ | +11,729% → **+4,411%** 🔴⬇ | -13.47% → **-10.00%** 🟢⬆ | +0.61 → **+0.43** 🔴⬇ | 11 → **6** 🟢⬆ | -687% → **-268%** 🟢⬆ | +6,836% → **+1,438%** 🔴⬇ |
+| CONFIRM-2 (OPEN extras, liquid, 96 stocks) | 1,165 → **810** | 782 / 383 → **575 / 235** | 67.1% → **71.0%** 🟢⬆ | 2.40 → **1.90** 🔴⬇ | +13,803% → **+5,072%** 🔴⬇ | -5,749% → **-2,667%** 🟢⬆ | +8,054% → **+2,405%** 🔴⬇ | -15.01% → **-11.35%** 🟢⬆ | +0.54 → **+0.32** 🔴⬇ | 9 → **7** 🟢⬆ | -379% → **-232%** 🟢⬆ | +4,811% → **+429%** 🔴⬇ |
+
+Stocks traded / net-profitable — CONFIRM-1: ONE 90/99, F1 78/97; CONFIRM-2: ONE 58/65 (89.2%), F1 44/63 (69.8%).
+
+F1 CONFIRM-1 — per entry year (trades / WR / PF / total loss / net):
+
+| Year | ONE | Finalist |
+|---|---|---|
+| 2020 | 200 / 67.5% / 3.03 / -933 / +1,898 | 31 / 61.3% / 2.02 / -133 / +136 |
+| 2021 | 209 / 59.8% / 1.90 / -1,264 / +1,140 | 135 / 68.9% / 1.47 / -426 / +199 |
+| 2022 | 193 / 63.7% / 2.11 / -1,039 / +1,150 | 81 / 80.2% / 3.15 / -185 / +399 |
+| 2023 | 278 / 70.9% / 3.49 / -1,100 / +2,744 | 293 / 78.2% / 2.86 / -757 / +1,411 |
+| 2024 | 264 / 61.0% / 1.70 / -1,472 / +1,030 | 230 / 69.1% / 1.25 / -722 / +180 |
+| 2025 | 305 / 66.6% / 2.75 / -1,119 / +1,960 | 273 / 77.3% / 3.64 / -512 / +1,354 |
+| 2026 | 248 / 70.2% / 3.08 / -870 / +1,808 | 242 / 76.0% / 2.43 / -513 / +733 |
+
+F1 CONFIRM-2 — per entry year (trades / WR / PF / total loss / net):
+
+| Year | ONE | Finalist |
+|---|---|---|
+| 2003 | 4 / 100.0% / 99.00 / +0 / +58 | 4 / 100.0% / 99.00 / +0 / +63 |
+| 2004 | 10 / 70.0% / 3.80 / -24 / +68 | 11 / 81.8% / 1.06 / -26 / +2 |
+| 2005 | 10 / 100.0% / 99.00 / +0 / +274 | 10 / 100.0% / 99.00 / +0 / +176 |
+| 2006 | 15 / 80.0% / 3.80 / -46 / +128 | 4 / 50.0% / 0.18 / -41 / -33 |
+| 2007 | 24 / 79.2% / 5.42 / -58 / +257 | 27 / 66.7% / 1.91 / -80 / +73 |
+| 2008 | 33 / 51.5% / 1.69 / -292 / +201 | 27 / 59.3% / 2.43 / -157 / +226 |
+| 2009 | 58 / 65.5% / 2.73 / -354 / +611 | 36 / 69.4% / 0.84 / -146 / -23 |
+| 2010 | 43 / 51.2% / 0.68 / -328 / -103 | 23 / 69.6% / 0.81 / -50 / -10 |
+| 2011 | 24 / 25.0% / 0.18 / -255 / -210 | 1 / 0.0% / 0.00 / -12 / -12 |
+| 2012 | 30 / 63.3% / 1.62 / -153 / +94 | 13 / 76.9% / 0.81 / -60 / -11 |
+| 2013 | 29 / 93.1% / 24.24 / -22 / +517 | 16 / 75.0% / 1.60 / -37 / +22 |
+| 2014 | 53 / 56.6% / 0.99 / -348 / -2 | 57 / 68.4% / 1.37 / -176 / +65 |
+| 2015 | 25 / 32.0% / 0.19 / -262 / -212 | 4 / 50.0% / 0.12 / -23 / -20 |
+| 2016 | 27 / 51.9% / 1.13 / -189 / +25 | 15 / 73.3% / 0.84 / -44 / -7 |
+| 2017 | 47 / 74.5% / 2.93 / -152 / +293 | 56 / 75.0% / 1.69 / -130 / +90 |
+| 2018 | 36 / 55.6% / 1.36 / -188 / +68 | 31 / 67.7% / 0.78 / -100 / -22 |
+| 2019 | 25 / 60.0% / 0.93 / -138 / -10 | 8 / 50.0% / 0.41 / -49 / -29 |
+| 2020 | 42 / 66.7% / 2.90 / -243 / +462 | 5 / 60.0% / 0.51 / -23 / -11 |
+| 2021 | 77 / 57.1% / 1.16 / -654 / +108 | 40 / 67.5% / 0.62 / -171 / -65 |
+| 2022 | 67 / 65.7% / 2.44 / -363 / +523 | 24 / 75.0% / 2.30 / -89 / +115 |
+| 2023 | 90 / 71.1% / 3.50 / -353 / +881 | 74 / 73.0% / 3.76 / -206 / +570 |
+| 2024 | 101 / 75.2% / 3.87 / -369 / +1,058 | 79 / 69.6% / 1.64 / -290 / +185 |
+| 2025 | 155 / 76.1% / 3.95 / -474 / +1,396 | 125 / 66.4% / 1.43 / -503 / +217 |
+| 2026 | 140 / 75.0% / 4.24 / -484 / +1,567 | 120 / 78.3% / 4.37 / -251 / +845 |
+
+### F2 (V33): Pullback, third at the swing high
+
+| Set: ONE → finalist | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Avg R | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| CONFIRM-1 (EGX30/EGX70, 2020-01-01 on) | 1,697 → **1,348** | 1,118 / 579 → **951 / 397** | 65.9% → **70.5%** 🟢⬆ | 2.50 → **2.55** 🟢⬆ | +19,528% → **+9,069%** 🔴⬇ | -7,798% → **-3,563%** 🟢⬆ | +11,729% → **+5,507%** 🔴⬇ | -13.47% → **-8.97%** 🟢⬆ | +0.61 → **+0.50** 🔴⬇ | 11 → **6** 🟢⬆ | -687% → **-350%** 🟢⬆ | +6,836% → **+1,610%** 🔴⬇ |
+| CONFIRM-2 (OPEN extras, liquid, 96 stocks) | 1,165 → **859** | 782 / 383 → **585 / 274** | 67.1% → **68.1%** 🟢⬆ | 2.40 → **2.02** 🔴⬇ | +13,803% → **+5,873%** 🔴⬇ | -5,749% → **-2,908%** 🟢⬆ | +8,054% → **+2,965%** 🔴⬇ | -15.01% → **-10.61%** 🟢⬆ | +0.54 → **+0.38** 🔴⬇ | 9 → **8** 🟢⬆ | -379% → **-284%** 🟢⬆ | +4,811% → **+439%** 🔴⬇ |
+
+Stocks traded / net-profitable — CONFIRM-1: ONE 90/99, F2 76/97; CONFIRM-2: ONE 58/65 (89.2%), F2 43/63 (68.3%).
+
+F2 CONFIRM-1 — per entry year (trades / WR / PF / total loss / net):
+
+| Year | ONE | Finalist |
+|---|---|---|
+| 2020 | 200 / 67.5% / 3.03 / -933 / +1,898 | 31 / 64.5% / 2.53 / -132 / +202 |
+| 2021 | 209 / 59.8% / 1.90 / -1,264 / +1,140 | 144 / 63.9% / 1.44 / -499 / +218 |
+| 2022 | 193 / 63.7% / 2.11 / -1,039 / +1,150 | 85 / 78.8% / 3.36 / -206 / +485 |
+| 2023 | 278 / 70.9% / 3.49 / -1,100 / +2,744 | 302 / 73.2% / 3.31 / -798 / +1,847 |
+| 2024 | 264 / 61.0% / 1.70 / -1,472 / +1,030 | 239 / 63.6% / 1.17 / -814 / +140 |
+| 2025 | 305 / 66.6% / 2.75 / -1,119 / +1,960 | 290 / 73.4% / 4.00 / -569 / +1,707 |
+| 2026 | 248 / 70.2% / 3.08 / -870 / +1,808 | 257 / 72.4% / 2.67 / -545 / +908 |
+
+F2 CONFIRM-2 — per entry year (trades / WR / PF / total loss / net):
+
+| Year | ONE | Finalist |
+|---|---|---|
+| 2003 | 4 / 100.0% / 99.00 / +0 / +58 | 7 / 71.4% / 4.63 / -17 / +61 |
+| 2004 | 10 / 70.0% / 3.80 / -24 / +68 | 12 / 83.3% / 1.19 / -26 / +5 |
+| 2005 | 10 / 100.0% / 99.00 / +0 / +274 | 10 / 100.0% / 99.00 / +0 / +218 |
+| 2006 | 15 / 80.0% / 3.80 / -46 / +128 | 4 / 50.0% / 0.10 / -41 / -37 |
+| 2007 | 24 / 79.2% / 5.42 / -58 / +257 | 31 / 67.7% / 1.87 / -83 / +72 |
+| 2008 | 33 / 51.5% / 1.69 / -292 / +201 | 27 / 51.9% / 3.00 / -158 / +316 |
+| 2009 | 58 / 65.5% / 2.73 / -354 / +611 | 38 / 68.4% / 0.90 / -158 / -15 |
+| 2010 | 43 / 51.2% / 0.68 / -328 / -103 | 23 / 56.5% / 0.74 / -55 / -14 |
+| 2011 | 24 / 25.0% / 0.18 / -255 / -210 | 1 / 0.0% / 0.00 / -12 / -12 |
+| 2012 | 30 / 63.3% / 1.62 / -153 / +94 | 13 / 76.9% / 0.93 / -60 / -4 |
+| 2013 | 29 / 93.1% / 24.24 / -22 / +517 | 17 / 76.5% / 1.70 / -37 / +26 |
+| 2014 | 53 / 56.6% / 0.99 / -348 / -2 | 62 / 67.7% / 1.38 / -196 / +75 |
+| 2015 | 25 / 32.0% / 0.19 / -262 / -212 | 4 / 50.0% / 0.14 / -23 / -20 |
+| 2016 | 27 / 51.9% / 1.13 / -189 / +25 | 17 / 76.5% / 1.07 / -44 / +3 |
+| 2017 | 47 / 74.5% / 2.93 / -152 / +293 | 59 / 71.2% / 1.70 / -146 / +102 |
+| 2018 | 36 / 55.6% / 1.36 / -188 / +68 | 32 / 68.8% / 0.78 / -101 / -22 |
+| 2019 | 25 / 60.0% / 0.93 / -138 / -10 | 8 / 50.0% / 0.44 / -49 / -28 |
+| 2020 | 42 / 66.7% / 2.90 / -243 / +462 | 5 / 60.0% / 0.36 / -23 / -15 |
+| 2021 | 77 / 57.1% / 1.16 / -654 / +108 | 43 / 62.8% / 0.54 / -214 / -99 |
+| 2022 | 67 / 65.7% / 2.44 / -363 / +523 | 24 / 75.0% / 2.76 / -89 / +157 |
+| 2023 | 90 / 71.1% / 3.50 / -353 / +881 | 80 / 66.3% / 3.71 / -254 / +689 |
+| 2024 | 101 / 75.2% / 3.87 / -369 / +1,058 | 85 / 65.9% / 1.67 / -306 / +205 |
+| 2025 | 155 / 76.1% / 3.95 / -474 / +1,396 | 131 / 67.2% / 1.47 / -538 / +253 |
+| 2026 | 140 / 75.0% / 4.24 / -484 / +1,567 | 126 / 72.2% / 4.77 / -278 / +1,049 |
+
+### Pass gate (protocol, vs ONE on the same set)
+
+| Finalist | Set | WR ≥ 65% | total & avg loss ≤ ONE | streak ≤, DD not deeper | net w/o top 5% ≥ ONE | PF ≥ ONE | trades ≥ 50% of ONE | C2: ≥ 60% stocks profitable | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| F1 | CONFIRM-1 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | **PROMISING** |
+| F1 | CONFIRM-2 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | **PROMISING** |
+| F2 | CONFIRM-1 | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | **PROMISING** |
+| F2 | CONFIRM-2 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | **PROMISING** |
+
+- **F1: PROMISING** (CONFIRM-1 PROMISING, CONFIRM-2 PROMISING)
+- **F2: PROMISING** (CONFIRM-1 PROMISING, CONFIRM-2 PROMISING)
+
 ## Limitations
 
+- **No EXAM result**: the coordinator runs it (`--finalist F1|F2 --symbols-from exam`). Nothing here is validated.
 - **DISCOVERY is in-sample** and 33 variants were tried on it; the finalists' DISCOVERY numbers are optimistic by construction.
 - **Survivorship**: today's listings only.
 - **Summed %**, not a capital simulation; drawdown is a sum over many simultaneous positions.
 - **Intraday target fill** on daily bars (with a 0.1% buffer); entries at the signal close (no next-open test here).
+- **Profit concentration on CONFIRM-2**: net w/o top 5% of winners is +429% / +439% (vs +2,405% / +2,965% with them); the edge after removing the best winners is thin on the extra stocks.
+- **CONFIRM-1 years were seen in earlier research** (ONE's design), so it is a split, not an out-of-sample test.
 - The EGX30 filter makes the model depend on the index series (`_EGX30.csv`); on extras the same index is used.
