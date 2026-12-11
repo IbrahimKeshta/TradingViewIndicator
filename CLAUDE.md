@@ -33,3 +33,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-strategy.ps1 [-C
 - Indicator behaviour, settings, alerts: README.md
 - Backtest engine and data: `tools/backtest/README.md`; ThndrX build and install: `tools/thndrx/README.md`
 - Design specs and plans: `docs/superpowers/specs/`, `docs/superpowers/plans/`
+- Project history (results so far, failed ideas, the user's standing rules, open threads): `docs/history/README.md`
