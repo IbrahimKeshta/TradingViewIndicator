@@ -15,6 +15,7 @@ node --experimental-websocket tools/backtest/scan-egx.mjs                   # EG
 node tools/backtest/standard-report.mjs --data data/egx-div --out docs/backtests/<date>-egx-daily-standard-table.md   # 10-column % table
 node tools/backtest/sof-vs-ict-report.mjs --data data/egx-div --out docs/backtests/<date>-sof-vs-ict-standard-table.md # Session Order Flow vs ICT
 node tools/backtest/table-html.mjs --md <report.md> --out table.html --header "| Variant (current → variant)"   # page to screenshot
+node tools/backtest/one-validate.mjs --data data/egx-div --test all --out <report.md> [--json f.json]   # ONE validation: verify,random,walkforward,sensitivity,extra,fills,regime
 ADJ=dividends node --experimental-websocket tools/backtest/fetch-egx.mjs data/egx-div   # all EGX30/EGX70, dividend-adjusted
 ADJ=dividends TF=1W node --experimental-websocket tools/backtest/fetch-egx.mjs data/wk-div   # the same, weekly bars
 ```
@@ -37,6 +38,7 @@ ADJ=dividends TF=1W node --experimental-websocket tools/backtest/fetch-egx.mjs d
 | `loss-autopsy.mjs` | The 2026-11-28 loss breakdown of EGX Daily (`docs/backtests/2026-11-28-ict-loss-autopsy.md`, `--csv` one row per losing trade): where the loss comes from, what the price did after each stop (with a random-day control), winners by hold time. |
 | `win-loss-search.mjs` | The 2026-11-28 search for bigger winners vs losers (`docs/superpowers/plans/2026-11-28-ict-win-loss-search.md`); its finalist (no partials) was rejected by the user because the win rate fell. Also `loadEgx100`, `loadFinal` (the 60 stocks outside EGX100), `rowsOf` and `m`, reused by the later scripts. |
 | `breakout-oneshot.mjs` | The one-shot out-of-sample test of the breakout model (`2026-11-28-breakout-model-test.md`), kept exactly as run (`--verify` reproduces the research). |
+| `one-validate.mjs` | The pre-declared validation of the one-position model (`docs/backtests/2026-12-11-one-validation.md`): `--test verify` (its simulator `simOne` against `runBo(ONE_CFG)`, trade for trade), `random` (random entries with the same exits and per-stock density, `--seeds`), `walkforward` (anchored yearly, 2010-2026, pick = best PF with WR >= 60% and n >= 100 on trades closed before the year), `sensitivity` (81-combo grid: target ATR x stop ATR x SMA exit x BO lookback), `extra` (liquid stocks of `data/egx-div-extra`, `--extra`), `fills` (slippage, stricter target fill, next-open entry), `regime` (per year, EGX30 vs SMA200, Monte Carlo `--shuffles`, top-5% removal, loss autopsy); comma-separate or `all`; `--params tAtr,sAtr,sma,look`. Research only: the model is not changed. Tests: `node --test tools/backtest/one-validate.test.mjs`. |
 | `bo-v2-search.mjs`, `one-trade-search.mjs` | The BO v2 and one-trade searches (`2026-11-28-bo-v2-search.md`, `2026-11-28-one-trade-model-search.md`). |
 | `profit-locks.mjs` | The Smart Confluence profit locks and re-buy on ICT, in that repo's table layout (`docs/backtests/2026-11-28-ict-profit-locks.md`). |
 | `combo-report.mjs` | The standard 10-column table of ICT vs the three signals with the breakout exit (`docs/backtests/2026-11-28-three-signals-standard-table.md`). |
