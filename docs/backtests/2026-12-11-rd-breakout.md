@@ -6,7 +6,10 @@
 
 ## Verdict
 
-_Pending: written after the single CONFIRM run (part 2)._
+- **F1 (40-bar breakout, 1/3 at +0.5R, then break-even, SMA20 trail): FAIL.** It cuts losses on both confirm sets (WR 70.6% / 71.5%, total loss −31% / −26%, avg loser −9.8% / −11.4% vs ONE's −13.5% / −15.0%). But on CONFIRM-1 its losing streak is 13 vs ONE's 11 (rule 3).
+- **F2 (the same with a 50-bar breakout): PROMISING (safer, less profit).** On both confirm sets it has a higher WR (70.7% / 72.0% vs 65.9% / 67.1%), a smaller total loss (−35% / −35%) and smaller losers (−9.9% / −11.4% vs −13.5% / −15.0%), and its streak and drawdown are no worse (streak 8 vs 11 and 9 vs 9; DD −316% vs −687% and −196% vs −379%). 86% of CONFIRM-2 stocks are net-profitable. **It gives up profit, though:** net is 21% / 36% lower, net after removing the top 5% of winners is 38% / 49% lower (rule 4 fails), and CONFIRM-2 PF is 2.39 vs 2.40 (rule 5 fails by 0.01).
+- **The track's own hypotheses failed on DISCOVERY.** On EGX a breakout does *not* come with a nearby natural stop: the 10-bar low is a median of about 4 ATR below the breakout close, and 86% of the finalists' stops sit on the 3-ATR cap. Tight-base filters and the pullback/retest entry made results worse. What helps is the trade management: bank 1/3 early at +0.5R (≈ +1.5 ATR), move the stop to entry, then trail the rest. The shorter 40–50-bar window brings the trade count back to ONE's level.
+- The DISCOVERY net advantage did not carry over. On DISCOVERY both finalists beat ONE's net and its net after removing the top 5%; on both confirm sets they fall behind. Read F2 as a lower-loss, lower-profit alternative, not as a better model. Nothing here is validated. The EXAM run (coordinator) is still pending.
 
 ## Part 1: DISCOVERY (EGX30/EGX70, trades opened before 2020-01-01)
 
@@ -89,7 +92,64 @@ Random-entry control on DISCOVERY (same exits, same per-stock entry density, 50 
 
 ## Part 2: CONFIRM-1 and CONFIRM-2
 
-_Appended after the single run._
+Command (run once, after commit 02964ab fixed the finalists): `node tools/backtest/rd-breakout.mjs --data G:/tradingViewIndicator/data/egx-div --extra G:/tradingViewIndicator/data/egx-div-extra --step confirm`. ONE was computed on the same sets: CONFIRM-1 = EGX100 trades opened 2020-01-01 on; CONFIRM-2 = the 96 OPEN extra stocks (`splitExtra(dir).open`), trades whose entry passes the point-in-time liquidity filter (`liquidAt`), for ONE and the finalists alike. The EXAM stocks were not loaded. Output unedited:
+
+| Set | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Avg R | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ONE, DISCOVERY | 1,940 | 1,200 / 740 | 61.9% | 2.10 | +20,080% | -9,568% | +10,511% | -12.93% | +0.51 | 11 | -698% | +5,513% |
+| ONE, CONFIRM-1 | 1,697 | 1,118 / 579 | 65.9% | 2.50 | +19,528% | -7,798% | +11,729% | -13.47% | +0.61 | 11 | -687% | +6,836% |
+| ONE, CONFIRM-2 | 1,165 | 782 / 383 | 67.1% | 2.40 | +13,803% | -5,749% | +8,054% | -15.01% | +0.54 | 9 | -379% | +4,811% |
+
+CONFIRM-2: 96 OPEN extra stocks loaded; ONE traded 65 after the liquidity filter, 89.2% net-profitable.
+
+### F1: 40-bar breakout; stop 10-bar low − 0.25 ATR clipped to 1–3 ATR; 1/3 at +0.5R; then stop to entry; rest on close < SMA20; 120-bar cap
+
+| ONE → F1 | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Avg R | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DISCOVERY | 1,940 → **2,272** | 1,200 / 740 → **1,581 / 691** | 61.9% → **69.6%** 🟢⬆ | 2.10 → **2.74** 🟢⬆ | +20,080% → **+19,250%** 🔴⬇ | -9,568% → **-7,033%** 🟢⬆ | +10,511% → **+12,217%** 🟢⬆ | -12.93% → **-10.18%** 🟢⬆ | +0.51 | 11 → **10** 🟢⬆ | -698% → **-559%** 🟢⬆ | +5,513% → **+5,954%** 🟢⬆ |
+| CONFIRM-1 | 1,697 → **1,873** | 1,118 / 579 → **1,323 / 550** | 65.9% → **70.6%** 🟢⬆ | 2.50 → **2.83** 🟢⬆ | +19,528% → **+15,207%** 🔴⬇ | -7,798% → **-5,370%** 🟢⬆ | +11,729% → **+9,837%** 🔴⬇ | -13.47% → **-9.76%** 🟢⬆ | +0.61 → **+0.44** 🔴⬇ | 11 → **13** 🔴⬇ | -687% → **-367%** 🟢⬆ | +6,836% → **+4,533%** 🔴⬇ |
+| CONFIRM-2 | 1,165 → **1,308** | 782 / 383 → **935 / 373** | 67.1% → **71.5%** 🟢⬆ | 2.40 → **2.26** 🔴⬇ | +13,803% → **+9,580%** 🔴⬇ | -5,749% → **-4,235%** 🟢⬆ | +8,054% → **+5,345%** 🔴⬇ | -15.01% → **-11.35%** 🟢⬆ | +0.54 → **+0.31** 🔴⬇ | 9 → **8** 🟢⬆ | -379% → **-378%** 🟢⬆ | +4,811% → **+2,351%** 🔴⬇ |
+
+| Set | 1 WR ≥ 65% | 2 total & avg loss ≤ ONE | 3 streak & DD ≤ ONE | 4 net w/o top 5% ≥ ONE | 5 PF ≥ ONE | 6 trades ≥ 50% ONE | 7 ≥ 60% stocks profitable (C-2) | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| CONFIRM-1 | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | **FAIL** |
+| CONFIRM-2 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | **PROMISING** |
+
+CONFIRM-2: 66 stocks traded, 84.8% net-profitable. **F1: FAIL**
+
+### F2: 50-bar breakout; otherwise as F1
+
+| ONE → F2 | Trades | W / L | WR | PF | Total Win | Total Loss | Net | Avg Loss | Avg R | Streak | Max DD | Net w/o top 5% |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| DISCOVERY | 1,940 → **2,042** | 1,200 / 740 → **1,444 / 598** | 61.9% → **70.7%** 🟢⬆ | 2.10 → **2.90** 🟢⬆ | +20,080% → **+17,757%** 🔴⬇ | -9,568% → **-6,124%** 🟢⬆ | +10,511% → **+11,633%** 🟢⬆ | -12.93% → **-10.24%** 🟢⬆ | +0.51 → **+0.54** 🟢⬆ | 11 → **10** 🟢⬆ | -698% → **-540%** 🟢⬆ | +5,513% → **+5,801%** 🟢⬆ |
+| CONFIRM-1 | 1,697 → **1,739** | 1,118 / 579 → **1,229 / 510** | 65.9% → **70.7%** 🟢⬆ | 2.50 → **2.83** 🟢⬆ | +19,528% → **+14,314%** 🔴⬇ | -7,798% → **-5,050%** 🟢⬆ | +11,729% → **+9,264%** 🔴⬇ | -13.47% → **-9.90%** 🟢⬆ | +0.61 → **+0.45** 🔴⬇ | 11 → **8** 🟢⬆ | -687% → **-316%** 🟢⬆ | +6,836% → **+4,250%** 🔴⬇ |
+| CONFIRM-2 | 1,165 | 782 / 383 → **839 / 326** | 67.1% → **72.0%** 🟢⬆ | 2.40 → **2.39** 🔴⬇ | +13,803% → **+8,906%** 🔴⬇ | -5,749% → **-3,724%** 🟢⬆ | +8,054% → **+5,182%** 🔴⬇ | -15.01% → **-11.42%** 🟢⬆ | +0.54 → **+0.34** 🔴⬇ | 9 | -379% → **-196%** 🟢⬆ | +4,811% → **+2,466%** 🔴⬇ |
+
+| Set | 1 WR ≥ 65% | 2 total & avg loss ≤ ONE | 3 streak & DD ≤ ONE | 4 net w/o top 5% ≥ ONE | 5 PF ≥ ONE | 6 trades ≥ 50% ONE | 7 ≥ 60% stocks profitable (C-2) | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| CONFIRM-1 | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | **PROMISING** |
+| CONFIRM-2 | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | **PROMISING** |
+
+CONFIRM-2: 63 stocks traded, 85.7% net-profitable. **F2: PROMISING**
+
+<!-- run time 7 s -->
+
+Notes on the gate:
+- ONE is the shipped rule (target fills on a touch of the high). The finalists' +0.5R partial needs the high to clear it by max(tick, 0.1%), so the comparison is slightly conservative against the finalists.
+- Rule 2 is read as "total loss not larger **and** average loser not larger"; rule 3 as "streak ≤ ONE **and** DD not deeper". Verdict = PASS if all of rules 1–7 hold on both sets; PROMISING if rules 1–3 and 7 hold on both but some of 4–6 miss; otherwise FAIL (worst set decides).
+
+| Finalist | Set | WR | Total loss vs ONE | Avg loss | Streak (ONE) | DD (ONE) | Net w/o top 5% (ONE) | PF (ONE) | Gate |
+|---|---|---|---|---|---|---|---|---|---|
+| F1 | CONFIRM-1 | 70.6% | −5,370% vs −7,798% | −9.76% | **13** (11) | −367% (−687%) | +4,533% (+6,836%) | 2.83 (2.50) | FAIL (streak) |
+| F1 | CONFIRM-2 | 71.5% | −4,235% vs −5,749% | −11.35% | 8 (9) | −378% (−379%) | +2,351% (+4,811%) | 2.26 (2.40) | PROMISING |
+| F2 | CONFIRM-1 | 70.7% | −5,050% vs −7,798% | −9.90% | 8 (11) | −316% (−687%) | +4,250% (+6,836%) | 2.83 (2.50) | PROMISING |
+| F2 | CONFIRM-2 | 72.0% | −3,724% vs −5,749% | −11.42% | 9 (9) | −196% (−379%) | +2,466% (+4,811%) | 2.39 (2.40) | PROMISING |
+
+**F1: FAIL. F2: PROMISING (safer, less profit).**
+
+### For the coordinator (EXAM, not run here)
+
+`node tools/backtest/rd-breakout.mjs --data G:/tradingViewIndicator/data/egx-div --extra G:/tradingViewIndicator/data/egx-div-extra --finalist F2 --symbols-from exam [--out f.md] [--json f.json]`. It runs F2 and ONE on the EXAM stocks (`splitExtra(dir).exam`), all years, point-in-time liquid trades only, and prints the table and the protocol gate (rules 1–7, rule 7 included). In code: `runFinalist('F2', loadList(symbols, dir, indexDir))` returns `{ finalist, one }` metrics. Use `--symbols A,B --dir <csv dir>` for any other list.
 
 ## Limitations
 
