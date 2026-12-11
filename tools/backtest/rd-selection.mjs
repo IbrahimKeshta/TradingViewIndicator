@@ -129,7 +129,7 @@ export function buildMarket(U, XU, shadowRows) {
 export function mIdx(M, d) { const m = asOf(M.dates, d); return { m, mp: m >= 0 && M.dates[m] === d ? m - 1 : m }; }
 export const stopsBefore = (M, mp, nDays) => (mp < 0 ? 0 : M.stops[mp + 1] - M.stops[Math.max(0, mp + 1 - nDays)]);
 export function eqBelowSma(M, mp, L) {
-  if (mp < L) return false; let s = 0; for (let k = mp - L + 1; k <= mp; k++) s += M.eq[k];
+  if (mp < L - 1) return false; let s = 0; for (let k = mp - L + 1; k <= mp; k++) s += M.eq[k];
   return M.eq[mp] < s / L;
 }
 
@@ -190,8 +190,10 @@ export function variant(ids) {
 }
 
 // ---- finalists (written after DISCOVERY, committed before CONFIRM is computed) ----------------------------------------------------
+// picked on DISCOVERY by the pre-declared rule (report: docs/backtests/2026-12-11-rd-selection.md), committed before CONFIRM
 export const FINALISTS = Object.freeze({
-  // filled in after the discovery run; see the report
+  F1: ['A2', 'C4'], // % of UNIVERSE above SMA50 >= 50 AND shadow-ONE equity not below its 50-day SMA
+  F2: ['A2'],       // % of UNIVERSE above SMA50 >= 50
 });
 
 export function gateMaker(M, S, X, v) {
