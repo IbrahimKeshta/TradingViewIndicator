@@ -175,6 +175,9 @@ export function pickFinalists(log) {
   return { picks: out.map((x) => x.id), fallback };
 }
 // Finalists, filled in from the DISCOVERY run and committed before CONFIRM was computed.
+// DISCOVERY result (2026-12-11): every variant fails rule 3 under real fills, so both the main pool (rules 3-6) and the
+// fallback pool (rules 3, 4, 6) are empty. The batch-2 rule (combine variants meeting rules 3 and 4) also yields nothing.
+// No finalist: CONFIRM-1/2 were NOT run and --finalist has nothing to run (it throws "unknown finalist").
 export const FINALISTS = {};
 
 // ---- formatting -----------------------------------------------------------------------------------------------------------------------
@@ -235,7 +238,7 @@ function stepDiscovery(S, P, o) {
   const reN = log.filter((x) => x.re).map((x) => `${x.id} ${x.re}`).join(', ');
   if (reN) o('', `Re-entry trades (src RE) inside the variant rows: ${reN}.`);
   const pick = pickFinalists(log);
-  o('', `Selection rule → finalists: **${pick.picks.join(', ') || 'none'}**${pick.fallback ? ' (fallback pool: rules 3, 4, 6)' : ''}.`, '');
+  o('', `Selection rule → finalists: **${pick.picks.join(', ') || 'none (main pool rules 3–6 and fallback pool rules 3, 4, 6 both empty)'}**${pick.picks.length && pick.fallback ? ' (fallback pool: rules 3, 4, 6)' : ''}.`, '');
   return { f2: b, log, pick };
 }
 
@@ -298,6 +301,7 @@ function main() {
     process.stdout.write(text + '\n');
   };
   if (args.finalist) {
+    if (!FINALISTS[args.finalist]) throw new Error(`unknown finalist ${args.finalist}; known: ${Object.keys(FINALISTS).join(', ') || 'none (no variant qualified on DISCOVERY)'}`); // before any data is loaded
     let symbols, dir;
     if (args['symbols-from'] === 'exam') {
       if (!args['confirm-exam']) throw new Error('EXAM is run once by the coordinator: add --confirm-exam');
