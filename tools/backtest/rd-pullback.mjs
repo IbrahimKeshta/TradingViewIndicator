@@ -389,7 +389,7 @@ function main() {
       const c1 = runFinalistOnSet(U, id, { kind: 'universe', period: 'confirm1' }), c2 = runFinalistOnSet(E, id, { kind: 'extra' });
       J[id] = { c1: { one: c1.one, fin: c1.fin, gate: gate(c1.one, c1.fin, false) }, c2: { one: c2.one, fin: c2.fin, gate: gate(c2.one, c2.fin, true) } };
       o(`## ${id} (${FINALISTS[id].from}): ${FINALISTS[id].name}`, '', ...HEAD('Set: ONE → finalist'), cmp(`CONFIRM-1 (EGX30/EGX70, ${CUT} on)`, c1.one, c1.fin), cmp(`CONFIRM-2 (OPEN extras, liquid, ${E.symbols.length} stocks)`, c2.one, c2.fin), '');
-      o(`Stocks traded / net-profitable — CONFIRM-1: ONE ${c1.one.profStocks}/${c1.one.stocks}, ${id} ${c1.fin.profStocks}/${c1.fin.stocks}; CONFIRM-2: ONE ${c2.one.profStocks}/${c2.one.stocks} (${c2.one.profShare.toFixed(1)}%), ${id} ${c2.fin.profStocks}/${c2.fin.stocks} (${c2.fin.profShare.toFixed(1)}%).`, '');
+      o(`Net-profitable / traded stocks — CONFIRM-1: ONE ${c1.one.profStocks}/${c1.one.stocks}, ${id} ${c1.fin.profStocks}/${c1.fin.stocks}; CONFIRM-2: ONE ${c2.one.profStocks}/${c2.one.stocks} (${c2.one.profShare.toFixed(1)}%), ${id} ${c2.fin.profStocks}/${c2.fin.stocks} (${c2.fin.profShare.toFixed(1)}%).`, '');
       yearTable(o, `${id} CONFIRM-1`, c1.oneRows, c1.finRows); yearTable(o, `${id} CONFIRM-2`, c2.oneRows, c2.finRows);
       G.push({ id, set: 'CONFIRM-1', g: J[id].c1.gate }, { id, set: 'CONFIRM-2', g: J[id].c2.gate });
     }
@@ -403,7 +403,7 @@ function main() {
     const r = runFinalistOnSet(S, id, { kind: sel.kind, period }), g = gate(r.one, r.fin, sel.kind === 'extra');
     o(`## ${id} (${FINALISTS[id].from}) on ${args.symbols ? 'the given list' : args['symbols-from']} (${sel.symbols.length} stocks, ${sel.kind === 'extra' ? 'point-in-time liquid entries' : 'no liquidity filter'}, period ${period})`, '');
     o(...HEAD('ONE → finalist'), plain('ONE', r.one), cmp(id, r.one, r.fin), '');
-    o(`Stocks traded / net-profitable: ONE ${r.one.profStocks}/${r.one.stocks}, ${id} ${r.fin.profStocks}/${r.fin.stocks} (${r.fin.profShare.toFixed(1)}%).`, '');
+    o(`Net-profitable / traded stocks: ONE ${r.one.profStocks}/${r.one.stocks}, ${id} ${r.fin.profStocks}/${r.fin.stocks} (${r.fin.profShare.toFixed(1)}%).`, '');
     gateTable(o, [{ id, set: args['symbols-from'] || 'list', g }]);
     if (args.json) fs.writeFileSync(args.json, JSON.stringify({ id, symbols: sel.symbols.length, one: r.one, fin: r.fin, gate: g }, null, 1));
   } else throw new Error('use --measure | --discovery | --confirm | --finalist');
