@@ -1,0 +1,28 @@
+EGX100 101 extras 96 EXAM symbols loaded 0 exam list size 101 market-series mismatches vs tool 21381
+F04L mine 3950 tool 3950 diff 12  | n 3560 WR 51.7 med 16.04/-12.57 payoff 2.28 0-2 3.5 win 52288 loss -21394 net 30894 top5 15840 streak 19(2018-04-04) sized 15.70/-31.86
+P01 mine 4160 tool 4160 diff 12  | n 3743 WR 48.6 med 16.07/-10.97 payoff 2.58 0-2 3.4 win 51776 loss -21264 net 30512 top5 15716 streak 19(2018-04-04) sized 20.23/-30.84
+P02 mine 3798 tool 3798 diff 12  | n 3418 WR 54.3 med 16.03/-13.97 payoff 2.07 0-2 3.7 win 52831 loss -21515 net 31316 top5 16179 streak 18(2018-04-04) sized 11.98/-34.97
+P03 mine 4199 tool 4199 diff 14  | n 3794 WR 50.6 med 13.88/-10.97 payoff 2.42 0-2 4.5 win 51051 loss -20639 net 30412 top5 15034 streak 19(2019-08-14) sized 20.23/-32.24
+P04 mine 3725 tool 3725 diff 12  | n 3344 WR 52.0 med 18.14/-13.35 payoff 2.29 0-2 2.7 win 53789 loss -21705 net 32084 top5 17368 streak 23(2018-04-04) sized 15.05/-34.40
+P05 mine 3814 tool 3814 diff 4  | n 3431 WR 51.4 med 16.80/-12.52 payoff 2.42 0-2 4.0 win 52747 loss -20638 net 32109 top5 16323 streak 17(2019-08-14) sized 16.37/-24.50
+P06 mine 4171 tool 4171 diff 14  | n 3755 WR 52.5 med 15.35/-12.63 payoff 2.07 0-2 3.7 win 51279 loss -22441 net 28838 top5 14701 streak 19(2018-04-04) sized 17.03/-30.68
+P07 mine 3952 tool 3952 diff 12  | n 3562 WR 51.7 med 16.03/-12.57 payoff 2.28 0-2 3.5 win 52237 loss -21408 net 30828 top5 15775 streak 19(2018-04-04) sized 15.00/-31.71
+P08 mine 3946 tool 3946 diff 14  | n 3556 WR 51.6 med 16.02/-12.57 payoff 2.29 0-2 3.5 win 52292 loss -21411 net 30881 top5 15836 streak 19(2018-04-04) sized 15.75/-33.57
+G01 mine 3717 tool 3718 diff 11  | n 3334 WR 51.4 med 16.54/-12.11 payoff 2.44 0-2 3.4 win 50004 loss -19376 net 30628 top5 16362 streak 18(2019-08-15) sized 18.09/-37.20
+G02 mine 3503 tool 3506 diff 21  | n 3127 WR 51.7 med 17.05/-11.94 payoff 2.51 0-2 3.4 win 47501 loss -17644 net 29858 top5 16421 streak 26(2011-01-06) sized 13.15/-33.40
+G03 mine 3441 tool 3441 diff 12  | n 3071 WR 50.6 med 16.75/-11.79 payoff 2.46 0-2 3.4 win 44828 loss -17767 net 27061 top5 14497 streak 18(2011-01-06) sized 11.77/-37.65
+G04 mine 3422 tool 3422 diff 12  | n 3052 WR 50.6 med 16.90/-11.72 payoff 2.48 0-2 3.3 win 44703 loss -17602 net 27100 top5 14537 streak 18(2011-01-06) sized 13.32/-37.65
+K01 mine 3520 tool 3520 diff 12 pauses 100/100 skipped 1670/1670 | n 3143 WR 51.4 med 16.62/-12.23 payoff 2.42 0-2 3.7 win 47210 loss -18484 net 28726 top5 15061 streak 20(2018-04-04) sized 16.83/-34.49
+K02 mine 3250 tool 3250 diff 0 pauses 84/84 skipped 2612/2615 | n 2900 WR 51.2 med 16.58/-12.09 payoff 2.45 0-2 3.6 win 43358 loss -16859 net 26499 top5 13866 streak 24(2019-08-14) sized 18.66/-33.17
+K03 mine 3708 tool 3708 diff 12 pauses 62/62 skipped 966/966 | n 3319 WR 51.7 med 16.09/-12.29 payoff 2.33 0-2 3.6 win 48815 loss -19539 net 29276 top5 15569 streak 20(2018-04-04) sized 14.58/-35.37
+K04 mine 3532 tool 3532 diff 12 pauses 56/56 skipped 1633/1635 | n 3148 WR 51.6 med 16.19/-12.10 payoff 2.39 0-2 3.7 win 46071 loss -18140 net 27930 top5 14831 streak 24(2019-08-14) sized 16.23/-37.53
+K05 mine 3632 tool 3632 diff 12 pauses 145/145 skipped 1353/1353 | n 3243 WR 51.2 med 15.91/-12.32 payoff 2.35 0-2 3.8 win 47655 loss -19346 net 28309 top5 14308 streak 20(2018-03-20) sized 24.80/-24.51
+K06 mine 3803 tool 3803 diff 12 pauses 62/62 skipped 614/614 | n 3413 WR 51.6 med 15.95/-12.38 payoff 2.31 0-2 3.7 win 49703 loss -20135 net 29568 top5 15158 streak 19(2018-04-04) sized 16.76/-27.40
+S01 mine 3088 tool 3088 diff 8  | n 2866 WR 51.9 med 15.03/-12.47 payoff 2.12 0-2 3.8 win 39921 loss -17415 net 22507 top5 10958 streak 15(2011-07-28) sized 12.82/-35.25
+S02 mine 3500 tool 3500 diff 14  | n 3137 WR 51.5 med 16.44/-12.13 payoff 2.41 0-2 3.6 win 47246 loss -18427 net 28819 top5 15127 streak 19(2012-02-16) sized 18.68/-24.83
+S03 mine 3437 tool 3437 diff 8  | n 3069 WR 52.2 med 16.36/-12.63 payoff 2.33 0-2 3.4 win 46581 loss -18308 net 28273 top5 14879 streak 20(2019-08-07) sized 21.57/-32.57
+B01 mine 4500 tool 4500 diff 14  | n 4064 WR 41.8 med 16.17/-6.02 payoff 3.38 0-2 2.8 win 49072 loss -20177 net 28895 top5 14641 streak 23(2019-02-17) sized 19.66/-30.79
+B02 mine 4781 tool 4781 diff 14  | n 4325 WR 36.9 med 16.01/-2.96 payoff 4.26 0-2 2.5 win 46074 loss -18500 net 27574 top5 13962 streak 20(2015-12-16) sized 19.97/-32.37
+B03 mine 4290 tool 4290 diff 12  | n 3873 WR 45.2 med 16.11/-8.42 payoff 3.00 0-2 2.9 win 50454 loss -20432 net 30022 top5 15367 streak 22(2019-02-17) sized 20.19/-28.62
+B04 mine 4485 tool 4485 diff 12  | n 4050 WR 41.3 med 15.91/-5.51 payoff 3.52 0-2 2.6 win 48145 loss -19433 net 28712 top5 14580 streak 23(2019-02-17) sized 19.41/-29.87
+time 14 s

@@ -1,0 +1,12 @@
+2024-04-28 K01 trades closed <= D 2781 2781 diff 0 | pause starts <= last signal day identical true | blocked state on 28 signal days before D: identical | at 2024-04-22: open
+2024-04-28 K02 trades closed <= D 2545 2545 diff 0 | pause starts <= last signal day identical true | blocked state on 28 signal days before D: identical | at 2024-04-22: paused
+2024-04-28 K03 trades closed <= D 2890 2890 diff 0 | pause starts <= last signal day identical true | blocked state on 28 signal days before D: identical | at 2024-04-22: open
+2024-04-28 K04 trades closed <= D 2751 2751 diff 0 | pause starts <= last signal day identical true | blocked state on 28 signal days before D: identical | at 2024-04-22: paused
+2024-04-28 K05 trades closed <= D 2873 2873 diff 0 | pause starts <= last signal day identical true | blocked state on 28 signal days before D: identical | at 2024-04-22: open
+2024-04-28 K06 trades closed <= D 2978 2978 diff 0 | pause starts <= last signal day identical true | blocked state on 27 signal days before D: identical | at 2024-04-22: open
+2011-02-10 K01 trades closed <= D 748 748 diff 0 | pause starts <= last signal day identical true | blocked state on 35 signal days before D: identical | at 2011-01-20: paused
+2011-02-10 K02 trades closed <= D 700 700 diff 0 | pause starts <= last signal day identical true | blocked state on 35 signal days before D: identical | at 2011-01-20: paused
+2011-02-10 K03 trades closed <= D 761 761 diff 0 | pause starts <= last signal day identical true | blocked state on 35 signal days before D: identical | at 2011-01-20: paused
+2011-02-10 K04 trades closed <= D 727 727 diff 0 | pause starts <= last signal day identical true | blocked state on 35 signal days before D: identical | at 2011-01-20: paused
+2011-02-10 K05 trades closed <= D 761 761 diff 0 | pause starts <= last signal day identical true | blocked state on 35 signal days before D: identical | at 2011-01-20: paused
+2011-02-10 K06 trades closed <= D 773 773 diff 0 | pause starts <= last signal day identical true | blocked state on 35 signal days before D: identical | at 2011-01-20: paused

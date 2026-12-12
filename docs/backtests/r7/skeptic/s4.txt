@@ -1,0 +1,3 @@
+REC25 n 3395 WR 51.6 med 16.89/-12.52 payoff 2.44 0-2 3.5 win 52909 loss -20343 net 32566 top5 16483 streak 16(2019-08-14) sized 16.65/-32.25
+equal-count 214 REC25 3.49 ONE 5.35
+random (20 seeds) n 2495 net 23269 cagr 16.86 | REC25 net 32566 cagr 16.65 seeds below REC25 10

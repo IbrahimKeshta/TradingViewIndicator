@@ -1,0 +1,44 @@
+robust ["P05"]
+round 1 2008 K02, 2009 P02+G01, 2010 P02+G01, 2011 P02+G01, 2012 P02+K01, 2013 P02+G01, 2014 P02+G01, 2015 P02+G01, 2016 P08+K03, 2017 P08, 2018 P05, 2019 P05, 2020 P05+K03, 2021 P02+S02, 2022 F04L, 2023 F04L, 2024 F04L, 2025 F04L, 2026 F04L | overfit K02,P02,G01,K01,P08,K03
+round 2 2008 G03+K05, 2009 G02+K05, 2010 K05, 2011 K06, 2012 P05, 2013 S03, 2014 S03, 2015 S03, 2016 K06, 2017 P05, 2018 P05, 2019 P05, 2020 F04L, 2021 F04L, 2022 F04L, 2023 F04L, 2024 F04L, 2025 F04L, 2026 F04L | overfit G03,K05,G02,K06
+round 3 2008 G04, 2009 G04, 2010 P05, 2011 P05, 2012 P05, 2013 S03, 2014 S03, 2015 S03, 2016 P05, 2017 P05, 2018 P05, 2019 P05, 2020 F04L, 2021 F04L, 2022 F04L, 2023 F04L, 2024 F04L, 2025 F04L, 2026 F04L | overfit G04
+round 4 2008 S03, 2009 P05, 2010 P05, 2011 P05, 2012 P05, 2013 S03, 2014 S03, 2015 S03, 2016 P05, 2017 P05, 2018 P05, 2019 P05, 2020 F04L, 2021 F04L, 2022 F04L, 2023 F04L, 2024 F04L, 2025 F04L, 2026 F04L | overfit 
+picks equal tool: true | train data max close per year: 2008:2007-12-31 2009:2008-11-24 2010:2009-12-28 2011:2010-12-30 2012:2011-12-27 2013:2012-12-27 2014:2013-12-31 2015:2014-12-31 2016:2015-12-24 2017:2016-12-29 2018:2017-12-31 2019:2018-12-25 2020:2019-12-31 2021:2020-12-27 2022:2021-12-29 2023:2022-12-27 2024:2023-12-27 2025:2024-12-30 2026:2025-12-31
+qualifying slots per year 2008:4/20 2009:10/20 2010:10/20 2011:10/20 2012:4/20 2013:1/20 2014:1/20 2015:1/20 2016:3/20 2017:3/20 2018:3/20 2019:4/20 2020:0/20 2021:0/20 2022:0/20 2023:0/20 2024:0/20 2025:0/20 2026:0/20
+ONE  n 4263 WR 61.9 med 11.20/-13.73 payoff 1.19 0-2 3.5 win 44336 loss -22814 net 21522 top5 10531 streak 16(2018-04-24) sized 14.73/-31.08
+PICK n 3438 WR 52.1 med 16.23/-12.48 payoff 2.36 0-2 3.5 win 52194 loss -20341 net 31853 top5 16419 streak 17(2019-08-14) sized 16.58/-28.35
+F04L n 3560 WR 51.8 med 16.03/-12.57 payoff 2.28 0-2 3.5 win 52290 loss -21390 net 30900 top5 15846 streak 19(2018-04-04) sized 15.76/-31.30
+record vs tool recTrades: 3438 3438 mine not in tool 0
+years ok 16 failing years 2016,2017,2023
+equal-count k 214 PICK 16.58 -> 5.18 ONE 14.73 -> 5.35
+random seeds 7001-7020 (tool) n 2521 net 24348 cagr 17.38 ±SE 0.65 sd 2.92 dd -32.1 seeds with CAGR below PICK 9 /20
+random seeds 9001-9020 (fresh) n 2515 net 23321 cagr 16.95 ±SE 0.68 sd 3.04 dd -34.5 seeds with CAGR below PICK 9 /20
+mean pnl/trade: PICK 9.27 random(tool seeds) 9.66
+logged variants 36 beat F-04L on streak<19, loss and net: P05 | with streak<=16: none
+hindsight combos [{"slot":"C01","id":"P04+G01"},{"slot":"C02","id":"P04+K06"},{"slot":"C03","id":"P04+S02"},{"slot":"C04","id":"P04+B03"},{"slot":"C05","id":"G01+K06"},{"slot":"C06","id":"G01+S02"},{"slot":"C07","id":"G01+B03"},{"slot":"C08","id":"K06+S02"},{"slot":"C09","id":"K06+B03"},{"slot":"C10","id":"S02+B03"},{"slot":"C11","id":"P04+G01+K06+S02+B03"}]
+brExit 25     n 3325 WR 50.1 med 17.26/-12.43 payoff 2.61 0-2 4.0 win 53275 loss -20297 net 32978 top5 16613 streak 16(2019-08-14) sized 15.27/-25.74 | beats F04L true
+brExit 27.5   n 3412 WR 50.7 med 17.02/-12.42 payoff 2.47 0-2 3.8 win 52286 loss -20616 net 31671 top5 16152 streak 17(2019-08-14) sized 15.43/-24.17 | beats F04L true
+brExit 30     n 3431 WR 51.4 med 16.80/-12.52 payoff 2.42 0-2 4.0 win 52741 loss -20638 net 32103 top5 16317 streak 17(2019-08-14) sized 16.37/-24.50 | beats F04L true
+brExit 32.5   n 3481 WR 51.9 med 16.19/-12.51 payoff 2.35 0-2 3.8 win 52586 loss -20814 net 31772 top5 16502 streak 18(2018-04-04) sized 18.81/-25.36 | beats F04L true
+brExit 35     n 3560 WR 51.8 med 16.03/-12.57 payoff 2.28 0-2 3.5 win 52290 loss -21390 net 30900 top5 15846 streak 19(2018-04-04) sized 15.76/-31.30 | beats F04L false
+brExit 37.5   n 3694 WR 52.2 med 15.80/-12.58 payoff 2.14 0-2 3.7 win 51600 loss -22061 net 29539 top5 15065 streak 19(2018-04-04) sized 17.35/-32.89 | beats F04L false
+brExit 40     n 3755 WR 52.5 med 15.35/-12.63 payoff 2.07 0-2 3.8 win 51276 loss -22441 net 28834 top5 14697 streak 19(2018-04-04) sized 17.00/-30.68 | beats F04L false
+P05+S03 n 2975 WR 51.3 med 17.19/-12.57 payoff 2.51 0-2 3.7 win 47393 loss -17875 net 29517 top5 15515 streak 21(2019-08-07) sized 25.98/-24.21
+record with P05 -> brExit 25   n 3395 WR 51.6 med 16.89/-12.52 payoff 2.44 0-2 3.5 win 52909 loss -20343 net 32566 top5 16483 streak 16(2019-08-14) sized 16.65/-32.25
+record with P05 -> brExit 27.5 n 3432 WR 51.8 med 16.37/-12.48 payoff 2.37 0-2 3.5 win 51966 loss -20418 net 31548 top5 16207 streak 17(2019-08-14) sized 16.15/-29.09
+record with P05 -> brExit 32.5 n 3460 WR 52.2 med 16.11/-12.46 payoff 2.32 0-2 3.5 win 51907 loss -20449 net 31458 top5 16316 streak 18(2018-04-04) sized 18.33/-29.90
+record with P05 -> brExit 35   n 3466 WR 52.3 med 16.15/-12.48 payoff 2.32 0-2 3.4 win 51913 loss -20480 net 31434 top5 16404 streak 19(2018-04-04) sized 17.05/-31.64
+record with S03 -> S02         n 3468 WR 51.9 med 16.15/-12.46 payoff 2.36 0-2 3.7 win 52443 loss -20581 net 31862 top5 16420 streak 17(2019-08-14) sized 14.79/-24.50
+record with S03 -> S01         n 3423 WR 51.6 med 16.02/-12.51 payoff 2.32 0-2 3.7 win 50938 loss -20598 net 30340 top5 15194 streak 17(2019-08-14) sized 14.51/-33.68
+record with S03 -> F04L        n 3532 WR 51.6 med 16.07/-12.57 payoff 2.32 0-2 3.7 win 52571 loss -21251 net 31320 top5 15853 streak 17(2019-08-14) sized 15.10/-28.66
+longest runs ONE : 16 (2018-04-24→2018-06-24, -212%); 14 (2008-08-31→2008-09-25, -272%); 12 (2024-04-15→2024-04-24, -218%); 11 (2015-12-17→2015-12-27, -149%)
+longest runs F04L: 19 (2018-04-04→2018-06-10, -258%); 16 (2019-08-14→2019-09-04, -214%); 14 (2008-08-31→2008-09-25, -273%); 14 (2012-09-16→2012-12-05, -179%)
+longest runs PICK: 17 (2019-08-14→2019-09-04, -226%); 14 (2012-09-16→2012-12-05, -179%); 14 (2018-04-04→2018-06-10, -193%); 14 (2026-08-26→2026-09-30, -205%)
+longest runs P05 whole: 17 (2019-08-14→2019-09-04, -226%); 15 (2022-01-02→2022-01-11, -161%); 14 (2008-08-31→2008-09-25, -273%); 14 (2012-09-16→2012-12-05, -179%)
+2018-01-01..2018-12-31: F04L 134 trades -83% | PICK 130 -27% | F04L-only entries 5 (5 losers, -65%) | PICK-only entries 1 (4%) | same entry, different exit 28 (Δ -13%)
+2018-03-01..2018-07-31: F04L 59 trades -104% | PICK 54 -67% | F04L-only entries 5 (5 losers, -65%) | PICK-only entries 0 (0%) | same entry, different exit 10 (Δ -29%)
+  F04L-only: 2018-05-16 MBSC -11.0; 2018-05-17 AMOC -12.2; 2018-05-21 ELNA -24.4; 2018-05-21 VLMR -6.8; 2018-05-27 CEFM -10.6
+  PICK-only: 
+  changed exits: 2018-03-04 OCDI 14.0→12.6; 2018-03-05 ATQA 109.5→98.0; 2018-03-05 CEFM 3.0→8.4; 2018-03-06 TMGH 13.5→18.3; 2018-03-12 CCAP 83.4→77.9; 2018-03-14 INFI 59.2→45.2; 2018-03-15 ALCN 9.8→2.7; 2018-03-20 CSAG -2.2→4.8; 2018-04-02 ETEL 20.1→12.8; 2018-06-25 ABUK 10.7→11.3
+2019-07-01..2019-10-31: F04L 53 trades -297% | PICK 54 -310% | F04L-only entries 0 (0 losers, 0%) | PICK-only entries 1 (-12%) | same entry, different exit 5 (Δ -1%)
+2019-08 run containing TMGH 2019-08-14: F04L 16 PICK 17 ONE has TMGH that day? true
