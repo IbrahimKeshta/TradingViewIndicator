@@ -160,9 +160,17 @@ export function simH(sym, p, ict, d, piv, cfg, opt = {}) {
     const a = p.atr[i], e = opt.nextOpen ? p.O[i + 1] : C[i];
     if (!(e > 0)) continue;
     const sd = cfg.stop === 'struct' ? structDist(e, a, piv ? piv[i] : NaN) : 3 * a;
-    const x = exitAt(i, e, a, sd);
+    let x = exitAt(i, e, a, sd);
     if (!x) continue;
     busyUntil = x.j;
+    // opt.exitNextOpen (added for the F-04 paper log, f04-scan.mjs; off by default, so round-5 results are unchanged): every
+    // close-based exit signal on bar j fills at the open of bar j+1. Single-leg models only (no partial, no SMA20 leg). The
+    // position is flat from that open, so a signal on bar j+1 may open the next trade. No bar j+1 in the data -> dropped.
+    if (opt.exitNextOpen) {
+      if (bank || wMid) throw new Error('exitNextOpen needs a single-leg model');
+      if (x.j + 1 >= n) continue;
+      x = { ...x, sig: x.j, j: x.j + 1, price: p.O[x.j + 1] };
+    }
     const pnl = 100 * ((x.price * (1 - slip)) / (e * (1 + slip)) - 1) - COMM, stopPct = 100 * sd / e;
     rows.push({ sym, open: p.bars[i].date, close: p.bars[x.j].date, t: p.bars[i].time, pnl, R: pnl / stopPct, stopPct, bars: x.j - i, src,
       reason: x.reason, targetHit: x.tBar !== undefined, openIdx: i, closeIdx: x.j, qx: x.qx });

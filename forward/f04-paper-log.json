@@ -1,0 +1,213 @@
+{
+ "model": "F-04 (paper)",
+ "config": {
+  "partial": "none",
+  "mid": null,
+  "runner": [
+   "choch",
+   "mb"
+  ],
+  "lock": false,
+  "cap": null,
+  "stop": "atr"
+ },
+ "fills": "entry and every exit at the next open after the signal close; 0.1%/0.2% slippage per side; 0.30% commission",
+ "data": "TradingView daily, dividend-adjusted (data/egx-div, EGX100)",
+ "start": "2026-12-13",
+ "created": "2026-12-10",
+ "trades": {},
+ "contextAtStart": {
+  "session": "2026-12-10",
+  "positions": [
+   {
+    "symbol": "ADIB",
+    "src": "TR",
+    "openDate": "2026-11-05",
+    "entry": 49.5,
+    "stop": 43.1443,
+    "bars": 25,
+    "openPct": -5.45,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "AIFI",
+    "src": "PB",
+    "openDate": "2026-11-15",
+    "entry": 2.42,
+    "stop": 2.0043,
+    "bars": 19,
+    "openPct": 9.09,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "AIH",
+    "src": "BO",
+    "openDate": "2026-10-12",
+    "entry": 0.861,
+    "stop": 0.7014,
+    "bars": 43,
+    "openPct": -7.2,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "ALCN",
+    "src": "BO",
+    "openDate": "2026-04-05",
+    "entry": 32.9038,
+    "stop": 27.4083,
+    "bars": 167,
+    "openPct": -7.06,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "ASCM",
+    "src": "PB",
+    "openDate": "2026-12-10",
+    "entry": 53.87,
+    "stop": 43.3529,
+    "bars": 0,
+    "openPct": -0.8,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "EFIH",
+    "src": "PB",
+    "openDate": "2026-11-16",
+    "entry": 24.71,
+    "stop": 21.6307,
+    "bars": 18,
+    "openPct": -2.55,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "EMFD",
+    "src": "TR",
+    "openDate": "2026-11-11",
+    "entry": 12.6,
+    "stop": 11.0657,
+    "bars": 21,
+    "openPct": -2.14,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "FWRY",
+    "src": "PB",
+    "openDate": "2026-12-08",
+    "entry": 18.5,
+    "stop": 16.9421,
+    "bars": 2,
+    "openPct": 0,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "HDBK",
+    "src": "TR",
+    "openDate": "2026-11-15",
+    "entry": 108.99,
+    "stop": 95.8843,
+    "bars": 19,
+    "openPct": -8.95,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "ICFC",
+    "src": "BO",
+    "openDate": "2026-11-08",
+    "entry": 26.35,
+    "stop": 21.1471,
+    "bars": 24,
+    "openPct": 11.23,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "KABO",
+    "src": "PB",
+    "openDate": "2026-12-02",
+    "entry": 8.21,
+    "stop": 7.1257,
+    "bars": 6,
+    "openPct": -10.96,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "LCSW",
+    "src": "BO",
+    "openDate": "2026-11-12",
+    "entry": 40.7,
+    "stop": 33.9671,
+    "bars": 20,
+    "openPct": -7.62,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "SCEM",
+    "src": "PB",
+    "openDate": "2026-11-19",
+    "entry": 98,
+    "stop": 85.5457,
+    "bars": 15,
+    "openPct": -5.1,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "SDTI",
+    "src": "BO",
+    "openDate": "2026-12-02",
+    "entry": 95,
+    "stop": 82.985,
+    "bars": 6,
+    "openPct": -7.4,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "SWDY",
+    "src": "TR",
+    "openDate": "2026-11-08",
+    "entry": 116.11,
+    "stop": 99.8586,
+    "bars": 24,
+    "openPct": -1.82,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "UEGC",
+    "src": "PB",
+    "openDate": "2026-10-20",
+    "entry": 1.57,
+    "stop": 1.2336,
+    "bars": 37,
+    "openPct": -11.46,
+    "armed": false,
+    "exitPending": null
+   },
+   {
+    "symbol": "ZEOT",
+    "src": "PB",
+    "openDate": "2026-11-24",
+    "entry": 12.36,
+    "stop": 9.6364,
+    "bars": 12,
+    "openPct": 6.23,
+    "armed": false,
+    "exitPending": null
+   }
+  ]
+ },
+ "updated": "2026-12-10",
+ "lastRun": "2026-12-12T00:06:48.956Z"
+}

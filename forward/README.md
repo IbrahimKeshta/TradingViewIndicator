@@ -84,3 +84,41 @@ not a Pine script yet: whether it becomes one depends on this log.
 
 Both are written by the same end-of-day run as the ICT files: `scan-egx.mjs` (`--no-one` skips it) and the dashboard.
 The model's code is `tools/backtest/one-scan.mjs` on top of `tools/backtest/bo-model.mjs`.
+
+## F-04 paper log (forward test from 2026-12-13)
+
+A paper-only log of round-5 variant **F-04** (`tools/backtest/r5-hybrid.mjs`; reports `docs/backtests/2026-12-11-r5-*.md`).
+F-04 **failed** the round-5 gate (2/7 on DISCOVERY) and is not a candidate. This log only watches it on unseen days, next to
+the ONE and F2 logs.
+
+- **Entries** are One Position's: the first of BO, ICT PB or ICT TR on a close. The buy fills at the **next open**.
+- **Stop:** entry − 3 ATR14. A close at or below it sells everything at the next open.
+- **No partial sale.** Once the high has cleared entry + 3 ATR (by max(tick, 0.1%)), and from the 4th bar, the first close
+  with an ICT internal bearish CHoCH or with EGX100 breadth below 35% sells everything at the next open. There is no time
+  cap and no profit lock. Breadth is the share of EGX100 stocks that close above their own SMA50.
+- **Fills:** every exit is decided on a close and filled at the next open. A signal on the last finished bar is listed as
+  "Buy at the next open" or "Sell at the next open"; the trade is logged once the open has happened. Costs are 0.1%
+  (EGX30) / 0.2% (others) slippage per side plus 0.30% commission.
+- **Counted:** trades whose entry fill is on or after 2026-12-13. The positions held on the first run are stored in the log
+  as `contextAtStart` and are never counted.
+- **Reference** (paper fills, not out-of-sample): DISCOVERY (in-sample, closed before 2020) 1,610 trades, 48.6% wins,
+  median win +16.1% / median loss −12.0%, losing streak 21. CONFIRM-1 (quasi-OOS, reused, opened 2020+) 1,391 trades,
+  55.5% wins, +16.9% / −11.8%, streak 11. Expect about half the trades to lose roughly 12% each.
+
+| File | What |
+|---|---|
+| `f04-paper-latest.md` | The latest scan: EGX100 breadth, buys and sells pending for the next open, trades closed at this session's open, every open position (entry, stop, armed or not, days held, open %), and the forward record (WR, median win / loss, payoff, 0–2% share, net, total loss, PF, streak). |
+| `f04-paper-log.json` | Its forward log. Append-only, like the other logs (the same `revised` / `vanished` flags). |
+
+Run it daily after the EGX close (after 15:00 Cairo), once `scan-egx.mjs` has refreshed `data/egx-div`. It does not fetch:
+
+```
+export PATH="/c/Users/PC/AppData/Roaming/fnm/aliases/default:$PATH"
+node --experimental-websocket tools/backtest/scan-egx.mjs                                   # refresh the bars (and the ONE / ICT logs)
+node tools/backtest/scan-f04.mjs --data G:/tradingViewIndicator/data/egx-div                 # F-04 paper log
+```
+
+From the main checkout, `--data` can be left out. Until `feat/paper-f04` is merged, run the second line from
+`G:/tradingViewIndicator/.worktrees/paper-f04`. The parity test is `node --test tools/backtest/f04-scan.test.mjs`. It holds
+the scan to `simH` (F-04 config) trade for trade over the whole EGX100 history, and checks that scans on data cut at past
+dates close only trades the full history also makes.
