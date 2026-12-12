@@ -6,17 +6,17 @@
 //             cap), as in the Pine script, so on weekly the 120-bar cap is ~2.3 years and on 4h ~60 trading days.
 //             No setting is re-tuned per timeframe: this asks "how does the shipped preset behave", not "what is best".
 //   Data      101 EGX100 stocks of data/egx-div (no EXAM/extra stocks), dividend-adjusted, fetched with fetch-egx.mjs:
-//             daily = data/egx-div, weekly = data/wk-div (--tf 1W), 4h = data/h4-div (--tf 240).
+//             daily = data/egx-div, weekly = data/wk-div (--tf 1W), 4h = data/h4-div (--tf 240), 30m = data/m30-div (--tf 30).
 //   Result    per trade % of entry net of 0.30% commission (standard-report tradePct for PB/TR; bo-model pnl for ONE).
 //             Entry at the signal bar's close (the repo's convention; no slippage), so all three timeframes share one fill model.
 //   Excluded  trades held across an unadjusted restructuring, found on DAILY bars (close move beyond x1.45 / x0.6) and applied
 //             by date to every timeframe; open trades at the data end (counted separately).
-//   Sets      weekly vs daily: pre-2020 / 2020+ / all, trades by entry date. 4h: only its own history (intraday history on the
+//   Sets      weekly vs daily: pre-2020 / 2020+ / all, trades by entry date. Intraday (4h, 30m): only its own history (intraday history on the
 //             free feed is short), compared with daily trades of the same stocks opened inside the same window.
-//   Min bars  a stock needs 262 bars on daily and 4h (as one-scan.mjs), 130 on weekly (120-bar high + warm-up; 262 weekly bars
+//   Min bars  a stock needs 262 bars on daily and intraday (as one-scan.mjs), 130 on weekly (120-bar high + warm-up; 262 weekly bars
 //             would drop every stock listed after 2021).
 //
-//   node tools/backtest/research/tf-check.mjs --daily <dir> --weekly <dir> --h4 <dir> [--out report.md]
+//   node tools/backtest/research/tf-check.mjs --daily <dir> --weekly <dir> [--intra <dir> --tag M30] [--out report.md]
 import fs from 'node:fs';
 import path from 'node:path';
 import { runEngine } from '../ict-engine.mjs';
@@ -95,16 +95,19 @@ function tables(title, groups) {
 }
 
 // ---- run ----
-const D = loadU(args.daily), W = loadU(args.weekly), H = args.h4 ? loadU(args.h4) : null;
+// --intra <dir> --tag <label>: one intraday timeframe compared with daily over its own window (e.g. --tag M30 for 30-minute
+// bars; the first run used --tag H4 for 4h). --h4 <dir> is kept as an alias of --intra <dir> --tag H4.
+const TAG = String(args.tag || (args.h4 ? 'H4' : 'M30'));
+const D = loadU(args.daily), W = loadU(args.weekly), H = (args.intra || args.h4) ? loadU(args.intra || args.h4) : null;
 const jumps = jumpDays(D);
 const clean = (rows) => rows.filter((r) => !spansJump(jumps, r));
 const rd = runAll(D, 262), rw = runAll(W, 130), rh = H ? runAll(H, 262) : null;
 const by = (rows, m) => clean(rows).filter((r) => r.model === m);
 const MODELS = ['ONE', 'PB', 'TR'];
-const out = [`# ICT script on EGX weekly and 4h vs daily (information only, ${new Date().toLocaleDateString('en-CA')})`, ''];
+const out = [`# ICT script on EGX weekly${H ? ' and ' + TAG : ''} vs daily (information only, ${new Date().toLocaleDateString('en-CA')})`, ''];
 out.push('Rules: see the header of tools/backtest/research/tf-check.mjs. Same preset on every timeframe, nothing re-tuned.', '');
-out.push('Legend: D = daily, W = weekly, H4 = 4-hour. MedW/MedL = median win/loss %, Payoff = avg win / |avg loss|, 0-2% = share of all trades that win 0-2%, HoldD = median calendar days held, NetX5 = net without the top 5% of winners, Streak = longest losing run (all stocks, entry order), DD = deepest fall of summed %, %/SlotYr = net % per year a position slot is held (compares capital use across timeframes).', '');
-out.push(`Open at data end (not counted): daily ${JSON.stringify(rd.open)}, weekly ${JSON.stringify(rw.open)}${rh ? ', 4h ' + JSON.stringify(rh.open) : ''}.`, '');
+out.push(`Legend: D = daily, W = weekly${H ? ', ' + TAG + ' = the intraday timeframe' : ''}. MedW/MedL = median win/loss %, Payoff = avg win / |avg loss|, 0-2% = share of all trades that win 0-2%, HoldD = median calendar days held, NetX5 = net without the top 5% of winners, Streak = longest losing run (all stocks, entry order), DD = deepest fall of summed %, %/SlotYr = net % per year a position slot is held (compares capital use across timeframes).`, '');
+out.push(`Open at data end (not counted): daily ${JSON.stringify(rd.open)}, weekly ${JSON.stringify(rw.open)}${rh ? ', ' + TAG + ' ' + JSON.stringify(rh.open) : ''}.`, '');
 for (const [lbl, lo, hi] of [['pre-2020', '', SPLIT], ['2020+', SPLIT, '9999'], ['all years', '', '9999']]) {
   const g = [];
   for (const m of MODELS) {
@@ -114,18 +117,18 @@ for (const [lbl, lo, hi] of [['pre-2020', '', SPLIT], ['2020+', SPLIT, '9999'], 
   out.push(...tables(`Weekly vs daily, trades opened ${lbl}`, g));
 }
 if (rh) {
-  const h4Syms = new Set(H.symbols.filter((s) => H.bars[s].length >= 262));
-  const firstH = Object.fromEntries([...h4Syms].map((s) => [s, H.bars[s][261].date])); // first date a 4h trade could open
-  const lastH = [...h4Syms].map((s) => H.bars[s].at(-1).date).sort().at(-1);
-  const win = (r) => h4Syms.has(r.sym) && r.open >= firstH[r.sym] && r.open <= lastH;
-  const span = [...h4Syms].map((s) => H.bars[s][0].date).sort();
-  out.push(`4h history: ${h4Syms.size} stocks with 262+ bars, first bar ${span[0]} .. ${span.at(-1)}, last ${lastH}. Daily rows below are limited to the same stocks and to entries after each stock's 262nd 4h bar.`, '');
+  const iSyms = new Set(H.symbols.filter((s) => H.bars[s].length >= 262));
+  const firstI = Object.fromEntries([...iSyms].map((s) => [s, H.bars[s][261].date])); // first date an intraday trade could open
+  const lastI = [...iSyms].map((s) => H.bars[s].at(-1).date).sort().at(-1);
+  const win = (r) => iSyms.has(r.sym) && r.open >= firstI[r.sym] && r.open <= lastI;
+  const span = [...iSyms].map((s) => H.bars[s][0].date).sort();
+  out.push(`${TAG} history: ${iSyms.size} stocks with 262+ bars, first bar ${span[0]} .. ${span.at(-1)}, last ${lastI}. Daily rows below are limited to the same stocks and to entries after each stock's 262nd ${TAG} bar. ${TAG} median bars held: ` + MODELS.map((m) => `${m} ${metrics(by(rh.rows, m)).holdB}`).join(', ') + '.', '');
   const g = [];
-  for (const m of MODELS) g.push([`D-${m}`, by(rd.rows, m).filter(win)], [`H4-${m}`, by(rh.rows, m)]);
-  out.push(...tables('4h vs daily, same stocks and window', g));
+  for (const m of MODELS) g.push([`D-${m}`, by(rd.rows, m).filter(win)], [`${TAG}-${m}`, by(rh.rows, m)]);
+  out.push(...tables(`${TAG} vs daily, same stocks and window`, g));
   // by year inside the window, ONE only, so a single year can't hide
   const yrs = [...new Set(by(rh.rows, 'ONE').map((r) => r.open.slice(0, 4)))].sort();
-  out.push('#### ONE by entry year (4h window)', '', '| Year | D trades | D WR | D net | H4 trades | H4 WR | H4 net |', '|---|---|---|---|---|---|---|');
+  out.push(`#### ONE by entry year (${TAG} window)`, '', `| Year | D trades | D WR | D net | ${TAG} trades | ${TAG} WR | ${TAG} net |`, '|---|---|---|---|---|---|---|');
   for (const y of yrs) {
     const d = metrics(by(rd.rows, 'ONE').filter(win).filter((r) => r.open.startsWith(y))), h = metrics(by(rh.rows, 'ONE').filter((r) => r.open.startsWith(y)));
     out.push(`| ${y} | ${d.n} | ${f1(d.wr, '%')} | ${sgi(d.net)} | ${h.n} | ${f1(h.wr, '%')} | ${sgi(h.net)} |`);
