@@ -489,7 +489,13 @@ function stepWf(L, o) {
   o('## 9. Gaps: where PICK\'s remaining total loss and streak come from (information)', '');
   const L0 = rec.filter((r) => r.pnl <= 0), totL = netOf(L0);
   const grp = (f) => { const m = new Map(); for (const r of L0) { const k = f(r); const x = m.get(k) || { n: 0, s: 0 }; x.n++; x.s += r.pnl; m.set(k, x); } return [...m.entries()].sort((a, b) => a[1].s - b[1].s); };
-  const tab = (title, f) => { o(`### Losses by ${title}`, '', '| Group | Losers | Sum % | Share of total loss |', '|---|---|---|---|'); for (const [k, x] of grp(f)) o(`| ${k} | ${x.n} | ${sg(x.s)}% | ${(100 * x.s / totL).toFixed(1)}% |`); o(''); };
+  // (information; the trade / WR / net columns were added after the first wf run was read — no rule, variant or selection change)
+  const tab = (title, f) => {
+    o(`### Losses by ${title}`, '', '| Group | Trades | WR | Net | Losers | Loss sum | Share of total loss | Share of trades |', '|---|---|---|---|---|---|---|---|');
+    const all = new Map(); for (const r of rec) { const k = f(r), x = all.get(k) || { n: 0, w: 0, net: 0 }; x.n++; if (r.pnl > 0) x.w++; x.net += r.pnl; all.set(k, x); }
+    for (const [k, x] of grp(f)) { const a = all.get(k); o(`| ${k} | ${a.n} | ${(100 * a.w / a.n).toFixed(1)}% | ${sg(a.net)}% | ${x.n} | ${sg(x.s)}% | ${(100 * x.s / totL).toFixed(1)}% | ${(100 * a.n / rec.length).toFixed(1)}% |`); }
+    o('');
+  };
   tab('exit reason', (r) => r.reason);
   tab('entry source', (r) => r.src);
   tab('breadth at signal', (r) => (!Number.isFinite(r.br) ? 'n/a' : r.br < 30 ? '<30%' : r.br < 40 ? '30–40%' : r.br < 50 ? '40–50%' : r.br < 60 ? '50–60%' : r.br < 70 ? '60–70%' : '≥70%'));
@@ -500,6 +506,11 @@ function stepWf(L, o) {
     for (const r of a) { if (r.pnl <= 0) cur.push(r); else { if (cur.length >= 10) runs.push(cur); cur = []; } } if (cur.length >= 10) runs.push(cur); }
   o('### Losing runs of 10 or more (entry order)', '', '| From | To | Length | Sum % | Stops | Median breadth at signal |', '|---|---|---|---|---|---|');
   for (const c of runs) { const b = c.map((r) => r.br).filter(Number.isFinite).sort((x, y) => x - y); o(`| ${c[0].open} | ${c[c.length - 1].open} | ${c.length} | ${sg(netOf(c))}% | ${c.filter((r) => /Stop|Protect/.test(r.reason)).length} | ${b.length ? b[b.length >> 1].toFixed(0) + '%' : '—'} |`); }
+  const longest = runs.reduce((b, c) => (!b || c.length > b.length ? c : b), null);
+  if (longest) {
+    o('', `Trades of PICK's longest losing run (information): pick for ${longest[0].open.slice(0, 4)} = ${picks.find((p) => p.Y === +longest[0].open.slice(0, 4))?.pick}.`, '', '| Signal date | Stock | Src | Exit date | Reason | P&L | Bars | Breadth at signal |', '|---|---|---|---|---|---|---|---|');
+    for (const r of longest) o(`| ${r.open} | ${r.sym} | ${r.src} | ${r.close} | ${r.reason} | ${sg(r.pnl, 2)}% | ${r.bars} | ${Number.isFinite(r.br) ? r.br.toFixed(0) + '%' : '—'} |`);
+  }
   o('', '### Losses by entry year', '', '| Year | Losers | Sum % | Share |', '|---|---|---|---|');
   for (const [k, x] of grp((r) => r.open.slice(0, 4)).sort((a, b) => (a[0] < b[0] ? -1 : 1))) o(`| ${k} | ${x.n} | ${sg(x.s)}% | ${(100 * x.s / totL).toFixed(1)}% |`);
   o('');
