@@ -1,0 +1,71 @@
+EGX100 101 extras 96 EXAM symbols loaded 0 exam list 101
+parity F04L: mine 3950 tool 3950 diff 0; skips mine 0 tool 0
+parity F04B30: mine 3814 tool 3814 diff 0; skips mine 0 tool 0
+parity L.U3: mine 618 tool 618 diff 0; skips mine 10858 tool 10858
+parity L.U5: mine 937 tool 937 diff 0; skips mine 9865 tool 9865
+parity L.U8: mine 1444 tool 1444 diff 0; skips mine 8259 tool 8259
+parity L.N2/5: mine 1772 tool 1772 diff 0; skips mine 7239 tool 7239
+parity L.N4/10: mine 1849 tool 1849 diff 0; skips mine 6959 tool 6959
+parity L.T6: mine 635 tool 635 diff 0; skips mine 10899 tool 10899
+parity L.T8: mine 830 tool 830 diff 0; skips mine 10272 tool 10272
+parity L.U5T8: mine 701 tool 701 diff 0; skips mine 10637 tool 10637
+parity L.U3T8: mine 523 tool 523 diff 0; skips mine 11166 tool 11166
+parity B.U3: mine 620 tool 620 diff 0; skips mine 10787 tool 10787
+parity B.U5: mine 933 tool 933 diff 0; skips mine 9781 tool 9781
+parity B.U8: mine 1455 tool 1455 diff 0; skips mine 8068 tool 8068
+parity B.N2/5: mine 1766 tool 1766 diff 0; skips mine 7079 tool 7079
+parity B.N4/10: mine 1840 tool 1840 diff 0; skips mine 6792 tool 6792
+parity B.T6: mine 599 tool 599 diff 0; skips mine 10927 tool 10927
+parity B.T8: mine 778 tool 778 diff 0; skips mine 10321 tool 10321
+parity B.U5T8: mine 691 tool 691 diff 0; skips mine 10617 tool 10617
+parity B.U3T8: mine 517 tool 517 diff 0; skips mine 11147 tool 11147
+parity L.U2: mine 436 tool 436 diff 0; skips mine 11401 tool 11401
+parity L.U4: mine 756 tool 756 diff 0; skips mine 10399 tool 10399
+parity L.U6: mine 1075 tool 1075 diff 0; skips mine 9437 tool 9437
+parity L.T7: mine 735 tool 735 diff 0; skips mine 10566 tool 10566
+parity L.T10: mine 1022 tool 1022 diff 0; skips mine 9710 tool 9710
+parity B.U2: mine 439 tool 439 diff 0; skips mine 11322 tool 11322
+parity B.U4: mine 755 tool 755 diff 0; skips mine 10287 tool 10287
+parity B.U6: mine 1082 tool 1082 diff 0; skips mine 9282 tool 9282
+parity B.T7: mine 687 tool 687 diff 0; skips mine 10611 tool 10611
+parity B.T10: mine 958 tool 958 diff 0; skips mine 9783 tool 9783
+TOTAL parity diffs over 30 walks: 0
+select 2008: mine L.U5 tool L.U5 SAME; qualifying 2, robust 7; ONE train sx 9 dd -11.1; latest training close 2007-12-31
+select 2009: mine B.N4/10 tool B.N4/10 SAME; qualifying 10, robust 10; ONE train sx 16 dd -22.1; latest training close 2008-12-28
+select 2010: mine B.N4/10 tool B.N4/10 SAME; qualifying 8, robust 8; ONE train sx 16 dd -21.7; latest training close 2009-12-23
+select 2011: mine B.N4/10 tool B.N4/10 SAME; qualifying 5, robust 5; ONE train sx 16 dd -21.7; latest training close 2010-12-30
+select 2012: mine B.N4/10 tool B.N4/10 SAME; qualifying 5, robust 7; ONE train sx 16 dd -21.7; latest training close 2011-12-22
+select 2013: mine B.N4/10 tool B.N4/10 SAME; qualifying 2, robust 8; ONE train sx 16 dd -22.1; latest training close 2012-12-27
+select 2014: mine B.N4/10 tool B.N4/10 SAME; qualifying 2, robust 6; ONE train sx 16 dd -22.1; latest training close 2013-12-31
+select 2015: mine B.N4/10 tool B.N4/10 SAME; qualifying 2, robust 6; ONE train sx 16 dd -22.1; latest training close 2014-12-31
+select 2016: mine B.U8 tool B.U8 SAME; qualifying 5, robust 6; ONE train sx 16 dd -32.5; latest training close 2015-12-24
+select 2017: mine B.U8 tool B.U8 SAME; qualifying 4, robust 6; ONE train sx 16 dd -31.1; latest training close 2016-12-29
+select 2018: mine B.U8 tool B.U8 SAME; qualifying 3, robust 5; ONE train sx 16 dd -31.1; latest training close 2017-12-31
+select 2019: mine B.U8 tool B.U8 SAME; qualifying 4, robust 6; ONE train sx 16 dd -31.1; latest training close 2018-12-30
+select 2020: mine B.N2/5 tool B.N2/5 SAME; qualifying 1, robust 2; ONE train sx 16 dd -31.1; latest training close 2019-12-31
+select 2021: mine B.N2/5 tool B.N2/5 SAME; qualifying 1, robust 4; ONE train sx 16 dd -31.1; latest training close 2020-12-30
+select 2022: mine B.N2/5 tool B.N2/5 SAME; qualifying 1, robust 4; ONE train sx 16 dd -31.1; latest training close 2021-12-28
+select 2023: mine B.N2/5 tool B.N2/5 SAME; qualifying 1, robust 2; ONE train sx 16 dd -31.1; latest training close 2022-12-28
+select 2024: mine B.N2/5 tool B.N2/5 SAME; qualifying 1, robust 2; ONE train sx 23 dd -31.1; latest training close 2023-12-27
+select 2025: mine B.N2/5 tool B.N2/5 SAME; qualifying 2, robust 5; ONE train sx 23 dd -31.1; latest training close 2024-12-30
+select 2026: mine B.N2/5 tool B.N2/5 SAME; qualifying 1, robust 4; ONE train sx 23 dd -31.1; latest training close 2025-12-31
+record: mine 1411 trades, 6905 skips; tool 1411 / 6905; trades only-mine 0 only-tool 0
+max |pnl diff| vs tool record 0.00005
+ONE    n 4263 WR 61.93 med 11.20/-13.73 payoff 1.19 0-2 3.5 win 44336 loss -22814 l/t -5.352 net 21522 n/t 5.049 top5 10531 streakX 23(2023-01-22) [symDesc 25] streakE 16 sized 14.73/-31.08 simTaken 1035/4263
+F04L   n 3560 WR 51.77 med 16.03/-12.57 payoff 2.28 0-2 3.5 win 52290 loss -21390 l/t -6.008 net 30900 n/t 8.680 top5 15846 streakX 23(2016-05-12) [symDesc 24] streakE 19 sized 15.76/-31.30 simTaken 823/3560
+F04B30 n 3431 WR 51.38 med 16.80/-12.52 payoff 2.42 0-2 4.0 win 52741 loss -20638 l/t -6.015 net 32103 n/t 9.357 top5 16317 streakX 26(2008-09-09) [symDesc 26] streakE 17 sized 16.37/-24.50 simTaken 771/3431
+PICK   n 1411 WR 48.83 med 15.48/-13.28 payoff 2.02 0-2 4.0 win 18895 loss -9792 l/t -6.940 net 9103 n/t 6.452 top5 3174 streakX 15(2015-01-27) [symDesc 16] streakE 14 sized 15.90/-37.04 simTaken 745/1411
+gate1 streakX 15 <=16 true (sym-desc tie order: 16); ONE sx 23/25 F04L 23/24
+gate2 loss -9792 vs ONE -22814: true; l/t -6.940 vs F04L -6.008: false; DD -37.04 vs ONE -31.08: false
+gate3 cagr 15.90 vs 15.73: true; n/t 6.452 vs 8.680: false; top5 3174 vs 10531: false
+gate4 med 15.48 vs -13.28; gate5 years ok 16/19
+equal-count k=214: PICK -8.67 ONE 5.35 (flip true); own-5% each (k 71/214): PICK 2.92 ONE 5.35
+whole robust L.U5: 15.49 vs base 15.76; nb L.U4 15.11, L.U6 13.14
+whole robust B.N4/10: 16.17 vs base 16.37; nb B.N2/5 17.24
+whole robust B.U8: 11.47 vs base 16.37; nb B.U6 13.12
+whole robust B.N2/5: 17.24 vs base 16.37; nb B.N4/10 16.17
+alt endOpen=hold: diff 3 trades (first differing entry 2026-04-02); invalid occupying 858; n 1410 WR 48.72 med 15.48/-13.27 payoff 2.02 0-2 3.9 win 18847 loss -9803 l/t -6.952 net 9044 n/t 6.414 top5 3115 streakX 15(2015-01-27) [symDesc 16] streakE 14 sized 15.82/-37.04 simTaken 745/1410
+alt invalid=count: diff 1161 trades (first differing entry 2008-01-24); invalid occupying 211; n 1240 WR 48.95 med 16.99/-13.23 payoff 2.03 0-2 3.9 win 16696 loss -8584 l/t -6.923 net 8111 n/t 6.541 top5 3124 streakX 16(2015-05-05) [symDesc 16] streakE 17 sized 16.17/-35.06 simTaken 681/1240
+alt both: diff 1162 trades (first differing entry 2008-01-24); invalid occupying 211; n 1239 WR 48.91 med 17.00/-13.22 payoff 2.04 0-2 3.8 win 16694 loss -8554 l/t -6.904 net 8139 n/t 6.569 top5 3153 streakX 16(2015-05-05) [symDesc 16] streakE 17 sized 16.08/-35.06 simTaken 681/1239
+invalid trades in record window (tool semantics, never counted): 858 of which spansJump 18
+run time 28 s

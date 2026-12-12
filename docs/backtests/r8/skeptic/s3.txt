@@ -1,0 +1,16 @@
+(a) sized tie-order noise ONE: CAGR alpha-order 14.73; shuffled mean 13.28 range 10.19..15.76; DD mean -36.9 range -41.1..-31.5
+(a) sized tie-order noise F04L: CAGR alpha-order 15.76; shuffled mean 15.81 range 13.57..19.24; DD mean -33.9 range -37.3..-30.7
+(a) sized tie-order noise F04B30: CAGR alpha-order 16.37; shuffled mean 16.36 range 14.94..19.24; DD mean -25.2 range -27.8..-23.0
+(a) sized tie-order noise PICK: CAGR alpha-order 15.90; shuffled mean 15.38 range 14.52..16.07; DD mean -38.1 range -38.7..-37.0
+(b) ONE uncapped                             n 4263 WR 61.93 med 11.20/-13.73 payoff 1.19 0-2 3.5 win 44336 loss -22814 l/t -5.352 net 21522 n/t 5.049 top5 10531 streakX 23(2023-01-22) [symDesc 25] streakE 16 sized 14.73/-31.08 simTaken 1035/4263
+(b) ONE capped post-hoc (PICK yearly caps)   n 1328 WR 60.32 med 11.72/-13.86 payoff 1.16 0-2 3.2 win 13246 loss -7519 l/t -5.662 net 5727 n/t 4.312 top5 2440 streakX 16(2015-07-30) [symDesc 16] streakE 11 sized 13.73/-36.31 simTaken 923/1328
+(b) F-04 yearly base uncapped                n 3433 WR 51.35 med 16.80/-12.52 payoff 2.42 0-2 4.0 win 52804 loss -20680 l/t -6.024 net 32123 n/t 9.357 top5 16337 streakX 23(2008-09-09) [symDesc 24] streakE 17 sized 16.13/-24.50 simTaken 771/3433
+(b) F-04 yearly base capped post-hoc         n 1257 WR 51.31 med 15.64/-12.57 payoff 2.25 0-2 4.4 win 18181 loss -7679 l/t -6.109 net 10501 n/t 8.354 top5 4703 streakX 14(2011-04-20) [symDesc 13] streakE 11 sized 21.23/-35.51 simTaken 714/1257
+(b) PICK (real walk)                         n 1411 WR 48.83 med 15.48/-13.28 payoff 2.02 0-2 4.0 win 18895 loss -9792 l/t -6.940 net 9103 n/t 6.452 top5 3174 streakX 15(2015-01-27) [symDesc 16] streakE 14 sized 15.90/-37.04 simTaken 745/1411
+(c) PICK trades whose stock had a capped-out signal 1-10 bars earlier: 431 of 1411
+   re-signals: n 431 WR 51.97 med 18.14/-15.60 payoff 1.90 0-2 3.2 win 6591 loss -3203 l/t -7.431 net 3389 n/t 7.863 top5 1662 streakX 10(2011-08-17) [symDesc 10] streakE 12 sized 9.94/-33.55 simTaken 350/431
+   others    : n 980 WR 47.45 med 14.81/-12.67 payoff 2.07 0-2 4.3 win 12304 loss -6589 l/t -6.724 net 5715 n/t 5.831 top5 1427 streakX 15(2015-08-09) [symDesc 16] streakE 13 sized 14.70/-34.99 simTaken 692/980
+   capped-out signals 6905; unique (stock, would-be exit) 3919; unique ones: winners 1160, sum -16011%, mean -4.09%
+(d) random tie-break (20 seeds, mine): trades mean 1417; CAGR mean 17.89 range 15.46..21.57; DD mean -35.3 range -40.1..-30.1; streakX range 13..19 (seeds >16: 2); net/trade mean 7.59; loss/trade mean -6.73; seeds with ADV20 CAGR above: 3/20
+(e) stock-year (protocol design, my seeds): candidates 1411, capped-out 289, trades 952, WR 53.2, net/trade 10.06, loss/trade -6.31, CAGR mean 20.72 range 13.20..26.03, DD mean -29.4, streakX mean 13.9; seeds below PICK CAGR 2/20, below PICK net/trade 0/20
+(e) density-matched, no stock-year hindsight: candidates 14285, capped-out 9840, trades 1547, WR 47.2, net/trade 5.88, loss/trade -7.46, CAGR mean 10.87 range 6.68..15.45, DD mean -38.4, streakX mean 27.3; seeds below PICK CAGR 20/20, below PICK net/trade 15/20

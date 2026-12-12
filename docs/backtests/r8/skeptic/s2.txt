@@ -1,0 +1,16 @@
+   first only-full:  | first only-cut: 
+D 2008-06-15: signal diffs (<= 2008-06-10) 1; full entries <= D 17, of which closed by D 12, matched in cut run 12; all full entries <= D matched 17/17; cut-run entries not in full 0; book at D: full open 5 unarmed 5 | cut probe open 5 (at 2008-06-11) unarmed 5; tool-on-cut entries <= D differing from full: 26 (first 2008-01-02)
+   first only-full:  | first only-cut: 
+D 2015-06-15: signal diffs (<= 2015-06-10) 2; full entries <= D 483, of which closed by D 475, matched in cut run 475; all full entries <= D matched 483/483; cut-run entries not in full 0; book at D: full open 9 unarmed 9 | cut probe open 9 (at 2015-06-10) unarmed 9; tool-on-cut entries <= D differing from full: 11 (first 2015-01-27)
+   first only-full: ETEL@2018-04-19->2018-05-27 | first only-cut: 
+D 2018-04-20: signal diffs (<= 2018-04-15) 0; full entries <= D 687, of which closed by D 666, matched in cut run 666; all full entries <= D matched 686/687; cut-run entries not in full 0; book at D: full open 20 unarmed 8 | cut probe open 20 (at 2018-04-17) unarmed 8; tool-on-cut entries <= D differing from full: 68 (first 2017-09-10)
+   first only-full: TMGH@2019-08-25->2019-09-24 | first only-cut: 
+D 2019-08-25: signal diffs (<= 2019-08-20) 0; full entries <= D 762, of which closed by D 752, matched in cut run 752; all full entries <= D matched 761/762; cut-run entries not in full 0; book at D: full open 9 unarmed 8 | cut probe open 9 (at 2019-08-21) unarmed 8; tool-on-cut entries <= D differing from full: 14 (first 2019-05-14)
+   first only-full: ORAS@2024-04-17->2024-04-23 | first only-cut: 
+D 2024-04-20: signal diffs (<= 2024-04-15) 3; full entries <= D 1171, of which closed by D 1163, matched in cut run 1163; all full entries <= D matched 1170/1171; cut-run entries not in full 0; book at D: full open 7 unarmed 6 | cut probe open 7 (at 2024-04-16) unarmed 6; tool-on-cut entries <= D differing from full: 10 (first 2024-03-04)
+   first only-full: CANA@2026-04-02->2026-09-28, GTWL@2026-08-19->2026-09-29, EGAL@2026-08-20->2026-09-27 | first only-cut: ALCN|2026-04-02
+D 2026-08-20: signal diffs (<= 2026-08-15) 3; full entries <= D 1392, of which closed by D 1361, matched in cut run 1361; all full entries <= D matched 1389/1392; cut-run entries not in full 1; book at D: full open 30 unarmed 12 | cut probe open 30 (at 2026-08-18) unarmed 13; tool-on-cut entries <= D differing from full: 69 (first 2025-11-17)
+select-truncated 2009 (data cut 2008-12-31): pick B.N4/10 (full-data pick B.N4/10); pick train CAGR 34.427 n 368; ONE train sx 16 dd -22.10
+select-truncated 2016 (data cut 2015-12-31): pick B.U8 (full-data pick B.U8); pick train CAGR 18.965 n 734; ONE train sx 16 dd -32.34
+select-truncated 2020 (data cut 2019-12-31): pick B.N2/5 (full-data pick B.N2/5); pick train CAGR 16.928 n 1125; ONE train sx 16 dd -31.08
+select-truncated 2024 (data cut 2023-12-31): pick B.N2/5 (full-data pick B.N2/5); pick train CAGR 19.631 n 1469; ONE train sx 23 dd -31.08

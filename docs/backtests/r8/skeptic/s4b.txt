@@ -1,0 +1,20 @@
+2008: skipped 233 mean 10.60% WR 42% | unique 147 mean 2.33% WR 31% | by cap U 233 N 0
+2009: skipped 218 mean 8.48% WR 53% | unique 137 mean 5.13% WR 46% | by cap U 0 N 218
+2010: skipped 139 mean 1.69% WR 44% | unique 111 mean -2.29% WR 37% | by cap U 0 N 139
+2011: skipped 36 mean -11.91% WR 14% | unique 36 mean -11.91% WR 14% | by cap U 0 N 36
+2012: skipped 187 mean -2.50% WR 36% | unique 130 mean -3.49% WR 32% | by cap U 0 N 187
+2013: skipped 202 mean 24.19% WR 73% | unique 110 mean 18.32% WR 64% | by cap U 0 N 202
+2014: skipped 274 mean -2.01% WR 37% | unique 188 mean -3.48% WR 30% | by cap U 0 N 274
+2015: skipped 56 mean -4.64% WR 38% | unique 50 mean -4.80% WR 36% | by cap U 0 N 56
+2016: skipped 272 mean 9.86% WR 52% | unique 191 mean 3.82% WR 40% | by cap U 272 N 0
+2017: skipped 358 mean 17.63% WR 53% | unique 221 mean 7.83% WR 42% | by cap U 358 N 0
+2018: skipped 263 mean 1.78% WR 44% | unique 176 mean -3.06% WR 31% | by cap U 263 N 0
+2019: skipped 221 mean -4.29% WR 34% | unique 180 mean -4.61% WR 33% | by cap U 221 N 0
+2020: skipped 360 mean 19.32% WR 59% | unique 226 mean 15.37% WR 48% | by cap U 0 N 360
+2021: skipped 448 mean 2.40% WR 44% | unique 310 mean -0.57% WR 38% | by cap U 0 N 448
+2022: skipped 474 mean 14.78% WR 61% | unique 260 mean 9.79% WR 48% | by cap U 0 N 474
+2023: skipped 702 mean 23.26% WR 60% | unique 359 mean 12.47% WR 45% | by cap U 0 N 702
+2024: skipped 660 mean 4.45% WR 49% | unique 405 mean 0.43% WR 40% | by cap U 0 N 660
+2025: skipped 953 mean 13.22% WR 54% | unique 509 mean 6.04% WR 39% | by cap U 0 N 953
+2026: skipped 849 mean 16.17% WR 57% | unique 406 mean 6.23% WR 41% | by cap U 0 N 849
+all years unique 3919 mean 3.78 median -8.35

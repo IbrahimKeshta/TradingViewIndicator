@@ -1,0 +1,36 @@
+(1) block-semantics picks: 2008:F04L 2009:B.N4/10 2010:B.N4/10 2011:B.N4/10 2012:B.N2/5 2013:B.N2/5 2014:B.N2/5 2015:B.N2/5 2016:B.N4/10 2017:B.N2/5 2018:B.U8 2019:B.U8 2020:B.U8 2021:B.U8 2022:B.U5 2023:B.U5 2024:B.U8 2025:B.U8 2026:B.U8
+    block PICK: n 1217 WR 48.64 med 14.78/-12.94 payoff 2.19 0-2 4.0 win 16712 loss -8052 l/t -6.616 net 8660 n/t 7.116 top5 3436 streakX 18(2008-01-08) [symDesc 19] streakE 13 sized 18.14/-27.39 simTaken 720/1217
+    gate: g1 false; g2 loss true l/t -6.616 vs -6.008 false DD -27.39 vs -31.08 true; g3 CAGR true n/t 7.116 vs 8.680 false top5 3436 false; g4 true; g5 17/19
+    whole robust B.N4/10: 20.16 vs base 16.37; nb B.N2/5 20.54
+    whole robust B.N2/5: 20.54 vs base 16.37; nb B.N4/10 20.16
+    whole robust B.U8: 18.73 vs base 16.37; nb B.U6 19.41
+    whole robust B.U5: 18.29 vs base 16.37; nb B.U4 17.78, B.U6 19.41
+(2) F-04 yearly-base trades (uncapped) 3433: kept by PICK 714 / losers 372 / sum 4211% / mean 5.90%; dropped 2719 / losers 1298 / sum 27913% / mean 10.27%; PICK entries not in the base 697 / losers 350 / sum 4892% / mean 7.02%
+    2008: kept 17 / losers 11 / sum -55% / mean -3.23% | dropped 79 / losers 52 / sum -199% / mean -2.53% | PICK-only 18 / losers 11 / sum -47% / mean -2.60%
+    2009: kept 48 / losers 16 / sum 771% / mean 16.07% | dropped 101 / losers 43 / sum 1073% / mean 10.63% | PICK-only 27 / losers 17 / sum -132% / mean -4.90%
+    2010: kept 52 / losers 25 / sum -57% / mean -1.09% | dropped 85 / losers 47 / sum 5% / mean 0.05% | PICK-only 30 / losers 16 / sum -78% / mean -2.62%
+    2011: kept 36 / losers 28 / sum -292% / mean -8.10% | dropped 29 / losers 22 / sum -251% / mean -8.67% | PICK-only 7 / losers 6 / sum -124% / mean -17.70%
+    2012: kept 37 / losers 20 / sum 165% / mean 4.47% | dropped 93 / losers 52 / sum 102% / mean 1.10% | PICK-only 24 / losers 16 / sum -75% / mean -3.13%
+    2013: kept 42 / losers 17 / sum 421% / mean 10.03% | dropped 83 / losers 21 / sum 2097% / mean 25.27% | PICK-only 28 / losers 12 / sum 381% / mean 13.59%
+    2014: kept 39 / losers 17 / sum 158% / mean 4.05% | dropped 112 / losers 73 / sum -216% / mean -1.92% | PICK-only 47 / losers 33 / sum -216% / mean -4.59%
+    2015: kept 52 / losers 41 / sum -426% / mean -8.18% | dropped 47 / losers 30 / sum -229% / mean -4.87% | PICK-only 9 / losers 8 / sum -73% / mean -8.15%
+    2016: kept 45 / losers 22 / sum 448% / mean 9.95% | dropped 138 / losers 73 / sum 1056% / mean 7.65% | PICK-only 28 / losers 12 / sum 193% / mean 6.89%
+    2017: kept 36 / losers 17 / sum 562% / mean 15.62% | dropped 149 / losers 70 / sum 2057% / mean 13.80% | PICK-only 51 / losers 16 / sum 686% / mean 13.44%
+    2018: kept 31 / losers 16 / sum -59% / mean -1.91% | dropped 99 / losers 57 / sum 32% / mean 0.32% | PICK-only 25 / losers 16 / sum -125% / mean -5.02%
+    2019: kept 34 / losers 24 / sum -192% / mean -5.66% | dropped 134 / losers 80 / sum -457% / mean -3.41% | PICK-only 20 / losers 16 / sum -96% / mean -4.78%
+    2020: kept 40 / losers 17 / sum 623% / mean 15.57% | dropped 168 / losers 72 / sum 3080% / mean 18.33% | PICK-only 50 / losers 24 / sum 937% / mean 18.74%
+    2021: kept 40 / losers 18 / sum 584% / mean 14.61% | dropped 201 / losers 100 / sum 983% / mean 4.89% | PICK-only 50 / losers 30 / sum -105% / mean -2.10%
+    2022: kept 38 / losers 22 / sum 76% / mean 2.00% | dropped 197 / losers 83 / sum 2752% / mean 13.97% | PICK-only 48 / losers 17 / sum 828% / mean 17.25%
+    2023: kept 31 / losers 12 / sum 1054% / mean 34.00% | dropped 217 / losers 83 / sum 5675% / mean 26.15% | PICK-only 65 / losers 23 / sum 1772% / mean 27.26%
+    2024: kept 46 / losers 22 / sum 140% / mean 3.04% | dropped 219 / losers 100 / sum 1805% / mean 8.24% | PICK-only 45 / losers 23 / sum 202% / mean 4.49%
+    2025: kept 23 / losers 13 / sum 146% / mean 6.37% | dropped 333 / losers 150 / sum 4517% / mean 13.57% | PICK-only 73 / losers 34 / sum 409% / mean 5.60%
+    2026: kept 27 / losers 14 / sum 142% / mean 5.26% | dropped 235 / losers 90 / sum 4031% / mean 17.15% | PICK-only 52 / losers 20 / sum 557% / mean 10.72%
+    cluster 2018-04: F-04L 18 / losers 17 / sum -217% / mean -12.03% run 13 | base kept 2 / losers 2 / sum -34% / mean -16.81% | base dropped 11 / losers 10 / sum -125% / mean -11.38% | PICK-only 12 / losers 11 / sum -144% / mean -11.98% | PICK all 14 / losers 13 / sum -177% / mean -12.67% run 13
+    cluster 2019-08: F-04L 31 / losers 24 / sum -228% / mean -7.36% run 9 | base kept 5 / losers 5 / sum -53% / mean -10.69% | base dropped 27 / losers 20 / sum -185% / mean -6.84% | PICK-only 5 / losers 4 / sum -17% / mean -3.40% | PICK all 10 / losers 9 / sum -70% / mean -7.05% run 9
+    cluster 2024-04: F-04L 38 / losers 22 / sum -102% / mean -2.67% run 17 | base kept 11 / losers 4 / sum 51% / mean 4.63% | base dropped 27 / losers 18 / sum -158% / mean -5.86% | PICK-only 2 / losers 2 / sum -31% / mean -15.58% | PICK all 13 / losers 6 / sum 20% / mean 1.52% run 6
+    cluster 2026-08: F-04L 41 / losers 23 / sum 5% / mean 0.13% run 4 | base kept 4 / losers 3 / sum -16% / mean -4.01% | base dropped 39 / losers 21 / sum 10% / mean 0.24% | PICK-only 12 / losers 6 / sum -54% / mean -4.52% | PICK all 16 / losers 9 / sum -70% / mean -4.40% run 2
+(3) ONE top exit-order losing runs: 23 (exits 2023-03-13..2023-03-19; entries 2022-12-20..2023-03-08; sum -440%) | 19 (exits 2024-04-23..2024-04-30; entries 2024-02-07..2024-04-22; sum -362%) | 16 (exits 2008-09-16..2008-11-24; entries 2008-08-31..2008-11-03; sum -325%)
+(3) F-04L top exit-order losing runs: 23 (exits 2016-06-14..2016-07-10; entries 2016-02-16..2016-06-21; sum -316%) | 22 (exits 2008-09-16..2009-01-20; entries 2008-08-31..2009-01-12; sum -445%) | 21 (exits 2024-04-23..2024-05-12; entries 2024-02-07..2024-04-24; sum -415%)
+(3) F-04B30 top exit-order losing runs: 26 (exits 2008-09-16..2009-01-21; entries 2008-08-31..2009-01-12; sum -501%) | 21 (exits 2016-06-14..2016-07-20; entries 2016-02-16..2016-06-29; sum -282%) | 21 (exits 2024-04-23..2024-05-12; entries 2024-02-07..2024-04-24; sum -415%)
+(3) PICK top exit-order losing runs: 15 (exits 2015-08-19..2015-11-15; entries 2015-01-27..2015-11-10; sum -226%) | 14 (exits 2015-02-19..2015-04-27; entries 2014-12-04..2015-04-16; sum -164%) | 11 (exits 2012-05-27..2012-06-20; entries 2011-12-06..2012-05-24; sum -178%)
+(3) PICK block top exit-order losing runs: 18 (exits 2008-01-21..2008-03-24; entries 2008-01-02..2008-03-09; sum -213%) | 18 (exits 2008-09-16..2009-01-20; entries 2008-08-31..2009-01-11; sum -346%) | 14 (exits 2011-08-21..2012-03-13; entries 2011-04-20..2012-02-13; sum -165%)
