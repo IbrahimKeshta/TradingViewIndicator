@@ -73,7 +73,7 @@ import { splitExtra, CUT } from './research-split.mjs';
 import { loadList } from './rd-breakout.mjs';
 import { eqSim } from './rd-audit.mjs';
 import { mz, HEAD, plain, cmp } from './r4-exit-intel.mjs';
-import { asOf, buildMarket, ctx, runH, variantsHF, ONE_H, describe as describeH } from './r5-hybrid.mjs';
+import { asOf, buildMarket, ctx, runH, variantsHF, ONE_H, describe as describeH, streakAt } from './r5-hybrid.mjs';
 
 const COMM = 0.30, MKT = new Set(['ma', 'mb']);
 export const TRAIN_FROM = '2001-01-01', WF_FROM = '2008-01-01';
@@ -398,6 +398,9 @@ function stepWf(L, o, logPath) {
   o('');
   const mix = {}; for (const r of rec) { const k = r.mode; mix[k] = (mix[k] || 0) + 1; }
   o(`Record trade modes: ${Object.entries(mix).map(([k, v]) => `${k} ${v}`).join(', ')}. Record exit reasons: ${Object.entries(rec.reduce((a, r) => ((a[r.reason] = (a[r.reason] || 0) + 1), a), {})).map(([k, v]) => `${k} ${v}`).join('; ')}.`, '');
+  // information only, added after the first wf run was read (no rule, variant or selection change): where each longest losing run sits
+  const sa = (rows) => { const s = streakAt(rows); return `${s.n} (entries ${s.from} → ${s.to})`; };
+  o(`Longest losing run (entry order; information): ONE ${sa(one)}; record ${sa(rec)}; F-04L ${sa(f4)}.`, '');
   return { picks: picks.map((p) => ({ Y: p.Y, pick: p.pick, slot: p.pickSlot, bestT: p.bestT, bestE: p.bestE, fallback: p.fallback, oneTrainDd: p.one.dd })), one: mb, rec: mv, f04l: mf, yb, yv, yf, gate: g, gateF04L: gf, splits: S, r6all: { one: ma, rec: va, gate: ga } };
 }
 
