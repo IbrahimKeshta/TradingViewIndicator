@@ -288,8 +288,9 @@ export function simStock(st, ruleAt, cuts, opts = {}) {
     const date = p.bars[i].date, rule = ruleAt(date), k = rule.k;
     let src = cset ? (cset.has(i) && barOk(p, i) ? cset.get(i) : null) : signalAt(p, st.ict, i, boHit), from = null;
     if (src && !cset && !entryOk(st, k, i, src, cuts)) src = null;
+    if (src && !cset && opts.hook && !opts.hook(st, k, i, src)) src = null;
     if (!src && re && i <= re.until && C[i] > re.e && k.s5 != null && barOk(p, i)) {
-      if (cset || entryOk(st, k, i, re.src, cuts)) { src = 'RE'; from = re.src; }
+      if (cset || (entryOk(st, k, i, re.src, cuts) && (!opts.hook || opts.hook(st, k, i, re.src)))) { src = 'RE'; from = re.src; }
     }
     if (re && i > re.until) re = null;
     if (!src) continue;
@@ -307,7 +308,7 @@ export function simStock(st, ruleAt, cuts, opts = {}) {
 }
 export function runAll(stocks, ruleAt, cuts, opts = {}) {
   const out = [];
-  for (const st of stocks) { const c = opts.candOf ? opts.candOf(st) : undefined; if (opts.candOf && !c) continue; for (const r of simStock(st, ruleAt, cuts, { cand: c })) if (st.valid(r)) out.push(r); }
+  for (const st of stocks) { const c = opts.candOf ? opts.candOf(st) : undefined; if (opts.candOf && !c) continue; for (const r of simStock(st, ruleAt, cuts, { cand: c, hook: opts.hook })) if (st.valid(r)) out.push(r); }
   return out;
 }
 export const fixedRule = (id) => { const s = spec(id), r = { base: s.base, k: s.k }; return () => r; };
@@ -342,7 +343,7 @@ export function metrics(rows, from, { sh = true } = {}) {
     early: m.n ? 100 * rows.filter((r) => r.reason === 'Stop').length / m.n : 0, shf: sh && rows.length ? shuf(rows, from ?? WF_FROM) : null };
 }
 const netOf = (rows) => rows.reduce((s, r) => s + r.pnl, 0);
-function basic(rows) {
+export function basic(rows) {
   let net = 0, loss = 0, w = 0; for (const r of rows) { net += r.pnl; if (r.pnl <= 0) loss += r.pnl; else w++; }
   const n = rows.length; return { n, net, loss, wr: n ? 100 * w / n : 0, lossPT: n ? loss / n : 0, netPT: n ? net / n : 0 };
 }
@@ -387,8 +388,8 @@ export function randomCand(stocks, rec, seed) {
   return out;
 }
 export const recordRule = (picks) => { const m = new Map(picks.map((p) => [String(p.Y), spec(p.pick)])); return (d) => m.get(d.slice(0, 4)) || m.get(String(picks[0].Y)); };
-export function randomControl9(stocks, cuts, rec, picks, seeds = 20) {
-  const res = [], rule = recordRule(picks);
+export function randomControl9(stocks, cuts, rec, picks, seeds = 20, ruleOf = recordRule) {
+  const res = [], rule = ruleOf(picks);
   for (let s = 1; s <= seeds; s++) {
     const RC = randomCand(stocks, rec, 9100 + s), rr = runAll(stocks, rule, cuts, { candOf: (st) => RC.get(st) }).filter((r) => r.open >= WF_FROM && r.open <= REC_TO), sm = simOf(rr, WF_FROM), b = basic(rr);
     res.push({ seed: 9100 + s, n: b.n, net: b.net, netPT: b.netPT, cagr: sm.cagr, dd: sm.dd, wr: b.wr });
@@ -461,12 +462,12 @@ export function tables(o, list, ref = 0) {
     o('');
   }
 }
-const slim = (m) => ({ n: m.n, wins: m.wins, wr: m.wr, medWin: m.medWin, medLoss: m.medLoss, payoff: m.payoff, avgWin: m.avgWin, avgLoss: m.avgLoss, share02: m.share02,
+export const slim = (m) => ({ n: m.n, wins: m.wins, wr: m.wr, medWin: m.medWin, medLoss: m.medLoss, payoff: m.payoff, avgWin: m.avgWin, avgLoss: m.avgLoss, share02: m.share02,
   win: m.win, loss: m.loss, lossPT: m.lossPT, net: m.net, netPT: m.netPT, top5: m.top5, pf: m.pf, early: m.early, streakX: m.streakX, sxFrom: m.sxFrom, sxTo: m.sxTo, streakE: m.streakE,
   dd: m.dd, cagr: m.sim.cagr, sdd: m.sim.dd, shf: m.shf });
 
 // ---- load --------------------------------------------------------------------------------------------------------------------------
-function load(args) {
+export function load(args) {
   const dataDir = path.resolve(args.data || 'data/egx-div'), extraDir = path.resolve(args.extra || path.join(path.dirname(dataDir), 'egx-div-extra'));
   const U = loadEgx100(dataDir), Mk = buildMarket(U), X = ctx6(U, Mk);
   const E = loadList(splitExtra(extraDir).open, extraDir, dataDir), XE = ctx6(E, Mk);
@@ -480,13 +481,13 @@ function load(args) {
   L.cuts = yearCuts(L.stocks);
   return L;
 }
-const rec08 = (rows) => rows.filter((r) => r.open >= WF_FROM && r.open <= REC_TO);
+export const rec08 = (rows) => rows.filter((r) => r.open >= WF_FROM && r.open <= REC_TO);
 function rowsFactory(L) {
   const cache = new Map();
   const rowsOf = (id) => { if (!cache.has(id)) cache.set(id, runAll(L.stocks, fixedRule(id), L.cuts)); return cache.get(id); };
   return rowsOf;
 }
-function checkParity(L, rowsOf, o) {
+export function checkParity(L, rowsOf, o) {
   const one6 = [...run6(L.U, L.X, ONE_M, 'r6'), ...run6(L.E, L.XE, ONE_M, 'r6', true)], f7 = runBook(L.stocks, DEF, L.Mk).rows;
   const dO = parity(one6, rowsOf('ONE')), dF = parity(f7, rowsOf('F04L'));
   o(`- Parity: r9 ONE ${fi(rowsOf('ONE').length)} trades vs round-6 run6(ONE_M, r6) ${fi(one6.length)} (${dO} differ); r9 F-04L ${fi(rowsOf('F04L').length)} vs round-7 runBook(DEF) ${fi(f7.length)} (${dF} differ): **${dO + dF ? 'DIFFERENT' : 'identical'}**.`);
@@ -665,7 +666,7 @@ export function shuffleBars(bars, seed) {
   for (let i = 1; i < bars.length; i++) { const [o, h, l, cc, v] = rel[i - 1]; out.push({ time: bars[i].time, date: bars[i].date, open: o * c, high: h * c, low: l * c, close: cc * c, volume: v }); c = cc * c; }
   return out;
 }
-function stepSynthetic(L, o) {
+export function stepSynthetic(L, o) {
   const S = { ...L.U, bars: Object.fromEntries(L.U.symbols.map((s, k) => [s, shuffleBars(L.U.bars[s], 9500 + k)])) }, XS = ctx6(S, L.Mk);
   const stocks = S.symbols.map((s) => ({ sym: s, p: XS.prep[s], ict: XS.ict[s], d: XS.D[s], tr: XS.T[s], bars: S.bars[s], mintick: S.meta[s]?.mintick ?? 0.01, liq: false, IX: L.Mk.IX, valid: (r) => !spansJump(XS.jumps, r) }));
   const cuts = yearCuts(stocks), J = {};
