@@ -103,7 +103,7 @@ export function simAstra(sym, bars, A, opt = {}) {
   const rnd = opt.rand, q = opt.q ?? 0;
   let i = 260;
   while (i < n - 1) {
-    const enter = rnd ? Number.isFinite(atr[i]) && rnd() < q : A.longSig[i];
+    const enter = rnd ? Number.isFinite(atr[i]) && atr[i] / C[i] >= 0.005 && rnd() < q : A.longSig[i];
     if (!enter || !(atr[i] > 0) || !(O[i + 1] > 0)) { i++; continue; }
     const e = O[i + 1], risk = 1.5 * atr[i], stop = C[i] - risk, t2 = C[i] + 3 * risk, t2Hit = t2 + Math.max(tick, 0.001 * t2);
     let x = null;
@@ -214,6 +214,30 @@ o('ONE trades by Astra long score on the signal bar (information): trades / WR /
 for (const [lab, f] of [['< 50', (r) => st(r).score < 50], ['50–69', (r) => st(r).score >= 50 && st(r).score < 70], ['≥ 70', (r) => st(r).score >= 70]])
   o(`| ${lab} | ${fmtG(grp(one.filter((r) => pre(r) && f(r))))} | ${fmtG(grp(one.filter((r) => post(r) && f(r))))} |`);
 o('');
+// ---- INFORMATION, added after the first run was read (no rule above changed; a control bug fix and checks on F1 only) ----------
+// 1. Control fix: the first run let random entries fire on suspended/flat bars (ATR ~ 0 -> R ~ 1e9). The control now requires
+//    ATR/close >= 0.5% (ONE's own eligibility); Astra's own signals are unchanged.
+// 2. F1 checks (skeptic checklist): threshold plateau 60/65/75/80; round-6 gate items and per-year DD for ONE+F1 vs ONE;
+//    split by EGX100 / extras.
+o('## C. Information (added after the first run): checks on F1', '');
+const pl = [];
+for (const t of [60, 65, 70, 75, 80]) {
+  const per = [pre, post].map((pf) => { const rows = one.filter(pf); return [grp(rows.filter((r) => st(r).score >= t)), grp(rows.filter((r) => st(r).score < t))]; });
+  const mk = mz(one.filter((r) => st(r).score >= t), WF_FROM);
+  pl.push(`| ≥ ${t} | ${per.map(([k, d]) => `${k.R.toFixed(2)} vs ${d.R.toFixed(2)}`).join(' | ')} | ${mk.n} | ${mk.wr.toFixed(1)}% | ${mk.streak} | ${mk.sim.cagr.toFixed(1)}% / ${mk.sim.dd.toFixed(1)}% |`);
+}
+o('### Threshold plateau (kept vs dropped mean R; filtered ONE sized)', '', '| Score | pre-2020 R kept vs dropped | 2020+ R kept vs dropped | Trades | WR | Streak | Sized CAGR / DD |', '|---|---|---|---|---|---|---|', ...pl, '');
+const f1 = one.filter(F.F1), g1 = gate6(bOne, mz(f1, WF_FROM), yearly(one), yearly(f1)), yo = yearly(one), y1 = yearly(f1);
+J.C = { gateF1: g1, yo, y1 };
+o('### Round-6 gate items, ONE+F1 vs ONE (information)', '', `| ${Object.values(RULES6).join(' | ')} | Years ok | Verdict |`, '|---|---|---|---|---|---|',
+  `| ${['g1', 'g2', 'g3', 'g4'].map((k) => (g1[k] ? '✅' : '❌')).join(' | ')} | ${g1.yearsOk}/19 | ${g1.verdict} |`, '');
+o('| Year | ONE ret / DD | ONE+F1 ret / DD |', '|---|---|---|');
+for (const Y of Object.keys(yo)) o(`| ${Y} | ${yo[Y].ret.toFixed(1)}% / ${yo[Y].dd.toFixed(1)}% | ${y1[Y].ret.toFixed(1)}% / ${y1[Y].dd.toFixed(1)}% |`);
+o('');
+for (const [lab, f] of [['EGX100 only', (r) => !E.symbols.includes(r.sym)], ['Extras only', (r) => E.symbols.includes(r.sym)]]) {
+  const b = mz(one.filter(f), WF_FROM), v = mz(f1.filter(f), WF_FROM);
+  o(`### ${lab}`, '', ...HEAD('ONE → ONE+F1'), plain('ONE', b), cmp('ONE+F1', b, v), '');
+}
 const text = Lo.join('\n');
 if (args.out) fs.writeFileSync(args.out, text + '\n');
 if (args.json) fs.writeFileSync(args.json, JSON.stringify(J, null, 1));
