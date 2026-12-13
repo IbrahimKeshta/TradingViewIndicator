@@ -201,6 +201,50 @@ function stepSynthetic(L, o) {
   o('');
   return J;
 }
+// Information only, added AFTER the round-10 walk-forward was read (no rule, variant or selection change): every fixed B variant's
+// whole-window metrics split by period (opened before 2020 / 2020+), to show when the hindsight edge appears.
+function stepPeriods(L, o) {
+  const C10 = cuts10(L.stocks), hook = makeHook(C10), cache = new Map(), J = {};
+  const rowsOf = (id) => { if (!cache.has(id)) { const s = spec10(id), r = { base: s.base, k: s.k }; cache.set(id, runAll(L.stocks, () => r, L.cuts, { hook })); } return cache.get(id); };
+  o('## Fixed B variants by period (hindsight, information only; added after the walk-forward was read)', '');
+  for (const [nm, f, from] of [['Opened 2008–2019', (r) => r.open < CUT, WF_FROM], ['Opened 2020+', (r) => r.open >= CUT, CUT]]) {
+    for (const b of ['O', 'F']) {
+      const base = BASE_ID[b], list = [[base, metrics(rec08(rowsOf(base)).filter(f), from)]];
+      for (const id of SLOTS10[b].filter((x) => !x.endsWith(':C'))) list.push([id, metrics(rec08(rowsOf(id)).filter(f), from)]);
+      o(`### ${nm}, base ${base}`, ''); tables(o, list);
+      J[`${nm}|${b}`] = Object.fromEntries(list.map(([k, m]) => [k, slim(m)]));
+    }
+  }
+  return J;
+}
+// Information only, added AFTER the round-10 walk-forward was read: a random-feature band for the B1-80 / B2-80 skip. Each stock-year
+// gets a seeded uniform draw (seeds 9601..9620); signals of stock-years with a draw >= 0.8 are skipped (the same 20% stock-level
+// skip as the 80th-percentile cut, with no information). Whole record, both bases.
+function stepRandSkip(L, o) {
+  const C10 = cuts10(L.stocks), hook = makeHook(C10), J = {};
+  const run = (b, h) => rec08(runAll(L.stocks, () => ({ base: b, k: { b1: 0 } }), L.cuts, { hook: h }));
+  const line = (lab, m) => `| ${lab} | ${fi(m.n)} | ${m.wr.toFixed(1)}% | ${sg(m.lossPT, 2)}% | ${sg(m.netPT, 2)}% | ${sg(m.loss)}% | ${sg(m.top5)}% | ${m.streakX} | ${m.shf.cagr.toFixed(1)}% | ${m.shf.dd.toFixed(1)}% |`;
+  o('## Random-feature band for the 80th-percentile skip (hindsight check, information only; added after the walk-forward was read)', '');
+  for (const b of ['O', 'F']) {
+    const base = BASE_ID[b], mb = metrics(rec08(runAll(L.stocks, () => ({ base: b, k: {} }), L.cuts)), WF_FROM);
+    const mB1 = metrics(rec08(runAll(L.stocks, () => ({ base: b, k: { b1: 80 } }), L.cuts, { hook })), WF_FROM), mB2 = metrics(rec08(runAll(L.stocks, () => ({ base: b, k: { b2: 80 } }), L.cuts, { hook })), WF_FROM);
+    const seeds = [];
+    for (let s = 1; s <= 20; s++) {
+      const draw = new Map(), r = rng(9600 + s);
+      for (const st of L.stocks) for (let Y = 2001; Y <= 2026; Y++) draw.set(`${st.sym}|${Y}`, r());
+      const h = (st, k, i) => draw.get(`${st.sym}|${st.p.bars[i].date.slice(0, 4)}`) < 0.8;
+      seeds.push(metrics(run(b, h), WF_FROM));
+    }
+    const mean = (f) => seeds.reduce((a, m) => a + f(m), 0) / seeds.length, rngS = (f, d = 2) => `${Math.min(...seeds.map(f)).toFixed(d)}…${Math.max(...seeds.map(f)).toFixed(d)}`;
+    o(`### Base ${base}`, '', '| Model | Trades | WR | Loss/trade | Net/trade | Total loss | Net w/o top 5% | Streak (exit) | Sized CAGR (shuffle mean) | Sized DD (shuffle mean) |', '|---|---|---|---|---|---|---|---|---|---|',
+      line(`**${base}**`, mb), line(`${b}:B1-80`, mB1), line(`${b}:B2-80`, mB2));
+    o(`| Random 20% stock-year skip, mean of 20 | ${fi(mean((m) => m.n))} | ${mean((m) => m.wr).toFixed(1)}% | ${sg(mean((m) => m.lossPT), 2)}% | ${sg(mean((m) => m.netPT), 2)}% | ${sg(mean((m) => m.loss))}% | ${sg(mean((m) => m.top5))}% | ${mean((m) => m.streakX).toFixed(1)} | ${mean((m) => m.shf.cagr).toFixed(1)}% | ${mean((m) => m.shf.dd).toFixed(1)}% |`,
+      `| Random, range | | ${rngS((m) => m.wr, 1)} | ${rngS((m) => m.lossPT)} | ${rngS((m) => m.netPT)} | | | ${rngS((m) => m.streakX, 0)} | ${rngS((m) => m.shf.cagr, 1)} | ${rngS((m) => m.shf.dd, 1)} |`, '');
+    o(`Seeds beating ${b}:B1-80: net/trade ${seeds.filter((m) => m.netPT >= mB1.netPT).length}/20, loss/trade ${seeds.filter((m) => m.lossPT >= mB1.lossPT).length}/20, sized CAGR ${seeds.filter((m) => m.shf.cagr >= mB1.shf.cagr).length}/20, sized DD ${seeds.filter((m) => m.shf.dd >= mB1.shf.dd).length}/20, streak ${seeds.filter((m) => m.streakX <= mB1.streakX).length}/20.`, '');
+    J[b] = { base: slim(mb), b1: slim(mB1), b2: slim(mB2), seeds: seeds.map(slim) };
+  }
+  return J;
+}
 // EXAM entry point (coordinator only): a fixed variant vs its base on the EXAM stocks. Never run by the researcher.
 function stepExam(L, o, args) {
   if (!args['confirm-exam']) throw new Error('EXAM is run once by the coordinator: add --confirm-exam');
@@ -216,7 +260,7 @@ function main() {
   const args = parseArgs(), t0 = Date.now(), Lo = [], o = (...s) => Lo.push(...(s.length ? s : ['']));
   const step = args.step || 'wf', L = load(args);
   o(`<!-- r10-beta.mjs --step ${args.exam ? 'exam' : step} | ${L.U.symbols.length} EGX100 + ${L.E.symbols.length} OPEN extra stocks -->`, '');
-  const J = args.exam ? stepExam(L, o, args) : step === 'wf' ? stepWf(L, o) : step === 'synthetic' ? stepSynthetic(L, o) : (() => { throw new Error('unknown --step'); })();
+  const J = args.exam ? stepExam(L, o, args) : step === 'wf' ? stepWf(L, o) : step === 'synthetic' ? stepSynthetic(L, o) : step === 'periods' ? stepPeriods(L, o) : step === 'randskip' ? stepRandSkip(L, o) : (() => { throw new Error('unknown --step'); })();
   o(`<!-- run time ${((Date.now() - t0) / 1000).toFixed(0)} s -->`);
   const text = Lo.join('\n');
   if (args.out) fs.writeFileSync(args.out, text + '\n');
