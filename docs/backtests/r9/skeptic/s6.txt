@@ -1,0 +1,10 @@
+r9 base ONE: 13 fixed variants; better loss/t AND net/t: 4 [O:S2-45, O:S2-50, O:S4-4, O:S5-20]; also total loss, streak, shuffle CAGR/DD, WR rule: 0 []
+r9 base F04L: 13 fixed variants; better loss/t AND net/t: 3 [F:S2-45, F:S2-50, F:S5-20]; also total loss, streak, shuffle CAGR/DD, WR rule: 0 []
+r10 base ONE: 6 fixed variants; better loss/t AND net/t: 5 [O:B1-70, O:B1-80, O:B1-90, O:B2-70, O:B2-80]; also total loss, streak, shuffle CAGR/DD, WR rule: 3 [O:B1-80, O:B1-90, O:B2-80]
+r10 base F04L: 6 fixed variants; better loss/t AND net/t: 3 [F:B1-70, F:B1-80, F:B1-90]; also total loss, streak, shuffle CAGR/DD, WR rule: 2 [F:B1-80, F:B1-90]
+B1-80 on F: removed 910 base trades (mean R 0.414, net/t 5.17%) vs kept 2650 (mean R 0.874, net/t 9.89%); Welch t of the difference 4.10
+   pre-2020: removed 427 mean R 0.123 vs kept 1225 0.447, t 2.75
+   2020+: removed 483 mean R 0.672 vs kept 1425 1.242, t 3.13
+B1-80 on O: removed 1075 base trades (mean R 0.261, net/t 3.38%) vs kept 3188 (mean R 0.497, net/t 5.61%); Welch t of the difference 3.60
+   pre-2020: removed 488 mean R 0.080 vs kept 1415 0.275, t 2.38
+   2020+: removed 587 mean R 0.411 vs kept 1773 0.674, t 2.67

@@ -1,0 +1,1 @@
+F-04L base record 3560 trades. Flagged by beta>=80th: 896 (EGX30-list names 289); by ADV20>=80th: 1154 (EGX30-list 584); both 500, beta only 396, ADV only 654, neither 2010. Spearman(beta, log ADV20) at the signal bar = 0.27 (n 3560). Share of the base record on EGX30-list names: 917.

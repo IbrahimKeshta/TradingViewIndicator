@@ -1,0 +1,33 @@
+Groups from r9/sample.json: EGX30 31, EGX70 sample 25 (ACTF,AIH,ATLC,CIEB,CNFN,CSAG,EGTS,EHDR,ELEC,ETRS,GOUR,GPIM,ICFC,IEEC,ISMQ,KABO,MASR,MCRO,MOED,MPCI,NCCW,PRDC,SIPC,SWDY,ZMID)
+
+## r9 ONE: picks used O:S2-55, O:S1-1, ONE
+- PICK own: n 4241 (tool 4241), WR 62.06 (62.06), loss -22721 (-22721), loss/t -5.357 (-5.357), net/t 5.078 (5.078), streak exit 23 (23), entry 16 (16); sized alphabetical 15.89/-31.08 (tool 15.89/-31.08); own 20-shuffle mean 13.85/-36.97 [CAGR 12.11..16.15, DD -41.09..-29.43] (tool shuffle 14.33/-35.98)
+- BASE own: n 4263, WR 61.93, loss -22814, loss/t -5.352, net/t 5.049, streak exit 23 entry 16; sized alphabetical 14.73/-31.08; own 20-shuffle 13.60/-35.69 [CAGR 11.30..15.76, DD -39.96..-30.31] (tool shuffle 13.52/-36.40)
+- Own gate lines: {"G1":false,"G2":true,"G3":true,"G4":true,"G5own":false,"G5alpha":false}; tool gate: {"G1":false,"G2":true,"G3":true,"G4":true,"G5":true,"G6":false,"G7":false,"G8":false} verdict FAIL
+- Split: EGX30 FAIL (loss -4653/-4650, l/t -4.28/-4.26, n/t 4.55/4.56); EGX70 sample FAIL (loss -3857/-3853, l/t -5.84/-5.82, n/t 5.60/5.61); tool false/false
+- Named: 1/6 [-EFIH 14/14 tr n/t 0.44/0.44 loss -69/-69; -EMFD 29/29 tr n/t 0.64/0.64 loss -163/-163; -BTFH 36/36 tr n/t 8.42/8.42 loss -204/-204; +MASR 43/44 tr n/t 0.61/0.33 loss -240/-254; -ABUK 51/51 tr n/t 4.93/4.93 loss -185/-185; -TMGH 45/45 tr n/t 6.62/6.62 loss -215/-215]; others' net 20632 vs 20630; tool 1/6 others 20632/20630
+- Tool shuffle mean of the SAME base rows in three input orders: 13.52/-36.40, 13.25/-37.20, 13.64/-35.89
+
+## r9 F04L: picks used F:S1-1, F:S2-55, F:S3-33.3, F04L
+- PICK own: n 3439 (tool 3439), WR 52.05 (52.05), loss -20549 (-20549), loss/t -5.975 (-5.975), net/t 8.871 (8.871), streak exit 21 (21), entry 19 (19); sized alphabetical 15.70/-38.87 (tool 15.70/-38.87); own 20-shuffle mean 15.98/-39.43 [CAGR 12.87..17.97, DD -42.49..-37.13] (tool shuffle 15.76/-39.36)
+- BASE own: n 3560, WR 51.77, loss -21390, loss/t -6.008, net/t 8.680, streak exit 23 entry 19; sized alphabetical 15.76/-31.30; own 20-shuffle 15.77/-33.99 [CAGR 14.00..18.02, DD -37.10..-30.80] (tool shuffle 16.11/-34.41)
+- Own gate lines: {"G1":true,"G2":true,"G3":true,"G4":true,"G5own":false,"G5alpha":false}; tool gate: {"G1":true,"G2":true,"G3":true,"G4":true,"G5":false,"G6":true,"G7":false,"G8":true} verdict FAIL
+- Split: EGX30 OK (loss -4232/-4480, l/t -4.83/-4.89, n/t 8.16/8.07); EGX70 sample OK (loss -3459/-3563, l/t -6.30/-6.37, n/t 10.56/10.21); tool true/true
+- Named: 3/6 [-EFIH 11/11 tr n/t 4.82/4.82 loss -40/-40; -EMFD 25/25 tr n/t -0.43/-0.43 loss -152/-152; +BTFH 27/34 tr n/t 7.04/6.25 loss -245/-296; -MASR 37/38 tr n/t 0.37/0.86 loss -225/-223; +ABUK 42/43 tr n/t 8.15/7.95 loss -205/-205; +TMGH 31/34 tr n/t 28.60/26.32 loss -140/-166]; others' net 29032 vs 29375; tool 3/6 others 29032/29375
+- Tool shuffle mean of the SAME base rows in three input orders: 16.11/-34.41, 16.27/-34.76, 16.23/-33.62
+
+## r10 ONE: picks used ONE, O:B1-80, O:B1-90
+- PICK own: n 3887 (tool 3887), WR 62.28 (62.28), loss -20655 (-20655), loss/t -5.314 (-5.314), net/t 5.319 (5.319), streak exit 19 (19), entry 18 (18); sized alphabetical 12.80/-31.08 (tool 12.80/-31.08); own 20-shuffle mean 11.76/-37.27 [CAGR 9.15..14.69, DD -40.13..-33.02] (tool shuffle 11.89/-37.48)
+- BASE own: n 4263, WR 61.93, loss -22814, loss/t -5.352, net/t 5.049, streak exit 23 entry 16; sized alphabetical 14.73/-31.08; own 20-shuffle 13.60/-35.69 [CAGR 11.30..15.76, DD -39.96..-30.31] (tool shuffle 13.52/-36.40)
+- Own gate lines: {"G1":true,"G2":true,"G3":true,"G4":true,"G5own":false,"G5alpha":false}; tool gate: {"G1":true,"G2":true,"G3":true,"G4":true,"G5":false,"G6":false,"G7":false,"G8":true} verdict FAIL
+- Split: EGX30 OK (loss -3790/-4650, l/t -4.13/-4.26, n/t 5.13/4.56); EGX70 sample FAIL (loss -3561/-3853, l/t -5.94/-5.82, n/t 5.51/5.61); tool true/false
+- Named: 5/6 [-EFIH 5/14 tr n/t -2.32/0.44 loss -33/-69; +EMFD 23/29 tr n/t 0.75/0.64 loss -128/-163; +BTFH 29/36 tr n/t 11.55/8.42 loss -140/-204; +MASR 39/44 tr n/t 1.21/0.33 loss -210/-254; +ABUK 48/51 tr n/t 5.80/4.93 loss -158/-185; +TMGH 32/45 tr n/t 10.09/6.62 loss -132/-215]; others' net 19686 vs 20630; tool 5/6 others 19686/20630
+- Tool shuffle mean of the SAME base rows in three input orders: 13.52/-36.40, 13.25/-37.20, 13.64/-35.89
+
+## r10 F04L: picks used F04L
+- PICK own: n 3560 (tool 3560), WR 51.77 (51.77), loss -21390 (-21390), loss/t -6.008 (-6.008), net/t 8.680 (8.680), streak exit 23 (23), entry 19 (19); sized alphabetical 15.76/-31.30 (tool 15.76/-31.30); own 20-shuffle mean 16.27/-34.23 [CAGR 13.95..19.56, DD -38.40..-31.66] (tool shuffle 16.27/-34.76)
+- BASE own: n 3560, WR 51.77, loss -21390, loss/t -6.008, net/t 8.680, streak exit 23 entry 19; sized alphabetical 15.76/-31.30; own 20-shuffle 15.77/-33.99 [CAGR 14.00..18.02, DD -37.10..-30.80] (tool shuffle 16.11/-34.41)
+- Own gate lines: {"G1":true,"G2":false,"G3":true,"G4":true,"G5own":false,"G5alpha":false}; tool gate: {"G1":true,"G2":false,"G3":true,"G4":true,"G5":false,"G6":false,"G7":false,"G8":true} verdict FAIL
+- Split: EGX30 FAIL (loss -4480/-4480, l/t -4.89/-4.89, n/t 8.07/8.07); EGX70 sample OK (loss -3563/-3563, l/t -6.37/-6.37, n/t 10.21/10.21); tool false/true
+- Named: 0/6 [-EFIH 11/11 tr n/t 4.82/4.82 loss -40/-40; -EMFD 25/25 tr n/t -0.43/-0.43 loss -152/-152; -BTFH 34/34 tr n/t 6.25/6.25 loss -296/-296; -MASR 38/38 tr n/t 0.86/0.86 loss -223/-223; -ABUK 43/43 tr n/t 7.95/7.95 loss -205/-205; -TMGH 34/34 tr n/t 26.32/26.32 loss -166/-166]; others' net 29375 vs 29375; tool 0/6 others 29375/29375
+- Tool shuffle mean of the SAME base rows in three input orders: 16.11/-34.41, 16.27/-34.76, 16.23/-33.62
