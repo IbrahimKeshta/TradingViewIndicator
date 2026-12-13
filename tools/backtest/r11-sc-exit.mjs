@@ -386,11 +386,23 @@ function stepLog(L, o) {
   const W = wholeSel(rowsOf);
   const ids = ['ONE', ...Object.keys(FIXED)];
   for (const s of W.scores) if (!ids.includes(s.id)) ids.push(s.id);
-  const lab = (id) => { const s = W.scores.filter((x) => x.id === id).map((x) => x.slot); return (s.length ? s.join('/') : id) + (s.length && s[0] !== id ? ` (${id})` : ''); };
+  // Information only, added AFTER the first log run was read (no rule, slot or selection change): when a family has no qualifier on
+  // the whole window, K and C are still logged on the family's highest-scoring member (sized CAGR, shuffle mean), marked '*'.
+  const infoLab = new Map(), sc0 = new Map(W.scores.map((s) => [s.id, s]));
+  const topOf = (f) => W.famBest[f] ?? W.scores.filter((s) => s.slot[0] === f && /^[LPH]\d/.test(s.slot)).reduce((x, s) => (!x || s.cagr > x.cagr ? s : x), null)?.id;
+  const ib = { L: topOf('L'), P: topOf('P'), H: topOf('H') };
+  const kInfo = [];
+  for (const [f, tag] of [['L', 'KL'], ['P', 'KP']]) if (!W.famBest[f] && ib[f]) KDELTA.forEach((d, k) => { const id = `${ib[f]}~${d}`; kInfo.push(id); infoLab.set(id, `${tag}0${k + 1}*`); });
+  const kStats = kInfo.map((id) => ({ id, ...wstats(RECW(rowsOf, id), WF_FROM) }));
+  ib.K = W.famBest.K ?? kStats.reduce((x, s) => (!x || s.cagr > x.cagr ? s : x), null)?.id;
+  if (!(W.famBest.L && W.famBest.P && W.famBest.H && W.famBest.K)) CPAIRS.forEach((fs_, k) => { if (fs_.every((f) => ib[f])) { const id = comboId(fs_.map((f) => ib[f])); if (!infoLab.has(id)) infoLab.set(id, `C0${k + 1}*`); } });
+  for (const id of infoLab.keys()) if (!ids.includes(id)) ids.push(id);
+  void sc0;
+  const lab = (id) => { if (infoLab.has(id)) return `${infoLab.get(id)} (${id})`; const s = W.scores.filter((x) => x.id === id).map((x) => x.slot); return (s.length ? s.join('/') : id) + (s.length && s[0] !== id ? ` (${id})` : ''); };
   const M = {}; for (const id of ids) M[id] = metrics(RECW(rowsOf, id), WF_FROM);
   o('## 2. Whole-record log of every variant run (2008–2026, EGX100 + 96 OPEN extras, real fills; hindsight, information — the walk-forward never reads this)', '',
     `K and C slots here use each family's best on this whole window by the round's selection rule (hindsight): L → ${W.famBest.L ?? 'none'}, P → ${W.famBest.P ?? 'none'}, H → ${W.famBest.H ?? 'none'}, K → ${W.famBest.K ?? 'none'}. ` +
-    'Q = meets the selection rule on the whole window (median win ≥ |median loss|, WR ≥ ONE − 3, entry streak ≤ ONE, total loss ≤ ONE, sized DD ≤ ONE + 2, sized CAGR and every neighbour\'s > ONE). 🟢/🔴 vs ONE (first row). T02 and L06 are the same concrete model.', '');
+    `Q = meets the selection rule on the whole window (median win ≥ |median loss|, WR ≥ ONE − 3, entry streak ≤ ONE, total loss ≤ ONE, sized DD ≤ ONE + 2, sized CAGR and every neighbour's > ONE). 🟢/🔴 vs ONE (first row). T02 and L06 are the same concrete model. Rows marked * (added after the first log run was read; information only): no member of that family qualifies on the whole window, so K and C are shown on the highest-scoring member (L → ${ib.L ?? '—'}, P → ${ib.P ?? '—'}, H → ${ib.H ?? '—'}, K → ${ib.K ?? '—'}).`, '');
   const q = new Map(W.scores.map((s) => [s.id, s]));
   tables(o, ids.map((id) => [`${lab(id)}${q.get(id)?.qualifies ? ' Q' : ''}`, M[id]]));
   o('Why each slot misses the selection rule on the whole window: ' + W.scores.map((s) => `${s.slot} ${s.qualifies ? 'Q' : s.why.join('+')}`).join('; ') + '.', '');
@@ -476,6 +488,13 @@ function stepWf(L, o) {
   o(`Longest losing run: entry order PICK ${sa.n} (${sa.from} → ${sa.to}), ONE ${sb.n} (${sb.from} → ${sb.to}); exit order PICK ${xa.n} (entries ${xa.from} → ${xa.to}), ONE ${xb.n} (entries ${xb.from} → ${xb.to}).`, '');
   const mix = rec.reduce((a, r) => ((a[r.reason] = (a[r.reason] || 0) + 1), a), {});
   o(`Record exit reasons: ${Object.entries(mix).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join('; ')}.`, '', `Concrete models simulated (distinct knob sets, real fills): ${F.computed()}.`, '');
+  // every non-fixed concrete model the walk-forward built (K on a window's family best, C combos), whole record (information)
+  const extra = [...new Set(picks.flatMap((p) => p.scores.map((s) => s.id)))].filter((id) => !FIXED[id] && id !== 'ONE');
+  const slotsOf = (id) => [...new Set(picks.flatMap((p) => p.scores.filter((s) => s.id === id).map((s) => `${s.slot}@${p.Y}`)))];
+  o('## 8. Every K / C concrete model built inside a training window, on the whole record (hindsight, information; the selection never read these rows)', '');
+  if (extra.length) { tables(o, [['ONE', mb], ...extra.map((id) => [`${id}`, metrics(RECW(rowsOf, id), WF_FROM)])]); o('Where each was built (slot@test year): ' + extra.map((id) => `${id}: ${slotsOf(id).join(', ')}`).join('; ') + '.', ''); }
+  else o('None: no L or P member qualified in any training window, so no K or C slot was built.', '');
+  J.extraModels = extra;
   J.picks = picks.map((p) => ({ Y: p.Y, pick: p.pick, slot: p.pickSlot, fallback: p.fallback, famBest: p.famBest, one: p.one,
     scores: p.scores.map((s) => ({ slot: s.slot, id: s.id, n: s.n, wr: s.wr, medWin: s.medWin, medLoss: s.medLoss, streak: s.streak, loss: s.loss, dd: s.dd, cagr: s.cagr, q: s.qualifies, why: s.why, nb: s.nb })) }));
   Object.assign(J, { one: slim(mb), rec: slim(mv), refs: Object.fromEntries(Object.entries(refs).map(([k, m]) => [k, slim(m)])), f04l: f4 ? slim(f4) : null, yb, yv, eq, rnd, gate: g,
