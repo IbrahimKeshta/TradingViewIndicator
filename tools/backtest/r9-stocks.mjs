@@ -154,6 +154,7 @@ export function spec(id) {
 }
 export function describe(id) {
   if (id === 'ONE') return 'One Position'; if (id === 'F04L') return 'F-04L';
+  if (id.endsWith(':S6')) return `${BASE_ID[id[0]]}; per training window, the best qualifying variants of the two best families combined`;
   const s = spec(id), p = [];
   if (s.k.s1 != null) p.push(`stop ${s.k.s1}× median trend pullback (2–5 ATR)`);
   if (s.k.s2 != null) p.push(`only sources with prior follow-through ≥ ${s.k.s2}%`);
