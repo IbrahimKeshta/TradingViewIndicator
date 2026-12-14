@@ -315,15 +315,22 @@ function checkParity(L, rowsOf, o) {
     `- Here: ONE ${fi(one.n)} trades, WR ${one.wr.toFixed(2)}%, net ${sg(one.net)}%, total loss ${sg(one.loss)}%, entry-order streak ${one.streakE}, exit-order streak ${one.streakX}, sized ${one.sim.cagr.toFixed(2)}% / ${one.sim.dd.toFixed(2)}% (alphabetical ties), shuffle mean ${one.shf.cagr.toFixed(2)}% / ${one.shf.dd.toFixed(2)}%.`, '');
   return { n6: one6.length, n: mine.length, dif, one: slim(one) };
 }
-// Astra score parity with astra-check.mjs's saved output (2026-12-13-astra-vs-one.md, "Threshold plateau": ONE trades opened 2008+ kept)
-export const ASTRA_SAVED = { 60: 3686, 65: 3469, 70: 2938, 75: 2440, 80: 1807 };
+// Astra score parity with astra-check.mjs's own output ("Threshold plateau": ONE trades opened 2008+ kept at each threshold). The data
+// folder gains a bar every trading day (forward scan), so the reference is astra-check re-run on the SAME data (--astra-ref <its .md>,
+// default docs/backtests/r13/astra-check-rerun-2026-12-14.md). The 2026-12-13 file (one data day earlier) is shown for information.
+export const ASTRA_SAVED_1213 = { 60: 3686, 65: 3469, 70: 2938, 75: 2440, 80: 1807 };
+export function readAstraRef(file) {
+  const txt = fs.readFileSync(file, 'utf8'), out = {};
+  for (const m of txt.matchAll(/^\| ≥ (\d+) \| [^|]+\| [^|]+\| (\d+) \|/gm)) out[+m[1]] = +m[2];
+  return out;
+}
 function astraParity(L, o) {
   const one = [...run6(L.U, L.X, ONE_M, 'r6'), ...run6(L.E, L.XE, ONE_M, 'r6', true)].filter((r) => r.open >= WF_FROM);
   const cnt = Object.fromEntries(S_T.map((t) => [t, one.filter((r) => L.bySym.get(r.sym).astra.ls[r.openIdx] >= t).length]));
-  const ok = S_T.every((t) => cnt[t] === ASTRA_SAVED[t]);
-  o(`- Astra score parity (astraSeries imported from research/astra/astra-check.mjs): ONE trades opened 2008+ (${fi(one.length)}, as astra-check) with long score ≥ t: ${S_T.map((t) => `${t}: ${cnt[t]} (saved ${ASTRA_SAVED[t]})`).join('; ')} → **${ok ? 'identical' : 'DIFFERENT'}**.`, '');
-  if (!ok) throw new Error('Astra parity failed');
-  return { n: one.length, cnt, ok };
+  const refFile = L.astraRef, ref = readAstraRef(refFile), ok = S_T.every((t) => cnt[t] === ref[t]);
+  o(`- Astra score parity (astraSeries imported from research/astra/astra-check.mjs): ONE trades opened 2008+ (${fi(one.length)}, as astra-check) with long score ≥ t: ${S_T.map((t) => `${t}: ${cnt[t]} (astra-check ${ref[t]})`).join('; ')} → **${ok ? 'identical' : 'DIFFERENT'}** (reference: astra-check.mjs re-run on the same data, ${path.basename(refFile)}). The 2026-12-13 file, one data day earlier: ${S_T.map((t) => ASTRA_SAVED_1213[t]).join(' / ')}.`, '');
+  if (!ok) throw new Error('Astra parity failed: ' + JSON.stringify({ n: one.length, cnt, ref }));
+  return { n: one.length, cnt, ref, ok };
 }
 function stepParity(L, o) {
   const F = rowsFactory(L); o('## Parity and baseline reproduction', '');
@@ -522,7 +529,9 @@ async function main() {
   const args = parseArgs(), t0 = Date.now(), Lo = [], o = (...s) => Lo.push(...(s.length ? s : ['']));
   const step = args.step || 'parity', L = load13(args);
   L.r7 = await import('./r7-f04.mjs');
-  o(`<!-- r13-entry-select.mjs --step ${args.exam ? 'exam' : step}${L.cut ? ` --cut ${L.cut}` : ''} | ${L.U.symbols.length} EGX100 + ${L.E.symbols.length} OPEN extra stocks -->`, '');
+  L.astraRef = path.resolve(typeof args['astra-ref'] === 'string' ? args['astra-ref'] : path.join(path.dirname(fileURLToPath(import.meta.url)), '../../docs/backtests/r13/astra-check-rerun-2026-12-14.md'));
+  const lastBar = L.U.indexBars.EGX30?.reduce((m, b) => (b.date > m ? b.date : m), '') ?? '?';
+  o(`<!-- r13-entry-select.mjs --step ${args.exam ? 'exam' : step}${L.cut ? ` --cut ${L.cut}` : ''} | ${L.U.symbols.length} EGX100 + ${L.E.symbols.length} OPEN extra stocks | last EGX30 bar ${lastBar} -->`, '');
   const J = args.exam ? stepExam(L, o, args) : step === 'parity' ? stepParity(L, o) : step === 'log' ? stepLog(L, o) : step === 'wf' ? stepWf(L, o)
     : step === 'synthetic' ? stepSynthetic(L, o) : (() => { throw new Error('unknown --step'); })();
   o(`<!-- run time ${((Date.now() - t0) / 1000).toFixed(0)} s -->`);
