@@ -1,0 +1,28 @@
+# R12 skeptic s2: truncation at D = 2013-12-31 (test years 2008..2014) and future poisoning
+
+EXAM symbols loaded: 0; stocks full 197, truncated 135
+
+  D02: full-only 34, trunc-only 7; e.g. AALR|2013-11-13|2013-11-28|-4.11896892 / CCAP|2013-10-21|2013-12-03|1.53211696
+  D02: fire dates <= D differ
+  D03: full-only 34, trunc-only 7; e.g. AALR|2013-11-13|2013-11-28|-4.11896892 / CCAP|2013-10-21|2013-12-03|1.53211696
+  D03: fire dates <= D differ
+(1) Trades closed <= 2013-12-31: 35,349 compared over 28 models; models with any difference: 2. Truncated-only end-of-data artefacts removed: 136.
+(2) Heat models whose fire dates <= 2013-12-31 differ: 2 of 6.
+
+(3) Selection per test year (tool selectYear12 on full vs truncated rows)
+
+| Test year | Pick full | Pick truncated | Slots scored | Slots with any score difference |
+|---|---|---|---|---|
+| 2008 | ONE | ONE | 27 / 27 | 0 |
+| 2009 | ONE | ONE | 27 / 27 | 0 |
+| 2010 | ONE | ONE | 27 / 27 | 0 |
+| 2011 | ONE | ONE | 27 / 27 | 0 |
+| 2012 | ONE | ONE | 27 / 27 | 0 |
+| 2013 | ONE | ONE | 27 / 27 | 0 |
+| 2014 | ONE | ONE | 27 / 27 | 2 |
+
+Selection years with any difference: 1.
+
+(B) Future poisoning: 313,920 trades closed at or before a random cut (5 cuts per stock, 22 non-heat models incl. ONE; O/H/L/C, ATR, SMA20 flag and breadth poisoned after the cut): 0 violations.
+
+run time 51 s

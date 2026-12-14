@@ -1,0 +1,6 @@
+D01: tool fires <= 2013-12-31 full 43, truncated 43; full-only [], truncated-only []. My causal book: full 43, truncated 43, differing 0.
+D02: tool fires <= 2013-12-31 full 32, truncated 31; full-only [2013-11-27], truncated-only []. My causal book: full 32, truncated 32, differing 0.
+D03: tool fires <= 2013-12-31 full 26, truncated 25; full-only [2013-11-27], truncated-only []. My causal book: full 26, truncated 26, differing 0.
+D04: tool fires <= 2013-12-31 full 31, truncated 31; full-only [], truncated-only []. My causal book: full 31, truncated 31, differing 0.
+D05: tool fires <= 2013-12-31 full 23, truncated 23; full-only [], truncated-only []. My causal book: full 23, truncated 23, differing 0.
+D06: tool fires <= 2013-12-31 full 22, truncated 22; full-only [], truncated-only []. My causal book: full 22, truncated 22, differing 0.

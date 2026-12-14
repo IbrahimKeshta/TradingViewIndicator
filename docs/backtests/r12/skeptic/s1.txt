@@ -1,0 +1,123 @@
+# R12 skeptic s1: independent simulator, selection and gate inputs
+
+EXAM symbols loaded: 0; stocks 197 (EGX100 101 + extras 96)
+
+## 1. Trade-for-trade parity: my chronological book vs tool runAll12 (all years, combined universe)
+
+| Model | Tool trades | Mine | Tool-only | Mine-only | Fire dates tool / mine / differ | ATR mismatches |
+|---|---|---|---|---|---|---|
+| ONE | 4760 | 4760 | 0 | 0 | — | 0 |
+| A01 | 4760 | 4760 | 0 | 0 | — | 0 |
+| A02 | 4760 | 4760 | 0 | 0 | — | 0 |
+| A03 | 4760 | 4760 | 0 | 0 | — | 0 |
+| A04 | 4760 | 4760 | 0 | 0 | — | 0 |
+| A05 | 4760 | 4760 | 0 | 0 | — | 0 |
+| B01 | 4760 | 4760 | 0 | 0 | — | 0 |
+| B02 | 4760 | 4760 | 0 | 0 | — | 0 |
+| B03 | 4760 | 4760 | 0 | 0 | — | 0 |
+| B04 | 4760 | 4760 | 0 | 0 | — | 0 |
+| C01 | 4188 | 4187 | 1 e.g. ETRS|2026-08-17|2026-09-23|-7.48768468 | 0 | — | 0 |
+| C02 | 3893 | 3892 | 1 e.g. ETRS|2026-08-17|2026-09-23|-6.97637840 | 0 | — | 0 |
+| C03 | 3146 | 3145 | 1 e.g. ETRS|2026-08-17|2026-09-23|-5.93667674 | 0 | — | 0 |
+| C04 | 4732 | 4732 | 0 | 0 | — | 0 |
+| C05 | 4724 | 4724 | 0 | 0 | — | 0 |
+| C06 | 4715 | 4715 | 0 | 0 | — | 0 |
+| C07 | 3730 | 3730 | 0 | 0 | — | 0 |
+| C08 | 4743 | 4743 | 0 | 0 | — | 0 |
+| D01 | 5866 | 5866 | 0 | 0 | 130 / 130 / 0 | 0 |
+| D02 | 5735 | 5735 | 0 | 0 | 108 / 108 / 0 | 0 |
+| D03 | 5679 | 5679 | 0 | 0 | 96 / 96 / 0 | 0 |
+| D04 | 5263 | 5263 | 0 | 0 | 71 / 71 / 0 | 0 |
+| D05 | 5199 | 5199 | 0 | 0 | 60 / 60 / 0 | 0 |
+| D06 | 5186 | 5186 | 0 | 0 | 55 / 55 / 0 | 0 |
+| E01 | 4760 | 4760 | 0 | 0 | — | 0 |
+| E02 | 4760 | 4760 | 0 | 0 | — | 0 |
+| E03 | 4760 | 4760 | 0 | 0 | — | 0 |
+| E04 | 4760 | 4760 | 0 | 0 | — | 0 |
+
+## 2. Whole-record metrics (2008-2026 signals): my metrics on MY rows vs researcher log.json
+
+| Model | n | WR | med win | med loss | 0-2% | total loss | loss/t | avg loser | net | w/o top5 | streak E/X | sized CAGR / DD (shuffle mean) | max |diff| vs log.json |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ONE | 4264 | 61.91 | +11.20 | -13.73 | 3.5 | -22829 | -5.354 | -14.06 | +21507 | +10516 | 16/23 | 13.38 / -36.71 | top5 9.1e-12 |
+| A01 | 4264 | 56.47 | +8.09 | -7.32 | 6.8 | -16331 | -3.830 | -8.80 | +17350 | +7697 | 17/30 | 11.52 / -29.44 | streakX 7.0e+0 |
+| A02 | 4264 | 54.62 | +7.55 | -6.75 | 7.3 | -15040 | -3.527 | -7.77 | +16308 | +6986 | 17/30 | 10.79 / -27.26 | streakX 7.0e+0 |
+| A03 | 4264 | 58.72 | +9.17 | -9.68 | 5.7 | -18378 | -4.310 | -10.44 | +18736 | +8642 | 16/30 | 12.19 / -32.04 | streakX 7.0e+0 |
+| A04 | 4264 | 57.86 | +8.64 | -9.15 | 6.3 | -17441 | -4.090 | -9.71 | +18041 | +8154 | 16/30 | 11.67 / -30.72 | streakX 7.0e+0 |
+| A05 | 4264 | 56.31 | +8.59 | -7.62 | 6.3 | -17262 | -4.048 | -9.27 | +17340 | +7583 | 23/30 | 12.14 / -28.34 | streakX 7.0e+0 |
+| B01 | 4264 | 60.27 | +9.86 | -11.58 | 4.9 | -19864 | -4.658 | -11.73 | +19846 | +9460 | 16/23 | 12.48 / -33.42 | top5 2.4e-11 |
+| B02 | 4264 | 60.69 | +10.38 | -12.45 | 4.7 | -20918 | -4.906 | -12.48 | +20524 | +9907 | 16/23 | 12.57 / -34.89 | top5 4.0e-11 |
+| B03 | 4264 | 57.48 | +9.78 | -10.37 | 5.4 | -18574 | -4.356 | -10.24 | +19015 | +8985 | 16/23 | 11.97 / -31.85 | streakX 1.0e+0 |
+| B04 | 4264 | 58.30 | +10.47 | -11.44 | 4.4 | -20170 | -4.730 | -11.34 | +20033 | +9704 | 20/23 | 12.15 / -34.05 | streakX 1.0e+0 |
+| C01 | 3764 | 57.09 | +12.21 | -12.77 | 2.2 | -21561 | -5.728 | -13.35 | +16606 | +7708 | 13/20 | 9.87 / -33.55 | top5 7.5e+0 |
+| C02 | 3499 | 54.56 | +13.33 | -12.11 | 1.3 | -20178 | -5.767 | -12.69 | +16037 | +7832 | 19/18 | 11.24 / -35.72 | top5 7.0e+0 |
+| C03 | 2820 | 47.52 | +15.83 | -10.22 | 0.9 | -16048 | -5.691 | -10.84 | +12277 | +6309 | 28/28 | 11.65 / -32.53 | top5 5.9e+0 |
+| C04 | 4239 | 56.43 | +11.22 | -12.23 | 3.4 | -23002 | -5.426 | -12.45 | +17079 | +7425 | 16/24 | 10.26 / -35.92 | top5 2.4e-11 |
+| C05 | 4231 | 54.86 | +11.60 | -11.50 | 3.2 | -22676 | -5.360 | -11.87 | +16876 | +7422 | 20/24 | 10.09 / -34.44 | top5 8.2e-12 |
+| C06 | 4223 | 52.26 | +11.65 | -10.21 | 3.6 | -22014 | -5.213 | -10.92 | +15733 | +6909 | 28/27 | 9.93 / -31.49 | streakX 3.0e+0 |
+| C07 | 3357 | 54.66 | +13.41 | -12.17 | 1.5 | -19454 | -5.795 | -12.78 | +15631 | +7572 | 17/19 | 10.90 / -35.10 | streakX 1.0e+0 |
+| C08 | 4248 | 55.70 | +11.47 | -11.69 | 3.6 | -22733 | -5.352 | -12.08 | +17372 | +7678 | 18/24 | 10.21 / -37.13 | top5 2.5e-11 |
+| D01 | 5318 | 51.03 | +8.92 | -7.52 | 5.9 | -21520 | -4.047 | -8.26 | +17577 | +7241 | 19/23 | 12.73 / -28.26 | top5 6.3e-11 |
+| D02 | 5210 | 51.92 | +9.16 | -7.84 | 5.7 | -21438 | -4.115 | -8.56 | +18105 | +7659 | 20/23 | 13.02 / -33.21 | top5 3.8e-11 |
+| D03 | 5166 | 52.15 | +9.31 | -8.18 | 5.6 | -21785 | -4.217 | -8.81 | +17996 | +7567 | 18/23 | 11.88 / -31.55 | top5 4.2e-11 |
+| D04 | 4739 | 55.52 | +10.07 | -10.30 | 4.4 | -21994 | -4.641 | -10.43 | +19664 | +9171 | 18/28 | 14.42 / -29.31 | streakX 5.0e+0 |
+| D05 | 4687 | 55.94 | +10.25 | -10.50 | 4.3 | -22009 | -4.696 | -10.66 | +20036 | +9391 | 18/27 | 14.87 / -30.97 | top5 2.9e-11 |
+| D06 | 4677 | 56.06 | +10.25 | -10.60 | 4.2 | -22103 | -4.726 | -10.76 | +19991 | +9346 | 18/27 | 15.04 / -30.19 | top5 3.3e-11 |
+| E01 | 4264 | 61.91 | +9.18 | -11.82 | 4.6 | -19720 | -4.625 | -12.14 | +19217 | +8777 | 16/23 | 11.08 / -30.30 | top5 3.3e-11 |
+| E02 | 4264 | 61.91 | +10.06 | -12.91 | 4.0 | -21274 | -4.989 | -13.10 | +20247 | +9505 | 16/23 | 11.36 / -32.46 | top5 1.8e-12 |
+| E03 | 4264 | 61.91 | +9.43 | -12.34 | 4.3 | -20342 | -4.771 | -12.53 | +19351 | +8789 | 16/23 | 10.76 / -33.85 | top5 2.0e-11 |
+| E04 | 4264 | 61.91 | +10.13 | -13.03 | 3.9 | -21486 | -5.039 | -13.23 | +20371 | +9566 | 16/23 | 11.43 / -33.88 | top5 7.3e-12 |
+
+## 3. My selection rule per test year (protocol text; my rows, my metrics, my sized sim) vs wf.json
+
+| Year | My qualifiers | Tool qualifiers | Slots whose pass/fail differs | max |score diff| (n, WR, medWin, loss, CAGR, DD) | Closest miss (fewest failed rules) |
+|---|---|---|---|---|---|
+| 2008 | none | none | 0 | 0.0e+0 | C03: WR+net+CAGR+nb |
+| 2009 | none | none | 0 | 0.0e+0 | D01: WR+medWin+net |
+| 2010 | none | none | 0 | 0.0e+0 | D01: WR+medWin+net |
+| 2011 | none | none | 0 | 0.0e+0 | D01: WR+medWin+net |
+| 2012 | none | none | 0 | 0.0e+0 | D01: WR+medWin |
+| 2013 | none | none | 0 | 0.0e+0 | D01: WR+medWin+DD |
+| 2014 | none | none | 0 | 0.0e+0 | C02: WR+net+nb |
+| 2015 | none | none | 0 | 0.0e+0 | C01: WR+net+CAGR |
+| 2016 | none | none | 0 | 0.0e+0 | C07: WR+net |
+| 2017 | none | none | 0 | 0.0e+0 | D01: WR+medWin+streak |
+| 2018 | none | none | 0 | 0.0e+0 | D02: WR+medWin+streak |
+| 2019 | none | none | 0 | 0.0e+0 | D02: WR+medWin+streak |
+| 2020 | none | none | 0 | 0.0e+0 | D02: WR+medWin+streak |
+| 2021 | none | none | 0 | 0.0e+0 | C04: WR+net+CAGR+nb |
+| 2022 | none | none | 0 | 0.0e+0 | C05: WR+net+CAGR+nb |
+| 2023 | none | none | 0 | 0.0e+0 | C04: WR+net+CAGR+nb |
+| 2024 | none | none | 0 | 0.0e+0 | C04: WR+net+CAGR+nb |
+| 2025 | none | none | 0 | 0.0e+0 | C04: WR+net+CAGR+nb |
+| 2026 | none | none | 0 | 0.0e+0 | C05: WR+net+CAGR+nb |
+
+Years where my selection agrees with the tool on every slot's pass/fail and on the qualifier set: 19/19; slot disagreements 0; max score difference 0.0e+0.
+
+2008 forced to ONE: wf.json 2008 entry: {"Y":2008,"pick":"ONE","forced":true,"wouldPick":"ONE"}
+
+Rule failures per family summed over 19 windows (tool wf.json, my selection agrees): A:CAGR 95, A:WR 95, A:medWin 95, A:nb 95, A:net 95, A:streak 30, B:CAGR 76, B:WR 76, B:medWin 76, B:nb 76, B:net 76, B:streak 8, C:CAGR 144, C:DD 49, C:WR 152, C:lossPT 48, C:medWin 1, C:nb 143, C:net 152, C:streak 57, D:CAGR 14, D:DD 21, D:WR 114, D:loss 1, D:lossPT 1, D:medWin 112, D:nb 22, D:net 90, D:streak 100, E:CAGR 76, E:DD 16, E:medWin 76, E:nb 76, E:net 76.
+
+## 4. Sensitivities (whole record 2008-2026; my simulator)
+
+- D01 causal heat count (jump-spanning positions counted until the jump happens): fires 132 vs 130; trades differing 48; WR 50.85 vs 51.03, net +17425 vs +17577, total loss -21668 vs -21520, sized 12.95/-28.59 vs 12.73/-28.26.
+- D02 causal heat count (jump-spanning positions counted until the jump happens): fires 110 vs 108; trades differing 33; WR 51.73 vs 51.92, net +17953 vs +18105, total loss -21586 vs -21438, sized 12.21/-33.55 vs 13.02/-33.21.
+- D03 causal heat count (jump-spanning positions counted until the jump happens): fires 98 vs 96; trades differing 63; WR 51.92 vs 52.15, net +17747 vs +17996, total loss -22014 vs -21785, sized 11.75/-31.61 vs 11.88/-31.55.
+- D04 causal heat count (jump-spanning positions counted until the jump happens): fires 72 vs 71; trades differing 26; WR 55.46 vs 55.52, net +19609 vs +19664, total loss -22046 vs -21994, sized 14.81/-28.72 vs 14.42/-29.31.
+- D05 causal heat count (jump-spanning positions counted until the jump happens): fires 61 vs 60; trades differing 11; WR 55.88 vs 55.94, net +19981 vs +20036, total loss -22061 vs -22009, sized 14.76/-31.04 vs 14.87/-30.97.
+- D06 causal heat count (jump-spanning positions counted until the jump happens): fires 56 vs 55; trades differing 11; WR 56.00 vs 56.06, net +19936 vs +19991, total loss -22155 vs -22103, sized 14.96/-30.02 vs 15.04/-30.19.
+- A01: add at the NEXT OPEN instead of the trigger close: WR 56.17 vs 56.47, med win +8.09 vs +8.09, net +17125 vs +17350, total loss -16378 vs -16331. Cash reserved for the full position from entry (header convention): sized 11.57/-28.28 vs code 11.52/-29.44.
+- A02: add at the NEXT OPEN instead of the trigger close: WR 54.41 vs 54.62, med win +7.59 vs +7.55, net +16061 vs +16308, total loss -15086 vs -15040. Cash reserved for the full position from entry (header convention): sized 10.74/-26.41 vs code 10.79/-27.26.
+- A03: add at the NEXT OPEN instead of the trigger close: WR 58.51 vs 58.72, med win +9.19 vs +9.17, net +18585 vs +18736, total loss -18390 vs -18378. Cash reserved for the full position from entry (header convention): sized 12.22/-31.10 vs code 12.19/-32.04.
+- A04: add at the NEXT OPEN instead of the trigger close: WR 57.50 vs 57.86, med win +8.70 vs +8.64, net +17876 vs +18041, total loss -17453 vs -17441. Cash reserved for the full position from entry (header convention): sized 11.67/-29.68 vs code 11.67/-30.72.
+- A05: add at the NEXT OPEN instead of the trigger close: WR 55.86 vs 56.31, med win +8.69 vs +8.59, net +17146 vs +17340, total loss -17294 vs -17262. Cash reserved for the full position from entry (header convention): sized 12.32/-27.46 vs code 12.14/-28.34.
+- C01: limit needs low <= limit - max(tick, 0.1%): n 3601 vs 3764, WR 56.43 vs 57.09, net +14934 vs +16606, total loss -21055 vs -21561, loss/t -5.847 vs -5.728.
+- C02: limit needs low <= limit - max(tick, 0.1%): n 3322 vs 3499, WR 53.91 vs 54.56, net +14312 vs +16037, total loss -19431 vs -20178, loss/t -5.849 vs -5.767.
+- C03: limit needs low <= limit - max(tick, 0.1%): n 2591 vs 2820, WR 46.93 vs 47.52, net +10127 vs +12277, total loss -14947 vs -16048, loss/t -5.769 vs -5.691.
+- C04: limit needs low <= limit - max(tick, 0.1%): n 4238 vs 4239, WR 55.73 vs 56.43, net +15843 vs +17079, total loss -23340 vs -23002, loss/t -5.507 vs -5.426.
+- C05: limit needs low <= limit - max(tick, 0.1%): n 4230 vs 4231, WR 54.23 vs 54.86, net +15626 vs +16876, total loss -22995 vs -22676, loss/t -5.436 vs -5.360.
+- C06: limit needs low <= limit - max(tick, 0.1%): n 4220 vs 4223, WR 52.01 vs 52.26, net +14868 vs +15733, total loss -22224 vs -22014, loss/t -5.266 vs -5.213.
+- C07: limit needs low <= limit - max(tick, 0.1%): n 3138 vs 3357, WR 53.89 vs 54.66, net +13620 vs +15631, total loss -18500 vs -19454, loss/t -5.896 vs -5.795.
+- C08: limit needs low <= limit - max(tick, 0.1%): n 4248 vs 4248, WR 55.37 vs 55.70, net +16497 vs +17372, total loss -22945 vs -22733, loss/t -5.401 vs -5.352.
+
+run time 60 s

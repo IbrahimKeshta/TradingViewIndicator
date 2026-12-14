@@ -1,0 +1,5 @@
+C01 tool simStock12 raw ETRS 2026: 2026-02-11->2026-02-22 entry 2026-02-12 limit -11.53 Stop valid=true | 2026-08-17->2026-09-23 entry 2026-08-18 limit -7.49 Stop valid=true
+C01 mine ETRS 2026: 2026-02-11->2026-02-22 -11.53 Stop
+ONE tool simStock12 raw ETRS 2026: 2026-02-11->2026-02-22 entry 2026-02-12 open -12.30 Stop valid=true | 2026-06-01->2026-07-26 entry 2026-06-02 open 20.28 Target, then Trail valid=true | 2026-08-17->2026-09-23 entry 2026-08-18 open -7.99 Stop valid=true
+ONE mine ETRS 2026: 2026-02-11->2026-02-22 -12.30 Stop | 2026-06-01->2026-07-26 20.28 Target, then Trail | 2026-08-17->2026-09-23 -7.99 Stop
+ETRS signals from 2026-06: 2026-06-01, 2026-06-14, 2026-06-21, 2026-06-25, 2026-08-17, 2026-09-03; last bar 2026-12-13

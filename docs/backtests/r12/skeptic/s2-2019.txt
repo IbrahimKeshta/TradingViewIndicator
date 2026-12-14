@@ -1,0 +1,28 @@
+# R12 skeptic s2: truncation at D = 2019-12-31 (test years 2008..2020) and future poisoning
+
+EXAM symbols loaded: 0; stocks full 197, truncated 154
+
+(1) Trades closed <= 2019-12-31: 66,011 compared over 28 models; models with any difference: 0. Truncated-only end-of-data artefacts removed: 46.
+(2) Heat models whose fire dates <= 2019-12-31 differ: 0 of 6.
+
+(3) Selection per test year (tool selectYear12 on full vs truncated rows)
+
+| Test year | Pick full | Pick truncated | Slots scored | Slots with any score difference |
+|---|---|---|---|---|
+| 2008 | ONE | ONE | 27 / 27 | 0 |
+| 2009 | ONE | ONE | 27 / 27 | 0 |
+| 2010 | ONE | ONE | 27 / 27 | 0 |
+| 2011 | ONE | ONE | 27 / 27 | 0 |
+| 2012 | ONE | ONE | 27 / 27 | 0 |
+| 2013 | ONE | ONE | 27 / 27 | 0 |
+| 2014 | ONE | ONE | 27 / 27 | 0 |
+| 2015 | ONE | ONE | 27 / 27 | 0 |
+| 2016 | ONE | ONE | 27 / 27 | 0 |
+| 2017 | ONE | ONE | 27 / 27 | 0 |
+| 2018 | ONE | ONE | 27 / 27 | 0 |
+| 2019 | ONE | ONE | 27 / 27 | 0 |
+| 2020 | ONE | ONE | 27 / 27 | 0 |
+
+Selection years with any difference: 0.
+
+run time 72 s
