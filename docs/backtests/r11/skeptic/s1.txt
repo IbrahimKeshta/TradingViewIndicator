@@ -1,0 +1,95 @@
+# R11 skeptic s1: independent simulator, selection and gate
+
+EXAM symbols loaded: 0; stocks 197 (EGX100 101 + OPEN 96)
+
+## (a) Trade-for-trade: my simulator vs runAll11 (real fills, all years, EGX100 + OPEN extras)
+
+| Model | Tool trades | My trades | Differ | Max |pnl diff| |
+|---|---|---|---|---|
+| ONE | 4760 | 4760 | 0 | 0.0e+0 |
+| T01 | 3708 | 3708 | 0 | 0.0e+0 |
+| T02 | 3672 | 3672 | 0 | 0.0e+0 |
+| L01 | 3357 | 3357 | 0 | 0.0e+0 |
+| L02 | 3176 | 3176 | 0 | 0.0e+0 |
+| L03 | 2752 | 2752 | 0 | 0.0e+0 |
+| L04 | 2921 | 2921 | 0 | 0.0e+0 |
+| L05 | 2758 | 2758 | 0 | 0.0e+0 |
+| L06 | 3672 | 3672 | 0 | 0.0e+0 |
+| L07 | 4032 | 4032 | 0 | 0.0e+0 |
+| P01 | 3230 | 3230 | 0 | 0.0e+0 |
+| P02 | 2142 | 2142 | 0 | 0.0e+0 |
+| P03 | 3244 | 3244 | 0 | 0.0e+0 |
+| P04 | 2190 | 2190 | 0 | 0.0e+0 |
+| P05 | 3829 | 3829 | 0 | 0.0e+0 |
+| P06 | 2915 | 2915 | 0 | 0.0e+0 |
+| H01 | 4795 | 4795 | 0 | 0.0e+0 |
+| H02 | 4838 | 4838 | 0 | 0.0e+0 |
+| H03 | 4904 | 4904 | 0 | 0.0e+0 |
+| H04 | 4714 | 4714 | 0 | 0.0e+0 |
+| H05 | 4755 | 4755 | 0 | 0.0e+0 |
+| H06 | 4820 | 4820 | 0 | 0.0e+0 |
+| L05~t15 | 2773 | 2773 | 0 | 0.0e+0 |
+| L05~t25 | 2751 | 2751 | 0 | 0.0e+0 |
+| L05~g25 | 2906 | 2906 | 0 | 0.0e+0 |
+| L05~g40 | 2718 | 2718 | 0 | 0.0e+0 |
+| L05~k10 | 2831 | 2831 | 0 | 0.0e+0 |
+| L05~k16 | 2716 | 2716 | 0 | 0.0e+0 |
+| P03~t15 | 3249 | 3249 | 0 | 0.0e+0 |
+| P03~t25 | 3244 | 3244 | 0 | 0.0e+0 |
+| P03~g25 | 3308 | 3308 | 0 | 0.0e+0 |
+| P03~g40 | 3230 | 3230 | 0 | 0.0e+0 |
+| P03~k10 | 3255 | 3255 | 0 | 0.0e+0 |
+| P03~k16 | 3241 | 3241 | 0 | 0.0e+0 |
+| L05&P03 | 3596 | 3596 | 0 | 0.0e+0 |
+| L05&H02 | 3234 | 3234 | 0 | 0.0e+0 |
+| L06&P05&H02 | 4782 | 4782 | 0 | 0.0e+0 |
+| L07&P05&H02&P03~k10 | 5041 | 5041 | 0 | 0.0e+0 |
+| L06&H02&L05~g25 | 4046 | 4046 | 0 | 0.0e+0 |
+| H02&L05~t25 | 4838 | 4838 | 0 | 0.0e+0 |
+
+All identical: true
+
+My ATR14 (14-bar SMA of true range) vs p.atr: max relative difference 0.00e+0 over all bars >= 20.
+
+## (b) Independent walk-forward selection on my rows
+
+| Year | My pick | Tool pick (wf.json) | My qualifying | Tool qualifying | ONE train WR / streak / DD / CAGR (mine) | tool |
+|---|---|---|---|---|---|---|
+| 2008 | ONE | ONE | — | — | 67.72 / 8 / -11.06 / 30.46 | 67.72 / 8 / -11.06 / 30.46 |
+| 2009 | L05 | L05 | L05, L05~t25, L05~k10, L05&L05~t25 | L05, L05~t25, L05~k10, L05&L05~t25 | 64.14 / 16 / -25.15 / 23.66 | 64.14 / 16 / -25.15 / 23.66 |
+| 2010 | ONE | ONE | — | — | 64.25 / 14 / -25.06 / 24.77 | 64.25 / 14 / -25.06 / 24.77 |
+| 2011 | ONE | ONE | — | — | 63.84 / 14 / -24.88 / 23.49 | 63.84 / 14 / -24.88 / 23.49 |
+| 2012 | ONE | ONE | — | — | 60.61 / 14 / -24.32 / 18.95 | 60.61 / 14 / -24.32 / 18.95 |
+| 2013 | ONE | ONE | — | — | 60.70 / 14 / -25.48 / 17.69 | 60.70 / 14 / -25.48 / 17.69 |
+| 2014 | ONE | ONE | — | — | 61.17 / 14 / -25.22 / 16.63 | 61.17 / 14 / -25.22 / 16.63 |
+| 2015 | ONE | ONE | — | — | 60.79 / 14 / -26.02 / 15.62 | 60.79 / 14 / -26.02 / 15.62 |
+| 2016 | ONE | ONE | — | — | 59.37 / 14 / -37.14 / 12.29 | 59.37 / 14 / -37.14 / 12.29 |
+| 2017 | ONE | ONE | — | — | 58.57 / 14 / -34.92 / 14.06 | 58.57 / 14 / -34.92 / 14.06 |
+| 2018 | ONE | ONE | — | — | 59.80 / 14 / -36.03 / 15.71 | 59.80 / 14 / -36.03 / 15.71 |
+| 2019 | ONE | ONE | — | — | 59.33 / 16 / -36.33 / 14.81 | 59.33 / 16 / -36.33 / 14.81 |
+| 2020 | ONE | ONE | — | — | 58.76 / 16 / -35.66 / 13.84 | 58.76 / 16 / -35.66 / 13.84 |
+| 2021 | ONE | ONE | — | — | 59.19 / 16 / -37.67 / 13.16 | 59.19 / 16 / -37.67 / 13.16 |
+| 2022 | ONE | ONE | — | — | 59.47 / 16 / -35.60 / 14.68 | 59.47 / 16 / -35.60 / 14.68 |
+| 2023 | ONE | ONE | — | — | 59.30 / 16 / -35.67 / 15.04 | 59.30 / 16 / -35.67 / 15.04 |
+| 2024 | ONE | ONE | — | — | 60.38 / 16 / -38.28 / 16.12 | 60.38 / 16 / -38.28 / 16.12 |
+| 2025 | ONE | ONE | — | — | 61.04 / 16 / -36.51 / 16.75 | 61.04 / 16 / -36.51 / 16.75 |
+| 2026 | ONE | ONE | — | — | 61.86 / 16 / -36.50 / 17.98 | 61.86 / 16 / -36.50 / 17.98 |
+
+Record: mine 4168 trades vs wf.json recTrades 4168; in mine but not tool 0; in tool but not mine 0.
+
+| Model | Trades | WR | Med win | Med loss | Payoff | 0–2% | Total loss | Avg loser | Streak (entry) | Net | Net w/o top 5% | Sized CAGR (shuf mean) | Sized DD (shuf mean) | Sized alphabetical |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ONE (mine) | 4264 | 61.91% | +11.20% | -13.73% | 1.19 | 3.5% | -22829 | -14.06% | 16 | 21507 | 10516 | 13.38% | -36.71% | 14.65% / -31.08% |
+| PICK (mine) | 4168 | 61.61% | +11.26% | -13.75% | 1.23 | 3.5% | -22488 | -14.05% | 16 | 21731 | 10142 | 14.14% | -36.83% | 15.62% / -31.08% |
+| ONE (wf.json) | 4264 | 61.91% | +11.20% | -13.73% | 1.19 | 3.5% | -22829 | -14.06% | 16 | 21507 | 10516 | 13.38% | -36.71% | 14.65% / -31.08% |
+| PICK (wf.json) | 4168 | 61.61% | +11.26% | -13.75% | 1.23 | 3.5% | -22488 | -14.05% | 16 | 21731 | 10142 | 14.14% | -36.83% | 15.62% / -31.08% |
+
+My gate: g1 true; g2 false (ONE itself: med win +11.20 vs med loss -13.73 -> ONE would fail g2's first clause: true); g3 true; g4 false (CAGR true, net true, top5 false); g5 overall DD true.
+Per-year sized DD within 3 pts of ONE: 18/19 (misses: 2010 -7.0 vs -4.0).
+Equal-count removal k=214: PICK 14.14 -> 3.81; ONE 13.38 -> 4.02: FLIPPED.
+Random entries (20 seeds, my simulator on the tool's random bars): trades 3068, WR 62.03%, net/trade +5.24% (sd 0.35, range +4.56…+5.84), sized CAGR alphabetical 13.00% (tool's basis) / shuffle mean 12.54% (range 9.00…16.14).
+PICK net/trade +5.21%, shuffle mean 14.14%, alphabetical 15.62%. ONE net/trade +5.04%. Seeds with net/trade above PICK: 8/20; seeds with shuffle-mean CAGR above PICK: 6/20.
+t-stat (mean R / sd R x sqrt n): PICK 15.22 (n 4168, mean R 0.450), ONE 15.42 (mean R 0.437).
+Trades opened 2009-2010 (the only years PICK differs): PICK 237 trades mean R 0.500 (sd 2.39), net 1727%, WR 55.3%, med win +12.21 / med loss -16.08; ONE 332 trades mean R 0.321 (sd 1.53), net 1504%, WR 61.1%. Welch t on mean R = 1.01.
+
+run time 130 s

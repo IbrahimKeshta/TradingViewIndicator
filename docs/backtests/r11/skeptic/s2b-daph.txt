@@ -1,0 +1,5 @@
+L05 full: 2012-07-03->2012-11-25 Lock -2.77 valid=true | 2013-06-03->2013-07-08 Lock 2.81 valid=true | 2013-07-09->2015-02-10 GiveBack 121.62 valid=false
+L05 trunc: 2012-07-03->2012-11-25 Lock -2.77 valid=true | 2013-06-03->2013-07-08 Lock 2.81 valid=true | 2013-08-21->2013-08-27 Lock -3.21 valid=true | 2013-09-08->2013-10-28 Lock 9.43 valid=true | 2013-11-13->2013-12-02 Lock 4.28 valid=true
+L02 full: 2012-07-03->2012-11-25 Lock -2.77 valid=true | 2013-06-03->2015-02-10 GiveBack 144.59 valid=false
+L02 trunc: 2012-07-03->2012-11-25 Lock -2.77 valid=true | 2013-06-05->2013-06-11 Stop -9.96 valid=true | 2013-07-09->2013-08-28 Lock 0.98 valid=true | 2013-09-05->2013-10-28 Lock 3.65 valid=true | 2013-11-13->2013-12-23 Lock 2.29 valid=true
+DAPH in extras: false; jumps (full) near 2013-2014: ["2013-09-05"]

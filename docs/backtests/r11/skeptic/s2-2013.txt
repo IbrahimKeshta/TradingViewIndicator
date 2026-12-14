@@ -1,0 +1,23 @@
+# R11 skeptic s2: truncation test at D = 2013-12-31 (test years 2008..2014) and future poisoning
+
+EXAM symbols loaded: 0; stocks full 197, truncated 135
+
+(1) Trades closed <= 2013-12-31: 22,284 compared over 22 models; models with any difference: 0. Truncated-only trades removed as end-of-data artefacts (a raw full-run trade on the stock opened earlier and closing after D): 660.
+
+(2) Selection per test year (tool selectYear11 on full vs truncated rows)
+
+| Test year | Pick full | Pick truncated | Slots scored | Slots with any score difference |
+|---|---|---|---|---|
+| 2008 | ONE | ONE | 21 / 21 | 0 |
+| 2009 | L05 | L05 | 28 / 28 | 0 |
+| 2010 | ONE | ONE | 21 / 21 | 0 |
+| 2011 | ONE | ONE | 21 / 21 | 0 |
+| 2012 | ONE | ONE | 21 / 21 | 0 |
+| 2013 | ONE | ONE | 21 / 21 | 0 |
+| 2014 | ONE | ONE | 21 / 21 | 0 |
+
+Selection years with any difference: 0.
+
+(B) Future poisoning: 161,434 exit simulations (5 random cut bars per stock, 26 models, signals in the 300 bars before each cut): 0 violations.
+
+run time 29 s
