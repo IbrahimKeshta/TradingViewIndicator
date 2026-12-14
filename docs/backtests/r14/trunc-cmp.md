@@ -1,0 +1,2 @@
+- --cut 2013-12-31: picks identical in 6/6 test years (2008 ONE, 2009 ONE, 2010 ONE, 2011 ONE, 2012 ONE, 2013 ONE); slot-score records identical 90/90.
+- --cut 2019-12-31: picks identical in 12/12 test years (2008 ONE, 2009 ONE, 2010 ONE, 2011 ONE, 2012 ONE, 2013 ONE, 2014 ONE, 2015 Q-B80, 2016 Q-B80, 2017 Q-B80, 2018 Q-B80, 2019 Q-B80); slot-score records identical 180/180.
