@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: variants: 19 fixed concrete (15 selectable K/Q/M + 2 R + 2 neighbour-only) within the cap of 24; neighbours as declared
+ok 1 - variants: 19 fixed concrete (15 selectable K/Q/M + 2 R + 2 neighbour-only) within the cap of 24; neighbours as declared
+  ---
+  duration_ms: 3.3084
+  ...
+# Subtest: base setting (no gate) = ONE trade for trade (r6 simR6 with ONE_M, r6 fills)
+ok 2 - base setting (no gate) = ONE trade for trade (r6 simR6 with ONE_M, r6 fills)
+  ---
+  duration_ms: 16.0398
+  ...
+# Subtest: reference rows equal round 13 simStock13 with the same knobs
+ok 3 - reference rows equal round 13 simStock13 with the same knobs
+  ---
+  duration_ms: 69.2498
+  ...
+# Subtest: K / Q / M / H: the simulator equals an independent greedy reference (busy logic re-run: substitution)
+ok 4 - K / Q / M / H: the simulator equals an independent greedy reference (busy logic re-run: substitution)
+  ---
+  duration_ms: 184.5398
+  ...
+# Subtest: look-ahead: block features use bars dated before the block start only; cuts; breadth from the prior date
+ok 5 - look-ahead: block features use bars dated before the block start only; cuts; breadth from the prior date
+  ---
+  duration_ms: 260.4089
+  ...
+# Subtest: block coin: share 0 = ONE, share 1 blocks every eligible stock-period; reproducible; causal draws
+ok 6 - block coin: share 0 = ONE, share 1 blocks every eligible stock-period; reproducible; causal draws
+  ---
+  duration_ms: 11.957
+  ...
+# Subtest: period coin keeps the time share and every run length
+ok 7 - period coin keeps the time share and every run length
+  ---
+  duration_ms: 11.5904
+  ...
+# Subtest: selection: 2008 forced to ONE; trades >= 40% and neighbours enter the rule; hybrids from qualifying bests; record chain
+ok 8 - selection: 2008 forced to ONE; trades >= 40% and neighbours enter the rule; hybrids from qualifying bests; record chain
+  ---
+  duration_ms: 592.8741
+  ...
+# Subtest: shuffled streaks: tie order only; alphabetical-free
+ok 9 - shuffled streaks: tie order only; alphabetical-free
+  ---
+  duration_ms: 6.341
+  ...
+# Subtest: gate: PASS / PROMISING / FAIL on stub metrics (DD must be > 1 pt shallower; shuffled streaks; pre-2018 rule)
+ok 10 - gate: PASS / PROMISING / FAIL on stub metrics (DD must be > 1 pt shallower; shuffled streaks; pre-2018 rule)
+  ---
+  duration_ms: 1.7992
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1875.0446
