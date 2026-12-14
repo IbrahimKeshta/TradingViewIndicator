@@ -32,6 +32,8 @@
 //   filtered ONE sized CAGR beats 19 of 20 random-drop seeds (same drop fraction); filtered sized DD not deeper than ONE by > 2 pts.
 // Verdict for A: the round-6 gate (gate6) vs ONE on 2008-2026. F-04L is shown for information only.
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from '../../egx100-common.mjs';
 import { spansJump } from '../../standard-report.mjs';
 import { loadEgx100 } from '../../win-loss-search.mjs';
@@ -122,6 +124,9 @@ export function simAstra(sym, bars, A, opt = {}) {
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---- run ---------------------------------------------------------------------------------------------------------------------------
+// (round 13: the run is wrapped in runAstraCheck() and only executes when this file is the entry script, so r13-entry-select.mjs can
+//  import astraSeries without running the check; the body below is unchanged.)
+export function runAstraCheck() {
 const args = parseArgs(), Lo = [], o = (...s) => Lo.push(...(s.length ? s : ['']));
 const dataDir = args.data || 'G:/tradingViewIndicator/data/egx-div', extraDir = args.extra || 'G:/tradingViewIndicator/data/egx-div-extra';
 const U = loadEgx100(dataDir), Mk = buildMarket(U), X = ctx6(U, Mk);
@@ -242,3 +247,5 @@ const text = Lo.join('\n');
 if (args.out) fs.writeFileSync(args.out, text + '\n');
 if (args.json) fs.writeFileSync(args.json, JSON.stringify(J, null, 1));
 process.stdout.write(text + '\n');
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) runAstraCheck();
