@@ -38,4 +38,7 @@ o('', `Slot-windows failing ONLY on CAGR and/or neighbours: ${cnt((s) => own(s).
 const byYear = wf.picks.map((p) => `${p.Y} ${p.scores.filter((s) => !s.why.includes('CAGR')).length}`).join(', ');
 o(`Slots with sized CAGR above ONE's, per test year: ${byYear}.`, '');
 o(`Slot-windows meeting every own rule but missing on a neighbour: ${all.filter((s) => own(s).length === 0).map((s) => `${s.Y} ${s.slot} (failing nb: ${s.nb.filter((x) => !x.ok).map((x) => x.id).join(', ')})`).join('; ') || 'none'}.`, '');
+// (e) one combined table for the results doc
+const E = [A[0], A[1], A[2], A[3], A[4], A[7], A[6], A[8], B[2], B[3], B[5], B[6], B[8], B[9]];
+o('### (e) Combined state table for the results doc — whole record 2008–2026, HINDSIGHT', '', table(E, list), '');
 process.stdout.write(OUT.join('\n') + '\n');
