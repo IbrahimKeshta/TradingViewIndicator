@@ -255,6 +255,13 @@ export function chain15(picks, rowsOf) {
   return out;
 }
 
+// The tie-order shuffles (shuf12, streakShuf) draw one random key per row in ARRAY order, so the same rows in another order give other
+// tie orders. Records are therefore put back into the engine's own order (stock order of L.stocks, then bar, base before its adds)
+// before any metric: identical row sets give identical numbers (ONE's figures are unchanged: runAll15 already emits this order).
+export function canon(rows, stockIdx) {
+  return [...rows].sort((a, b) => stockIdx.get(a.sym) - stockIdx.get(b.sym) || a.openIdx - b.openIdx || (a.leg === 'add') - (b.leg === 'add'));
+}
+
 // ---- sized sim with leg tracking (same equity path as r12 eqSim12) -------------------------------------------------------------------
 export function eqSim15(rows, { risk = 0.01, maxPos = 10, from = '2005-01-01', noLev = true, rand = null } = {}) {
   const tie = new Map(rows.map((r) => [r, rand ? rand() : 0]));
@@ -375,7 +382,7 @@ const subCell = (m) => `${fi(m.n)} / ${m.wr.toFixed(1)}% / ${sg(m.medWin, 2)}% /
 const SUBH = 'n / WR / med win / med loss / loss per trade / net per trade / streak (shuffled mean)';
 
 // ---- loading ------------------------------------------------------------------------------------------------------------------------
-export function load15(args) { return load13(args); }   // EGX100 + splitExtra(...).open only; Astra series attached (st.astra)
+export function load15(args) { const L = load13(args); L.stockIdx = new Map(L.stocks.map((s, k) => [s.sym, k])); return L; }   // EGX100 + splitExtra(...).open only; Astra attached
 function rowsFactory(L, cost = null) {
   const cache = new Map(), tallies = new Map(), ctl = new Map();
   const rowsOf = (id) => {
@@ -546,10 +553,10 @@ function stepLog(L, o) {
 const slimSub = (m) => ({ n: m.n, wr: m.wr, net: m.net, netPT: m.netPT, loss: m.loss, lossPT: m.lossPT, medWin: m.medWin, medLoss: m.medLoss, avgLoss: m.avgLoss, payoff: m.payoff, share02: m.share02, sE: m.sE, meanR: m.meanR, sdR: m.sdR });
 
 // ---- walk-forward ------------------------------------------------------------------------------------------------------------------------
-function recordControl(F, picks, seeds = 20) {
+function recordControl(F, picks, stockIdx, seeds = 20) {
   const out = [];
   for (let s = 1; s <= seeds; s++) {
-    const rec = chain15(picks.map((p) => ({ Y: p.Y, pick: p.pick })), (id) => F.ctlRows(id, s)), b = basic(rec), ad = basic(addLegs(rec)), sh = shuf12(rec, WF_FROM), ss = streakShuf(rec);
+    const rec = canon(chain15(picks.map((p) => ({ Y: p.Y, pick: p.pick })), (id) => F.ctlRows(id, s)), stockIdx), b = basic(rec), ad = basic(addLegs(rec)), sh = shuf12(rec, WF_FROM), ss = streakShuf(rec);
     out.push({ seed: s, n: b.n, adds: ad.n, wr: b.wr, lossPT: b.lossPT, netPT: b.netPT, addNetPT: ad.netPT, addWR: ad.wr, cagr: sh.cagr, dd: sh.dd, sE: ss.e });
   }
   return out;
@@ -577,7 +584,8 @@ function stepWf(L, o) {
     scores: p.scores.map((s) => ({ slot: s.slot, n: s.n, adds: s.adds, wr: s.wr, medWin: s.medWin, streak: s.streak, loss: s.loss, lossPT: s.lossPT, avgLoss: s.avgLoss, net: s.net, netPT: s.netPT, dd: s.dd, cagr: s.cagr, q: s.qualifies, why: s.why, nb: s.nb })) }));
   J.fallbackYears = fb; J.qualYears = qualYears;
   if (L.cut) { o(`Truncated run (--cut ${L.cut}): picks only; nothing else is computed.`, ''); return J; }
-  const P = picks.map((p) => ({ Y: p.Y, pick: p.pick })), rec = chain15(P, rowsOf), oneR = rec15(rowsOf('ONE'));
+  const P = picks.map((p) => ({ Y: p.Y, pick: p.pick })), rec = canon(chain15(P, rowsOf), L.stockIdx), oneR = rec15(rowsOf('ONE'));
+  if (picks.every((p) => p.pick === 'ONE') && (parity(rec, oneR) || rec.some((r, k) => keyOf(r) !== keyOf(oneR[k])))) throw new Error('all-ONE record must equal ONE row for row');
   const mb = metrics14(oneR, WF_FROM), mv = metrics14(rec, WF_FROM), yb = yearly12(oneR), yv = yearly12(rec), ra = sub(addLegs(rec));
   const { runBook, DEF } = L.r7; const f4r = rec15(runBook(L.stocks, DEF, L.Mk).rows), f4 = metrics14(f4r, WF_FROM);
   const used = [...new Set(picks.filter((p) => !p.fallback).map((p) => p.pick))];
@@ -586,9 +594,9 @@ function stepWf(L, o) {
   const eq = equalCount13(rec, oneR);
   const spl = (rows, k) => (k === 'pre' ? metrics14(rows.filter((r) => r.open < CUT), WF_FROM, { sh: false }) : metrics14(rows.filter((r) => r.open >= CUT), CUT, { sh: false }));
   const sp = { pre: [spl(oneR, 'pre'), spl(rec, 'pre'), sub(addLegs(rec).filter((r) => r.open < CUT))], post: [spl(oneR, 'post'), spl(rec, 'post'), sub(addLegs(rec).filter((r) => r.open >= CUT))] };
-  const ctlSeeds = used.length ? recordControl(F, picks) : null, cv = ctlSeeds ? ctlVerdict15(mv, ra, ctlSeeds) : null;
+  const ctlSeeds = used.length ? recordControl(F, picks, L.stockIdx) : null, cv = ctlSeeds ? ctlVerdict15(mv, ra, ctlSeeds) : null;
   const g = gate15(mb, mv, ra, yb, yv, sp, cv, eq, { bad: robustBad, pre2018 });
-  const D = rowsFactory(L, { comm: 0.60, slipMul: 2 }), recD = chain15(P, D.rowsOf), oneD = rec15(D.rowsOf('ONE'));
+  const D = rowsFactory(L, { comm: 0.60, slipMul: 2 }), recD = canon(chain15(P, D.rowsOf), L.stockIdx), oneD = rec15(D.rowsOf('ONE'));
   const mbD = metrics14(oneD, WF_FROM), mvD = metrics14(recD, WF_FROM), raD = sub(addLegs(recD));
   const spD = { pre: [spl(oneD, 'pre'), spl(recD, 'pre'), sub(addLegs(recD).filter((r) => r.open < CUT))], post: [spl(oneD, 'post'), spl(recD, 'post'), sub(addLegs(recD).filter((r) => r.open >= CUT))] };
   const gD = gate15(mbD, mvD, raD, yearly12(oneD), yearly12(recD), spD, null, null, { bad: robustBad, pre2018 });

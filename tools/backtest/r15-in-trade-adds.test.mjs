@@ -9,7 +9,7 @@ import { signalAt } from './r9-stocks.mjs';
 import { exit12, ONE_K, eqSim12 } from './r12-one-loss.mjs';
 import { astraSeries } from './research/astra/astra-check.mjs';
 import { CAP, XS, NS, TS, ALL_SLOTS, SLOTS, DROPPED, knobsOf, neighbours, describe, famOf, vid, trustOk, barOk, sigOf, simStock15, runAll15, coinOf15, phaseAEvents,
-  chain15, eqSim15, selectYear15, selectWin15, gate15, ctlVerdict15, rec15, addLegs, baseLegs } from './r15-in-trade-adds.mjs';
+  chain15, canon, eqSim15, selectYear15, selectWin15, gate15, ctlVerdict15, rec15, addLegs, baseLegs } from './r15-in-trade-adds.mjs';
 
 // ---- random fixture (as r13 / r14 tests) ----------------------------------------------------------------------------------------------
 function bars(n = 1500, seed = 3) {
@@ -217,8 +217,13 @@ test('gate: PASS / PROMISING / FAIL on stub metrics', () => {
   assert.deepEqual([c.beatC, c.beatA, c.ok, c.small], [17, 20, false, true]);
 });
 
-test('record helpers: rec15 keys on the base open; base / add views', () => {
+test('record helpers: rec15 keys on the base open; base / add views; canon restores the engine order', () => {
   const rows = [{ leg: 'base', open: '2007-12-30', baseOpen: '2007-12-30' }, { leg: 'add', open: '2008-01-05', baseOpen: '2007-12-30' }, { leg: 'base', open: '2008-02-01' }];
   assert.equal(rec15(rows).length, 1); assert.equal(baseLegs(rows).length, 2); assert.equal(addLegs(rows).length, 1);
   assert.equal(sigOf(WS[0]).length, WS[0].p.C.length);
+  const idx = new Map(WS.map((s, k) => [s.sym, k]));
+  for (const kn of [null, knobsOf('X5-T0-N2')]) {
+    const r = runAll15(WS, kn), shuffled = [...r].sort((a, b) => a.t - b.t || (a.sym < b.sym ? 1 : -1));
+    assert.deepEqual(canon(shuffled, idx).map(key), r.map(key));
+  }
 });
