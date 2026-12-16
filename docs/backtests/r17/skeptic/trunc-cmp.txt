@@ -1,0 +1,14 @@
+cut 2013-12-31: test years 2008,2009,2010,2011,2012,2013 (6); picks ONE,ONE,ONE,ONE,ONE,ONE; pick differences 0; ONE window stats differing 0; slot score cells compared 1440, differing 0
+cut 2019-12-31: test years 2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019 (12); picks ONE,ONE,ONE,ONE,ONE,ONE,ONE,ONE,ONE,ONE,ONE,ONE; pick differences 0; ONE window stats differing 0; slot score cells compared 2880, differing 0
+wf.json vs skeptic wf-rerun.json: byte-identical (902254 / 902254 bytes)
+log.json vs skeptic log-rerun.json: byte-identical (192638 / 192638 bytes)
+phase-a.json vs skeptic phasea-rerun.json: byte-identical (25495 / 25495 bytes)
+synthetic.json vs skeptic synthetic-rerun.json: byte-identical (3744 / 3744 bytes)
+trunc-2013-12-31.json vs skeptic trunc-2013-12-31.json: byte-identical (78100 / 78100 bytes)
+trunc-2019-12-31.json vs skeptic trunc-2019-12-31.json: byte-identical (156322 / 156322 bytes)
+wf-raw.md vs skeptic wf-rerun.md: identical except run time
+log-raw.md vs skeptic log-rerun.md: identical except run time
+phase-a-raw.md vs skeptic phasea-rerun.md: identical except run time
+synthetic.md vs skeptic synthetic-rerun.md: identical except run time
+trunc-2013-12-31.md vs skeptic trunc-2013-12-31.md: identical except run time
+trunc-2019-12-31.md vs skeptic trunc-2019-12-31.md: identical except run time
