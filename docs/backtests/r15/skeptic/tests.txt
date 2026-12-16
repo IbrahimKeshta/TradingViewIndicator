@@ -1,0 +1,75 @@
+TAP version 13
+# Subtest: grid: 30 slots = X {5,10,20} × T0–T4 × N {1,2}, within the cap; neighbours as declared
+ok 1 - grid: 30 slots = X {5,10,20} × T0–T4 × N {1,2}, within the cap; neighbours as declared
+  ---
+  duration_ms: 2.9112
+  ...
+# Subtest: base setting (no adds) = ONE trade for trade (r6 simR6 with ONE_M, r6 fills); every row is a base leg
+ok 2 - base setting (no adds) = ONE trade for trade (r6 simR6 with ONE_M, r6 fills); every row is a base leg
+  ---
+  duration_ms: 14.8326
+  ...
+# Subtest: adds: the simulator equals an independent reference for every slot (busy = latest leg exit; N counts open adds)
+ok 3 - adds: the simulator equals an independent reference for every slot (busy = latest leg exit; N counts open adds)
+  ---
+  duration_ms: 112.0014
+  ...
+# Subtest: add legs: real signalAt bars inside an open base window, q − i ≥ X, < N open, trust true, own fill/ATR; base unchanged by its adds
+ok 4 - add legs: real signalAt bars inside an open base window, q − i ≥ X, < N open, trust true, own fill/ATR; base unchanged by its adds
+  ---
+  duration_ms: 12.7666
+  ...
+# Subtest: look-ahead: trust and add decisions on bar q do not change when every bar after q is scrambled
+ok 5 - look-ahead: trust and add decisions on bar q do not change when every bar after q is scrambled
+  ---
+  duration_ms: 952.5512
+  ...
+# Subtest: validity: an invalid base drops its whole group; an invalid add alone
+ok 6 - validity: an invalid base drops its whole group; an invalid add alone
+  ---
+  duration_ms: 0.8999
+  ...
+# Subtest: random-add control: coin p = 0 gives the base-only run; adds sit on non-trigger, state-matched bars; reproducible; count near the variant
+ok 7 - random-add control: coin p = 0 gives the base-only run; adds sit on non-trigger, state-matched bars; reproducible; count near the variant
+  ---
+  duration_ms: 54.6079
+  ...
+# Subtest: Phase A events: every trigger inside an open valid ONE base, independent ONE trades
+ok 8 - Phase A events: every trigger inside an open valid ONE base, independent ONE trades
+  ---
+  duration_ms: 6.3562
+  ...
+# Subtest: chain15: all-ONE picks equal r6 chain; a base is skipped while an earlier record leg of the stock is open; adds follow their base
+ok 9 - chain15: all-ONE picks equal r6 chain; a base is skipped while an earlier record leg of the stock is open; adds follow their base
+  ---
+  duration_ms: 7.2375
+  ...
+# Subtest: eqSim15 has the same equity path as r12 eqSim12 (any tie order); leg statistics
+ok 10 - eqSim15 has the same equity path as r12 eqSim12 (any tie order); leg statistics
+  ---
+  duration_ms: 9.1537
+  ...
+# Subtest: selection: 2008 forced to ONE; qualifying slots meet every rule incl. neighbours
+ok 11 - selection: 2008 forced to ONE; qualifying slots meet every rule incl. neighbours
+  ---
+  duration_ms: 266.2973
+  ...
+# Subtest: gate: PASS / PROMISING / FAIL on stub metrics
+ok 12 - gate: PASS / PROMISING / FAIL on stub metrics
+  ---
+  duration_ms: 1.2331
+  ...
+# Subtest: record helpers: rec15 keys on the base open; base / add views; canon restores the engine order
+ok 13 - record helpers: rec15 keys on the base open; base / add views; canon restores the engine order
+  ---
+  duration_ms: 3.1358
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2003.6823

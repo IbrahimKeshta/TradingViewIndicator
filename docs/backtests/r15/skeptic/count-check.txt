@@ -1,0 +1,17 @@
+{
+  'avgLoss worse': 28,
+  'avgLoss better': 2,
+  'lossPT worse': 22,
+  'exit streak (shuffled) worse': 30,
+  'entry streak (shuffled) worse': 12,
+  'sized CAGR lower': 30,
+  'sized CAGR lower by > 3 pt (outside the declared tie band)': 4,
+  'sized DD deeper': 17,
+  'summed net higher': 30,
+  'net w/o top 5% higher': 30,
+  'WR >= ONE - 0.5': 30,
+  'median win >= ONE - 0.5': 30
+}
+CAGR delta vs ONE (best 5): X10-T4-N1 -0.11, X5-T2-N1 -0.43, X5-T0-N1 -0.72, X20-T1-N1 -0.98, X20-T2-N1 -1.11
+CAGR delta vs ONE (worst 5): X20-T3-N1 -2.93, X10-T2-N2 -3.33, X10-T3-N2 -3.38, X5-T0-N2 -3.77, X10-T0-N2 -3.95
+ONE avgLoss -14.058326390997616 X20-T3-N1 avgLoss -14.059284396674206
