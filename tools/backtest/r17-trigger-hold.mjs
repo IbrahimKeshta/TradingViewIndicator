@@ -136,7 +136,7 @@ export const SDESC = { R: 'SMA20 runner exit suspended', RC: 'SMA20 runner exit 
 export function describe(id) {
   if (id === 'ONE') return 'ONE (next-open entry, 1/3 at +3 ATR, SMA20 runner, 3-ATR stop, cap 120)';
   const { scope, T, k } = knobsOf(id);
-  return `while a ${TDESC[T]} fired ≤ ${k} bars ago (after the entry bar): ${SDESC[scope]}`;
+  return `while a qualifying trigger (${TDESC[T]}) fired ≤ ${k} bars ago (after the entry bar): ${SDESC[scope]}`;
 }
 
 // ---- simulator ---------------------------------------------------------------------------------------------------------------------
