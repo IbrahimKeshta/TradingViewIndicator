@@ -1,0 +1,2 @@
+--cut 2013-12-31: test years 6; picks (and would-pick) identical 6/6; window cells compared 1410 (24 slots x 8 stats + B-RND stats + K1 order + why lists): differing 598, max |diff| 2.61e+1
+--cut 2019-12-31: test years 12; picks (and would-pick) identical 12/12; window cells compared 2820 (24 slots x 8 stats + B-RND stats + K1 order + why lists): differing 1307, max |diff| 5.69e+1

@@ -1,0 +1,2 @@
+--cut 2013-12-31: closed-before-cut rows only in full 0, only in truncated 6; alphabetical-tie windows (4 models x 6 years x 9 stats = 216 cells): 0 differ; tie draw rng(9001) equal for 26/1267 shared rows
+--cut 2019-12-31: closed-before-cut rows only in full 0, only in truncated 2; alphabetical-tie windows (4 models x 12 years x 9 stats = 432 cells): 0 differ; tie draw rng(9001) equal for 42/2374 shared rows
