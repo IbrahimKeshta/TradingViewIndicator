@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: grid: 24 variants = 7 keys × W0/W3/W5 + S10/S20/S40, within the cap; neighbours as declared
+ok 1 - grid: 24 variants = 7 keys × W0/W3/W5 + S10/S20/S40, within the cap; neighbours as declared
+  ---
+  duration_ms: 2.7161
+  ...
+# Subtest: base setting = ONE trade for trade (r6 simR6 with ONE_M, r6 fills); an unlimited book takes every signal
+ok 2 - base setting = ONE trade for trade (r6 simR6 with ONE_M, r6 fills); an unlimited book takes every signal
+  ---
+  duration_ms: 11.9159
+  ...
+# Subtest: B-RND book = eqSim12 (r12 / r13-r15 sized sim) for every tie order and alphabetical ties, several slot counts
+ok 3 - B-RND book = eqSim12 (r12 / r13-r15 sized sim) for every tie order and alphabetical ties, several slot counts
+  ---
+  duration_ms: 18.7742
+  ...
+# Subtest: features: rolling beta = r9 features.beta; 52-week distance and stop are causal; percentile formula
+ok 4 - features: rolling beta = r9 features.beta; 52-week distance and stop are causal; percentile formula
+  ---
+  duration_ms: 156.5112
+  ...
+# Subtest: ranking: each key orders same-day candidates as declared; NaN last
+ok 5 - ranking: each key orders same-day candidates as declared; NaN last
+  ---
+  duration_ms: 0.5676
+  ...
+# Subtest: book invariants for every variant: ≤ maxPos open, one position per stock, slots free before a fill, queue / swap rules
+ok 6 - book invariants for every variant: ≤ maxPos open, one position per stock, slots free before a fill, queue / swap rules
+  ---
+  duration_ms: 75.3302
+  ...
+# Subtest: queue: a delayed trade uses only bars ≤ its decision bar to decide and is managed as ONE from the later fill
+ok 7 - queue: a delayed trade uses only bars ≤ its decision bar to decide and is managed as ONE from the later fill
+  ---
+  duration_ms: 0.266
+  ...
+# Subtest: variant runs never change ONE's signals; random-score control uses the same mechanics
+ok 8 - variant runs never change ONE's signals; random-score control uses the same mechanics
+  ---
+  duration_ms: 7.7447
+  ...
+# Subtest: windows: a training window is the book's own prefix (trades closed before Y, equity from settlements before Y)
+ok 9 - windows: a training window is the book's own prefix (trades closed before Y, equity from settlements before Y)
+  ---
+  duration_ms: 2.3573
+  ...
+# Subtest: selection: the rule as declared; 2008 is FORCED to B-RND even when a variant would qualify
+ok 10 - selection: the rule as declared; 2008 is FORCED to B-RND even when a variant would qualify
+  ---
+  duration_ms: 1.1404
+  ...
+# Subtest: gate: PASS / PROMISING / FAIL as declared
+ok 11 - gate: PASS / PROMISING / FAIL as declared
+  ---
+  duration_ms: 0.576
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 682.3353
