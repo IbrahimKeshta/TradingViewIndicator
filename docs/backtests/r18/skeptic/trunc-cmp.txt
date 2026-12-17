@@ -1,0 +1,57 @@
+cut 2013-12-31: 6 test years (2008-2013); picks identical 6/6; every candidate's qualify flag / reasons / aL / G identical 5/6
+cut 2019-12-31: 12 test years (2008-2019); picks identical 12/12; every candidate's qualify flag / reasons / aL / G identical 10/12
+
+Picks: 2008 ONE(forced; would r11:P05); 2009 r13:W3-0.5; 2010 r17:R-T0-k20; 2011 r13:W3-0.5; 2012 r17:H50-k20; 2013 r17:H50-k20; 2014 r17:H50-k20; 2015 r17:H50-k20; 2016 r13:W3-0.5; 2017 r14:Q-B70; 2018 r10:O:B1-70; 2019 r13:W3-0.5; 2020 r13:B80+W5-0.5; 2021 r13:W3-0.5; 2022 r13:W3-0.5; 2023 r13:W3-0.5; 2024 r10:O:B1-70; 2025 r14:Q-B70; 2026 r17:H50-k10
+
+Years each PICKED model qualified (test year): r13:W3-0.5: 2009,2011,2016,2017,2018,2019,2020,2021,2022,2023; r17:R-T0-k20: 2008,2009,2010,2011; r17:H50-k20: 2008,2009,2010,2011,2012,2013,2014,2015; r14:Q-B70: 2011,2012,2015,2016,2017,2018,2019,2020,2022,2023,2024,2025,2026; r10:O:B1-70: 2018,2019,2020,2024,2025,2026; r13:B80+W5-0.5: 2020; r17:H50-k10: 2008,2009,2010,2011,2018,2021,2022,2023,2024,2025,2026
+
+Part-2 ids that qualified in any window: none; combos built: 0
+
+Closest part-2 variant per year (fewest failed tests): 2008 TT-N10-m2(G+netPT); 2009 TT-N20-m2(netPT); 2010 TT-N10-m2(G+netPT); 2011 TT-N10-m2(G+netPT); 2012 TT-N20-m2(netPT); 2013 TT-N20-m2(netPT); 2014 TT-N20-m2(netPT); 2015 TT-N20-m2(netPT); 2016 VS12(mW); 2017 VS12(mW); 2018 VS12(mW); 2019 VS10(mW); 2020 VS12(mW); 2021 TT-N10-m1.5(WR+netPT); 2022 TT-N10-m2(WR+netPT); 2023 TT-N10-m2(WR+netPT); 2024 TT-N20-m2(netPT); 2025 TT-N20-m2(G+netPT); 2026 TT-N20-m2(G+netPT)
+
+Part-2 failure reasons summed over 19 windows x 18 variants: {"G":250,"netPT":335,"mW":57,"WR":228,"n30":18}
+
+gate: {"g1":true,"g2":true,"g3":true,"g4":true,"g5":false,"g6":true,"g7":false,"tBar":3,"verdict":"FAIL","miss":["g5","g7"]}
+pt: {"n":1887,"mean":-0.05888167689821284,"sd":0.6375639210904777,"t":-4.011828756029584}
+yT: {"m":0.28113075270003735,"sd":1.0185464779268467,"t":1.2031071409084964}
+robustBad 0, pre2018 false, cands 142
+
+split pre (ONE, PICK) wr: 56.02 / 55.25; post: 66.60 / 67.90
+doubleCost one/rec: wr 60.965/60.616, aL -14.323/-13.869, mL -14.194/-13.896, L10 31.022/30.078, G 2.388/2.477, netPT 4.366/4.378, mW 10.722/10.586
+control: beat 20; n mean 3105; aL -14.200..-13.799; G mean 3.073; netPT mean 5.032
+plateau r13:W3-0.5: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r13:W3-0.5 n2310 wr60.8 aL-13.41 G2.639 npt4.45 mW10.40 | r13:W3-1 (nb) n3191 wr60.8 aL-13.95 G2.544 npt4.43 mW10.42 | r13:W5-0.5 (nb) n1885 wr59.2 aL-13.42 G2.089 npt3.88 mW10.56
+plateau r17:R-T0-k20: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r17:R-T0-k20 n3795 wr57.6 aL-12.80 G3.610 npt5.93 mW12.52 | r17:R-T0-k10 (nb) n4156 wr60.7 aL-13.60 G3.183 npt5.22 mW11.56 | r17:RC-T0-k20 (nb) n3748 wr57.8 aL-12.84 G3.652 npt6.01 mW12.47
+plateau r17:H50-k20: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r17:H50-k20 n3860 wr59.8 aL-13.20 G3.516 npt5.77 mW11.43 | r17:H50-k10 (nb) n4166 wr60.9 aL-13.65 G3.163 npt5.20 mW11.47
+plateau r14:Q-B70: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r14:Q-B70 n2698 wr63.3 aL-13.80 G3.541 npt5.54 mW10.92
+plateau r10:O:B1-70: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r10:O:B1-70 n2831 wr64.3 aL-13.76 G3.844 npt5.79 mW10.90 | r10:O:B1-80 (nb) n3293 wr63.5 aL-13.84 G3.591 npt5.53 mW11.05
+plateau r13:B80+W5-0.5: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r13:B80+W5-0.5 n1441 wr60.4 aL-13.43 G2.381 npt4.07 mW10.65 | r13:B70 (nb) n2831 wr64.3 aL-13.76 G3.844 npt5.79 mW10.90 | r13:B90 (nb) n3747 wr62.9 aL-13.95 G3.484 npt5.52 mW11.20 | r13:W5-1 (nb) n2748 wr59.7 aL-13.74 G2.251 npt4.09 mW10.58 | r13:W3-0.5 (nb) n2310 wr60.8 aL-13.41 G2.639 npt4.45 mW10.40
+plateau r17:H50-k10: ONE n4268 wr61.9 aL-14.06 G3.036 npt5.03 mW11.20 | r17:H50-k10 n4166 wr60.9 aL-13.65 G3.163 npt5.20 mW11.47 | r17:H50-k20 (nb) n3860 wr59.8 aL-13.20 G3.516 npt5.77 mW11.43
+
+Training-window margins of each pick (aL pick - aL ONE, G pick - G ONE): 2009 r13:W3-0.5 1.31/0.283 n363/608; 2010 r17:R-T0-k20 1.04/1.018 n698/786; 2011 r13:W3-0.5 1.30/0.183 n519/921; 2012 r17:H50-k20 0.87/0.345 n937/1018; 2013 r17:H50-k20 0.96/0.243 n1065/1150; 2014 r17:H50-k20 0.87/0.128 n1167/1267; 2015 r17:H50-k20 0.84/0.340 n1374/1497; 2016 r13:W3-0.5 0.73/0.118 n869/1580; 2017 r14:Q-B70 0.63/0.142 n1110/1745; 2018 r10:O:B1-70 0.70/0.166 n1312/2020; 2019 r13:W3-0.5 0.64/0.200 n1215/2208; 2020 r13:B80+W5-0.5 1.31/0.243 n787/2374; 2021 r13:W3-0.5 0.80/0.114 n1434/2607; 2022 r13:W3-0.5 0.89/0.188 n1582/2882; 2023 r13:W3-0.5 1.01/0.226 n1703/3125; 2024 r10:O:B1-70 0.44/0.252 n2252/3503; 2025 r14:Q-B70 0.41/0.307 n2407/3876; 2026 r17:H50-k10 0.40/0.103 n4186/4292
+
+Whole-record part-2 vs matched random control (mean of 20): TT-N10-m2 aL -11.80 vs -12.63 (20/20), G 2.897 vs 2.966, net/t 4.69 vs 4.84, n 4530 vs 4409
+TT-N10-m1.5 aL -10.59 vs -11.79 (20/20), G 2.790 vs 2.897, net/t 4.47 vs 4.70, n 4704 vs 4499
+TT-N20-m2 aL -12.71 vs -13.37 (20/20), G 2.933 vs 3.013, net/t 4.80 vs 4.96, n 4418 vs 4332
+TT-N20-m1.5 aL -11.93 vs -12.90 (20/20), G 2.848 vs 2.976, net/t 4.64 vs 4.88, n 4523 vs 4379
+MA-B-m2 aL -12.41 vs -12.46 (18/20), G 2.920 vs 3.017, net/t 4.76 vs 4.87, n 4436 vs 4421
+MA-B-m1.5 aL -11.39 vs -11.17 (0/20), G 2.897 vs 2.967, net/t 4.65 vs 4.71, n 4537 vs 4567
+MA-X-m2 aL -12.36 vs -12.80 (20/20), G 2.633 vs 2.910, net/t 4.45 vs 4.79, n 4503 vs 4410
+MA-X-m1.5 aL -11.08 vs -11.56 (20/20), G 2.541 vs 2.812, net/t 4.24 vs 4.58, n 4659 vs 4558
+VS8 aL -7.49 vs -14.05 (20/20), G 2.630 vs 2.196, net/t 3.43 vs 4.03, n 915 vs 1019
+VS10 aL -9.18 vs -14.06 (20/20), G 3.186 vs 2.639, net/t 4.22 vs 4.53, n 1735 vs 1781
+VS12 aL -10.62 vs -14.01 (20/20), G 3.327 vs 2.762, net/t 4.64 vs 4.65, n 2599 vs 2569
+VK8 aL -9.82 vs -10.18 (20/20), G 2.815 vs 2.640, net/t 4.35 vs 4.26, n 4789 vs 4755
+VK10 aL -11.29 vs -11.61 (20/20), G 2.900 vs 2.807, net/t 4.58 vs 4.57, n 4590 vs 4544
+VK12 aL -12.47 vs -12.62 (20/20), G 2.971 vs 2.918, net/t 4.77 vs 4.78, n 4445 vs 4419
+PA-a1-b1.5 aL -10.79 vs -9.44 (0/20), G 2.651 vs 2.522, net/t 4.37 vs 4.07, n 4625 vs 4900
+PA-a1.5-b1.5 aL -11.65 vs -9.90 (0/20), G 2.764 vs 2.592, net/t 4.57 vs 4.20, n 4489 vs 4813
+PA-a1.5-b1 aL -10.67 vs -8.39 (0/20), G 2.722 vs 2.360, net/t 4.46 vs 3.82, n 4579 vs 5078
+PA-a2-b1 aL -11.93 vs -8.98 (0/20), G 2.907 vs 2.403, net/t 4.77 vs 3.93, n 4428 vs 4964
+
+Synthetic: ONE n3574 aL -14.15 G 1.256 npt 2.52
+TT-N10-m2 n3830 aL -11.89 G 0.927 npt 2.03 | ctl aL -12.70 G 1.041 beat 20
+MA-B-m2 n3746 aL -12.58 G 0.962 npt 2.11 | ctl aL -12.02 G 0.889 beat 0
+MA-X-m2 n3708 aL -12.94 G 1.008 npt 2.19 | ctl aL -12.61 G 1.028 beat 0
+VS10 n1154 aL -10.19 G 1.169 npt 1.88 | ctl aL -14.11 G 1.005 beat 20
+VK10 n3822 aL -11.87 G 0.991 npt 2.06 | ctl aL -12.03 G 0.968 beat 20
+PA-a1.5-b1.5 n3786 aL -11.99 G 0.946 npt 2.06 | ctl aL -10.23 G 0.716 beat 0

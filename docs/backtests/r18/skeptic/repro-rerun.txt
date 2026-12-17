@@ -1,0 +1,12 @@
+repro-2026-12-10 md identical
+repro-2026-12-10 json identical
+Exact: 13 of 13. Outside 0.1% trades / 0.2% net and total loss: none.
+repro-2026-12-13 md identical
+repro-2026-12-13 json identical
+Exact: 44 of 69; not exact: r11:T01, r11:T02, r11:L01, r11:L06, r11:L07, r11:H03, r11:H06, r11:L06~t15, r11:L06~t25, r11:L06~g25, r11:L06~g40, r11:L06~k10, r11:L06~k16, r11:L06&P06, r11:L06&H06, r11:L06&L06~g25, r11:P06&H06, r11:H06&L06~g25, r11:L06&P06&H06&L06~g25, r12:D01, r12:D02, r12:D03, r12:D04, r12:D05, r12:D06. Outside 0.1% trades / 0.2% net and total loss: r11:L07.
+repro-2026-12-14 md identical
+repro-2026-12-14 json identical
+Exact: 48 of 48. Outside 0.1% trades / 0.2% net and total loss: none.
+repro-2026-12-16 md identical
+repro-2026-12-16 json identical
+Exact: 23 of 23. Outside 0.1% trades / 0.2% net and total loss: none.
