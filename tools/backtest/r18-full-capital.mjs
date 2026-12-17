@@ -419,9 +419,29 @@ function rowsFactory(L, cost = null) {
   };
   const recOf = (id) => canon18(rec18(rowsOf(id)), L.stockIdx);
   const ctlRows = (id, seed) => {
-    if (id === 'ONE' || isP1(id)) return rowsOf(id);   // part-1 picks keep their own rows (their rounds ran their own controls)
+    if (id === 'ONE') return rowsOf(id);
     const key = `${id}|${seed}`;
-    if (!ctl.has(key)) { const kn = knobs2(id), K = ctlSpec(kn, rowsOf(id), stats.get(id)); ctl.set(key, runAll18(L.stocks, kn, { cost, ctl: K, seed })); }
+    if (ctl.has(key)) return ctl.get(key);
+    if (isP1(id)) {
+      // part-1 picks (added after the first wf run showed only part-1 picks, so the protocol's item-6 control exists for them):
+      // r17 holds -> round 17's own matched random-hold control (ctlOf17); entry filters / blocks (r10, r13, r14) -> random skip of the
+      // same share per signal year (share_Y = 1 - variant trades / ONE trades, by signal year); other rounds: no control (null).
+      const [r, x] = split1(id);
+      if (r === 'r17') { const M = new Map(); R17.runAll17(L.stocks, R17.knobsOf(x), { cost, match: M }); ctl.set(key, R17.runAll17(L.stocks, R17.knobsOf(x), { cost, ctlOf: R17.ctlOf17(M, seed) })); }
+      else if (r === 'r10' || r === 'r13' || r === 'r14') {
+        const cnt = (rows) => { const m = new Map(); for (const q of rows) { const Y = +q.open.slice(0, 4); m.set(Y, (m.get(Y) || 0) + 1); } return m; };
+        if (!ctl.has(`${id}|K`)) {
+          // share calibrated so the control's trade count per signal year matches the variant's: s1 = 1 - n_var / n_ONE, one calibration run
+          // (seed 0), then keep_2 = keep_1 x n_var / n_ctl1 (a skip frees the stock, so random skipping alone takes more trades)
+          const a = cnt(rowsOf(id)), b = cnt(rowsOf('ONE')), K1 = { vs: new Map([...b].map(([Y, n]) => [Y, Math.max(0, 1 - (a.get(Y) || 0) / n)])), vk: new Map() };
+          const c1 = cnt(runAll18(L.stocks, knobs2('VS8'), { cost, ctl: K1, seed: 100 }));
+          ctl.set(`${id}|K`, { vs: new Map([...K1.vs].map(([Y, s]) => [Y, Math.min(1, Math.max(0, 1 - (1 - s) * (a.get(Y) || 0) / Math.max(1, c1.get(Y) || 0)))])), vk: new Map() });
+        }
+        ctl.set(key, runAll18(L.stocks, knobs2('VS8'), { cost, ctl: ctl.get(`${id}|K`), seed: 100 + seed }));
+      } else ctl.set(key, null);
+      return ctl.get(key);
+    }
+    const kn = knobs2(id), K = ctlSpec(kn, rowsOf(id), stats.get(id)); ctl.set(key, runAll18(L.stocks, kn, { cost, ctl: K, seed }));
     return ctl.get(key);
   };
   return { rowsOf, recOf, ctlRows, statsOf: (id) => stats.get(id), p2: () => [...p2] };
@@ -687,7 +707,8 @@ function stepWf(L, o) {
   const pt = pairedT(rec, oneR);
   const yT = (() => { const d = YEARS.map((Y) => { const a = lens(rec.filter((r) => +r.open.slice(0, 4) === Y)), b = lens(oneR.filter((r) => +r.open.slice(0, 4) === Y)); return a.aL - b.aL; }); const m = mean(d), sd = Math.sqrt(d.reduce((s, x) => s + (x - m) ** 2, 0) / (d.length - 1)); return { m, sd, t: sd ? m / sd * Math.sqrt(d.length) : 0 }; })();
   const sp = { pre: [full(oneR.filter((r) => r.open < CUT), WF_FROM, false), full(rec.filter((r) => r.open < CUT), WF_FROM, false)], post: [full(oneR.filter((r) => r.open >= CUT), CUT, false), full(rec.filter((r) => r.open >= CUT), CUT, false)] };
-  const ctlSeeds = used.some((id) => !isP1(id)) ? recordControl(F, picks, L.stockIdx) : null, cv = ctlSeeds ? { beat: ctlSeeds.filter((s) => mv.aL > s.aL).length } : null;
+  const ctlOk = used.length && used.every((id) => F.ctlRows(id, 1) !== null);
+  const ctlSeeds = ctlOk ? recordControl(F, picks, L.stockIdx) : null, cv = ctlSeeds ? { beat: ctlSeeds.filter((s) => mv.aL > s.aL).length } : null;
   const g = gate18(mb, mv, sp, cv, { bad: robustBad, pre2018, t: pt.t, cands });
   const D = rowsFactory(L, { comm: 0.60, slipMul: 2 }), recD = canon18(chain(P, D.rowsOf), L.stockIdx), oneD = D.recOf('ONE'), mbD = full(oneD), mvD = full(rec.length ? recD : []);
   o('## 3. Per-year table (lens; trades opened that year)', '', '| Year | Pick | ONE n / WR / aL / mL / L10 / G×100 | PICK n / WR / aL / mL / L10 / G×100 | aL smaller? |', '|---|---|---|---|---|');
@@ -703,8 +724,8 @@ function stepWf(L, o) {
     J.sets[name] = Object.fromEntries(list);
   }
   o('## 5. Controls and robustness', '');
-  if (ctlSeeds) o(`- Record random-rule control (each picked part-2 year's rule replaced by its matched random rule; ONE and part-1 years unchanged; 20 seeds): control aL ${band(ctlSeeds, 'aL', 3)}% vs PICK ${sg(mv.aL, 3)}% → PICK smaller in ${cv.beat}/20; control WR mean ${mean(ctlSeeds.map((s) => s.wr)).toFixed(2)}% vs ${mv.wr.toFixed(2)}%; control G×100 mean ${sg(mean(ctlSeeds.map((s) => s.G)), 3)} vs ${sg(mv.G, 3)}; control L10 mean ${mean(ctlSeeds.map((s) => s.L10)).toFixed(2)}% vs ${mv.L10.toFixed(2)}%.`);
-  else o(`- ${used.length ? 'Only part-1 variants were picked (their own rounds ran their controls; no part-2 random rule applies)' : 'No year picked a variant (record = ONE)'}: no record random-rule control to run.`);
+  if (ctlSeeds) o(`- Record random-rule control (each picked year's rule replaced by its matched random rule: part-2 rules as declared; r17 holds by round 17's random-hold control; r10 / r13 / r14 entry filters by a random skip of the same share per signal year; ONE years unchanged; 20 seeds): control aL ${band(ctlSeeds, 'aL', 3)}% vs PICK ${sg(mv.aL, 3)}% → PICK smaller in ${cv.beat}/20; control WR mean ${mean(ctlSeeds.map((s) => s.wr)).toFixed(2)}% vs ${mv.wr.toFixed(2)}%; control G×100 mean ${sg(mean(ctlSeeds.map((s) => s.G)), 3)} vs ${sg(mv.G, 3)}; control L10 mean ${mean(ctlSeeds.map((s) => s.L10)).toFixed(2)}% vs ${mv.L10.toFixed(2)}%; control trades mean ${fi(mean(ctlSeeds.map((s) => s.n)))} vs ${fi(mv.n)}.`);
+  else o(`- ${used.length ? 'A picked model has no matched random rule implemented (r7 / r11 / r12)' : 'No year picked a variant (record = ONE)'}: no record random-rule control.`);
   o(`- Paired t of the loss cut (entries in both records: ${fi(pt.n)}; d = min(pnl_PICK, 0) − min(pnl_ONE, 0)): mean ${sg(pt.mean, 4)} pts, sd ${pt.sd.toFixed(3)}, t = ${pt.t.toFixed(2)} (bar ${g.tBar}: candidates ${cands} ${cands > 100 ? '> 100' : '≤ 100'}). Per-year paired t of aL (19 years, information): mean ${sg(yT.m, 3)}, t = ${yT.t.toFixed(2)}.`,
     `- Picked years without passing neighbours: ${robustBad}; every picked model qualified in a window ending ≤ 2017: ${used.length ? (pre2018 ? 'yes' : 'NO') : '— (no pick)'}.`,
     `- Double costs (0.60% commission, 2× slippage, same picks): ONE ${fi(mbD.n)} trades, WR ${mbD.wr.toFixed(2)}%, aL ${sg(mbD.aL, 3)}%, mL ${sg(mbD.mL, 2)}%, L10 ${mbD.L10.toFixed(2)}%, G×100 ${sg(mbD.G, 3)}, net/trade ${sg(mbD.netPT, 3)}%; PICK ${fi(mvD.n)} trades, WR ${mvD.wr.toFixed(2)}%, aL ${sg(mvD.aL, 3)}%, mL ${sg(mvD.mL, 2)}%, L10 ${mvD.L10.toFixed(2)}%, G×100 ${sg(mvD.G, 3)}, net/trade ${sg(mvD.netPT, 3)}%. Item 1 at double costs ${yn(g1of(mvD, mbD))}, item 2 ${yn(g2of(mvD))}, item 3 ${yn(mvD.G >= mbD.G && mvD.netPT >= mbD.netPT)}.`,
