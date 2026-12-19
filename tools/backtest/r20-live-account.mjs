@@ -17,7 +17,9 @@
 //   The first signal whose indicator trade is still open at the data end is kept (the account may hold it; marked to market).
 // Universe: EGX100 + OPEN extras; an extra's signal is skipped when the stock is not point-in-time liquid at the signal bar (liquidAt,
 //   as rounds 7-19). Trades spanning an unadjusted restructuring (spansJump on the indicator trade): mechanic 7.
-// Account: 1,000,000 EGP; max 8 positions (pending entry orders count; a position whose full exit order is placed does not);
+// Account: 1,000,000 EGP; max 8 positions (pending entry orders count; a position counts until it is fully sold, so the account never
+//   holds more than 8 names: protocol "max 8 open at once"; the reading "a slot frees when the full exit order is placed" is the
+//   information row 'info: slot freed when the exit is ordered');
 //   size = equity at the signal-day close / 8, capped by free settled cash (and the ADV cap). Buys: integer shares; the budget is
 //   reserved at the signal close; unused budget returns at the fill. Below 10,000 EGP the signal is skipped.
 // Priority: the day's signals are taken in a random order (seed s: rng(9001 + s - 1), Fisher-Yates per day; s = 1..20).
@@ -69,12 +71,13 @@ export const MODES = ['OPEN', 'CLOSE'];
 export const SEEDS = 20, SEED0 = 9001, EARLY_CUT_TO = '2016-01-01', R19_CUT_TO = '2020-01-01';
 export const MODELS = ['ONE', 'X-IDX', 'U5', 'U5-early'];
 export const PERIODS = [{ id: '2008-2026', from: '2008-01-01' }, { id: '2020-2026', from: '2020-01-01' }];
-export const LIVE = Object.freeze({ mode: 'OPEN', timing: true, costs: true, locked: true, liq: true, t2: true, jumps: true, tax: false, costMul: 1, unlimited: false, openEnd: true });
+export const LIVE = Object.freeze({ mode: 'OPEN', timing: true, costs: true, locked: true, liq: true, t2: true, jumps: true, tax: false, costMul: 1, unlimited: false, openEnd: true, slotOnExit: false });
 export const OFF = Object.freeze({ mode: 'OPEN', timing: false, costs: true, locked: false, liq: false, t2: false, jumps: false, tax: false, costMul: 1, unlimited: true, openEnd: false });
 export const SENS = [
   ['LIVE', {}], ['1 off: exits at trigger close', { timing: false }], ['2 off: no slippage or costs', { costs: false }], ['3 off: no locked days', { locked: false }],
   ['4 off: no liquidity caps', { liq: false }], ['5 off: cash settles at once', { t2: false }], ['7 off: restructurings skipped', { jumps: false }],
   ['8 on: 10% tax on realised gain', { tax: true }], ['9 on: double costs', { costMul: 2 }],
+  ['info: slot freed when the exit is ordered', { slotOnExit: true }],
 ];
 
 // ---- indicator trades (the signal stream) ----------------------------------------------------------------------------------------
@@ -131,7 +134,7 @@ export function simAccount(W, model, cfgIn = {}, { seed = 1, from = '2008-01-01'
   let gEnd = cal.length - 1; if (to) while (gEnd >= 0 && cal[gEnd] > to) gEnd--;
   let cash = capital, reserved = 0, unsettledAmt = 0, taxPaid = 0, realisedY = 0, signals = 0, partial = { liq: 0, cash: 0 };
   const unsettled = [], pos = new Map(), pend = new Map(), trades = [], eq = [], miss = { held: 0, slot: 0, cash: 0, liquidity: 0, locked: 0, universe: 0, jump: 0 };
-  let carriedEntries = 0, carriedExits = 0, jumpHeld = 0, peakPos = 0;
+  let carriedEntries = 0, carriedExits = 0, jumpHeld = 0, peakPos = 0, minCash = capital;
   const close2 = { entries: 0, cutEntry: 0, lockedEntry: 0, exits: 0, cutExit: 0, lockedExit: 0, topups: 0 };
   const credit = (g, amt) => { if (cfg.t2 && !unl) { unsettled.push({ g: g + 2, amt }); unsettledAmt += amt; } else cash += amt; };
   const lastDayOfYear = (g) => g === gEnd || cal[g + 1].slice(0, 4) !== cal[g].slice(0, 4);
@@ -247,6 +250,7 @@ export function simAccount(W, model, cfgIn = {}, { seed = 1, from = '2008-01-01'
     if (cfg.tax && lastDayOfYear(g)) { if (realisedY > 0) { const tx = TAX * realisedY; cash -= tx; taxPaid += tx; } realisedY = 0; }
     else if (lastDayOfYear(g)) realisedY = 0;
     const equity = cash + reserved + unsettledAmt + mtm;
+    if (cash < minCash) minCash = cash;
     eq.push(equity); peakPos = Math.max(peakPos, npos); eq.npos ||= []; eq.npos.push(npos);
     // 5. signals at the close -> orders for the next bar's open
     const day = W.sig[model].get(g);
@@ -260,7 +264,7 @@ export function simAccount(W, model, cfgIn = {}, { seed = 1, from = '2008-01-01'
         if (!cfg.jumps && t.jump) { miss.jump++; continue; }
         if (pos.has(s) || pend.has(s)) { miss.held++; continue; }
         if (unl) { pend.set(s, { t, budget: 0, partial: false }); continue; }
-        let used = 0; for (const E of pend.values()) if (!E.topup) used++; for (const P of pos.values()) if (!P.exiting) used++;
+        let used = 0; for (const E of pend.values()) if (!E.topup) used++; for (const P of pos.values()) if (!(cfg.slotOnExit && P.exiting)) used++;
         if (used >= maxPos) { miss.slot++; continue; }
         const slice = equity / maxPos, adv = cfg.liq ? ADV_SHARE * t.adv : Infinity, budget = Math.min(slice, cash, adv);
         if (budget < MIN_ORDER) { if (adv < MIN_ORDER) miss.liquidity++; else miss.cash++; continue; }
@@ -284,7 +288,7 @@ export function simAccount(W, model, cfgIn = {}, { seed = 1, from = '2008-01-01'
   const openAtEnd = [];
   for (const P of pos.values()) openAtEnd.push({ sym: P.st.sym, sig: P.st.bars[P.t.i].date, entry: P.st.bars[P.entryK].date, value: P.sh * P.lastC + P.proceeds, buy: P.buy });
   const dates = cal.slice(g0, gEnd + 1);
-  return { model, cfg, seed, from, capital, dates, eq: Float64Array.from(eq), npos: Int16Array.from(eq.npos || []), trades, openAtEnd, signals, miss, partial, carriedEntries, carriedExits, jumpHeld, maxPos: peakPos, taxPaid, close2, pendingAtEnd: pend.size };
+  return { model, cfg, seed, from, capital, dates, eq: Float64Array.from(eq), npos: Int16Array.from(eq.npos || []), trades, openAtEnd, signals, miss, partial, carriedEntries, carriedExits, jumpHeld, maxPos: peakPos, minCash, taxPaid, close2, pendingAtEnd: pend.size };
 }
 
 // ---- metrics -------------------------------------------------------------------------------------------------------------------------
@@ -324,7 +328,7 @@ export function runStats(res) {
   let inv = 0, ps = 0; for (let i = 0; i < nd; i++) { if (res.npos[i] > 0) inv++; ps += res.npos[i]; }
   return { ...c, ...t, invested: 100 * inv / nd, avgPos: ps / nd, maxPos: res.maxPos, taken: res.trades.length + res.openAtEnd.length, openEnd: res.openAtEnd.length, signals: res.signals,
     miss: res.miss, partialLiq: res.partial.liq, partialCash: res.partial.cash, carriedEntries: res.carriedEntries, carriedExits: res.carriedExits, jumpHeld: res.jumpHeld, taxPaid: res.taxPaid,
-    jumpTrades: res.trades.filter((x) => x.jump).length, close2: res.close2 };
+    jumpTrades: res.trades.filter((x) => x.jump).length, close2: res.close2, minCash: res.minCash };
 }
 // EGX30 buy-and-hold over the account's dates (index close, no costs, no dividends: the price index)
 export function buyHold(ixBars, dates, capital = START_CAP) {
@@ -455,6 +459,9 @@ export function report(J, o) {
     const one = agg(runsOf(P.id, 'ONE'), (s) => s.dd).med;
     const best = ms.filter(([, r]) => agg(r, (s) => s.dd).med >= one).reduce((a, [l, r]) => { const c = agg(r, (s) => s.cagr).med; return !a || c > a[1] ? [l, c] : a; }, null);
     o(`## ${P.id} account (1,000,000 EGP from ${P.from}; LIVE = every mechanic on)`, '');
+    { const all = J.runs.filter((r) => r.period === P.id), info = SENS[SENS.length - 1][0], mp = Math.max(...all.filter((r) => r.cfg !== info).map((r) => r.st.maxPos)), mpI = Math.max(...all.filter((r) => r.cfg === info).map((r) => r.st.maxPos));
+      const mc = Math.min(...all.map((r) => r.st.minCash ?? NaN)), mcNoTax = Math.min(...all.filter((r) => r.cfg !== SENS[7][0]).map((r) => r.st.minCash ?? NaN));
+      o(`Ledger checks over all ${all.length} accounts of this period (every model, mode, config, order): most positions held at any close ${mp} (information row "${info}": ${mpI}); lowest free settled cash at a close ${fi(mc)} EGP, ${fi(mcNoTax)} EGP without the tax row (the tax is taken from cash at the year's last close even when the account is fully invested, a small overdraft until the next sale).`, ''); }
     o('### (a) Trades and win size (closed account trades)', ''); table(o, ms.map(([l, r]) => [l, medRow(TA_, r)]), TA_);
     o('### (b) Money (EGP), streak, account curve', '');
     const bhRow = TB_.map(([h]) => (h === 'CAGR' ? bh.cagr : h === 'Max DD' ? bh.dd : null));

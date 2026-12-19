@@ -134,7 +134,7 @@ test('parity: every mechanic off and unlimited slots = the research rows trade f
   assert.deepEqual(ind.map(key).sort(), res.map(key).sort());
   const acc = simAccount(buildWorld(WS, { ONE: trades }), 'ONE', OFF, { from: '1900-01-01' }).trades.map((t) => ({ sym: t.sym, open: t.sig, close: t.exit, pnl: t.pnlRes }));
   assert.deepEqual(acc.map(key).sort(), res.map(key).sort());
-  // the LIVE account on the same world runs, keeps cash >= 0 at the end and never holds more than 8 positions after a fill
+  // the LIVE account on the same world runs, keeps equity > 0 and never holds more than 8 positions at a close
   const W = buildWorld(WS, { ONE: trades });
-  for (const mode of ['OPEN', 'CLOSE']) { const r = simAccount(W, 'ONE', { ...LIVE, mode }, { from: '2005-01-01' }), s = runStats(r); assert.ok(s.end > 0 && s.maxPos <= 8 + 1, mode + ' ' + JSON.stringify({ end: s.end, maxPos: s.maxPos })); }
+  for (const mode of ['OPEN', 'CLOSE']) { const r = simAccount(W, 'ONE', { ...LIVE, mode }, { from: '2005-01-01' }), s = runStats(r); assert.ok(s.end > 0 && s.maxPos <= 8, mode + ' ' + JSON.stringify({ end: s.end, maxPos: s.maxPos })); }
 });
