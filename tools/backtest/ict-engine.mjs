@@ -76,6 +76,12 @@ export const DEFAULTS = Object.freeze({
   requireAvwap: false,
   // Research (round 19): true drops the PB range pillar (a pullback setup may open inside a major range). Default false = Pine.
   relaxRange: false,
+  // Research (round 19 Phase B), all default = Pine: momRsiLen / momRsiThr = the RSI member of the momentum point (null = rsiLength,
+  // threshold 50); momNeedAll = every enabled momentum member must hold (default: ceil(enabled / 2)). opts.longGate(i) -> bool, when
+  // given, is ANDed into the long pullback setup and the long trailing-stop entry (a research hook; absent = no effect).
+  momRsiLen: null,
+  momRsiThr: 50,
+  momNeedAll: false,
   // Index filter
   requireIndexTrend: false,
   indexMode: 'Auto', // "Auto" | "EGX30" | "EGX70"
@@ -616,7 +622,8 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
 
   // ---- scoring ----
   const momEnabledCount = (cfg.momRsi ? 1 : 0) + (cfg.momMacd ? 1 : 0) + (cfg.momStoch ? 1 : 0);
-  const momNeed = Math.ceil(momEnabledCount / 2);
+  const momNeed = cfg.momNeedAll ? momEnabledCount : Math.ceil(momEnabledCount / 2);
+  const rsiMom = cfg.momRsiLen === null || cfg.momRsiLen === cfg.rsiLength ? rsi : taRsi(C, cfg.momRsiLen);
   const momOn = cfg.scoreMomentum && momEnabledCount > 0;
   const climaxFound = (isLong, i, volReady) => {
     let found = false;
@@ -635,7 +642,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
   };
   // All per-bar confirmation booleans for one side.
   const confirmState = (isLong, i) => {
-    const rsiOk = isLong ? rsi[i] > 50 : rsi[i] < 50;
+    const rsiOk = isLong ? rsiMom[i] > cfg.momRsiThr : rsiMom[i] < 100 - cfg.momRsiThr;
     const macdOk = isLong ? macdLine[i] > macdSig[i] : macdLine[i] < macdSig[i];
     const stochOk = isLong ? stochK[i] > stochD[i] : stochK[i] < stochD[i];
     const maOk = isLong ? C[i] > ma[i] : C[i] < ma[i];
@@ -1045,7 +1052,8 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     const rangeBlocks = inRange && !cfg.relaxRange;
     const bullHardOk = intSt.trend === 'up' && effBullHit && !rangeBlocks && htfLongOk(i) && idxLongOkAt(i) && avwapLongOk;
     const bearHardOk = intSt.trend === 'down' && effBearHit && !rangeBlocks && htfShortOk(i) && idxShortOkAt(i) && avwapShortOk;
-    const longSetup = bullHardOk && scoreLong >= cfg.minScore && filtLongOk(i);
+    const longGateOk = !opts.longGate || opts.longGate(i);
+    const longSetup = bullHardOk && scoreLong >= cfg.minScore && filtLongOk(i) && longGateOk;
     const shortSetup = bearHardOk && scoreShort >= cfg.minScore;
     serLongSetup[i] = longSetup ? 1 : 0; serShortSetup[i] = shortSetup ? 1 : 0;
     if (i === n - 1) {
@@ -1140,7 +1148,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     // --- open: trailing stop model ---
     if (cfg.useTrailModel) {
       const structOk = (isLong) => !cfg.trailRequireTrend || (!inRange && intSt.trend === (isLong ? 'up' : 'down'));
-      const trailLongEntry = trailFlipLong && structOk(true) && (!cfg.trailUseScore || scoreLong >= cfg.minScore) && idxLongOkAt(i) && avwapLongOk;
+      const trailLongEntry = trailFlipLong && structOk(true) && (!cfg.trailUseScore || scoreLong >= cfg.minScore) && idxLongOkAt(i) && avwapLongOk && longGateOk;
       const trailShortEntry = trailFlipShort && structOk(false) && (!cfg.trailUseScore || scoreShort >= cfg.minScore) && !cfg.longOnly && idxShortOkAt(i) && avwapShortOk;
       if (!trTrade && trailLongEntry) {
         const st = trailLongStop, risk = C[i] - st;

@@ -79,7 +79,7 @@ function macdAbove(C, f, s, g) {
   const ef = TA.taEma(C, f), es = TA.taEma(C, s), line = Float64Array.from(ef, (v, i) => v - es[i]), sig = TA.taEma(line, g);
   return Uint8Array.from(line, (v, i) => (v > sig[i] ? 1 : 0));
 }
-function indexRegime(bars, sym, indexBars) {
+export function indexRegime(bars, sym, indexBars) {
   const n = bars.length, out = new Int8Array(n).fill(2);
   if (!indexBars?.EGX30) return out;
   const ser = (ib) => {
