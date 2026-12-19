@@ -481,7 +481,7 @@ export function report(J, o) {
     o('', '### Mode CLOSE: how often the closing session fill was limited (median per account)', '', '| Model | Close entries tried | Cut by the 2% cap | Locked signal day | Top-ups at next open | Close exits tried | Exits cut by the 2% cap | Exits on a locked day |', '|---|---|---|---|---|---|---|---|');
     for (const m of MODELS) { const r = runsOf(P.id, m, 'LIVE', 'CLOSE'), c = (k) => fi(agg(r, (s) => s.close2[k]).med); o(`| ${LAB[m]}·C | ${c('entries')} | ${c('cutEntry')} | ${c('lockedEntry')} | ${c('topups')} | ${c('exits')} | ${c('cutExit')} | ${c('lockedExit')} |`); }
     o('');
-    o('### Research vs live (net per trade, %)', '', '| Model | Research trades | Research net/t | Research WR | Live trades (closed) | Live net/t | Live trades, research formula | Gap: live − research | Of which fills (live − research formula) | Of which selection |', '|---|---|---|---|---|---|---|---|---|---|');
+    o('### Research vs live (net per trade, %)', '', 'Research = the model\'s research rows (every closed, liquid, no-jump indicator trade with signal in the period; next-open entry, exits at the trigger close). "Research formula on live fills" re-prices each account trade with the research pnl formula on its own raw fills, so the gap splits into the cost model (integer shares, 0.15% per side vs 0.30% round trip: live − research formula) and everything else (which trades the account could take + next-open / carried execution: research formula − research).', '', '| Model | Research trades | Research net/t | Research WR | Live trades (closed) | Live net/t | Research formula on live fills | Gap: live − research | Cost-model part | Trade-set + execution part |', '|---|---|---|---|---|---|---|---|---|---|');
     for (const x of MM) {
       const R = J.research[`${x.m}|${P.id}`], r = runsOf(P.id, x.m, 'LIVE', x.mode), ln = agg(r, (s) => s.netPT).med, lr = agg(r, (s) => s.netResPT).med;
       o(`| ${x.lab} | ${fi(R.n)} | ${sg(R.netPT, 2)} | ${pc(R.wr, 1)} | ${fi(agg(r, (s) => s.n).med)} | ${sg(ln, 2)} | ${sg(lr, 2)} | ${sg(ln - R.netPT, 2)} | ${sg(ln - lr, 2)} | ${sg(lr - R.netPT, 2)} |`);
@@ -534,7 +534,7 @@ function stepSynthetic(L, o, args) {
 function main() {
   const args = parseArgs(), t0 = Date.now(), Lo = [], o = (...s) => Lo.push(...(s.length ? s : ['']));
   let J;
-  if (args.report) { J = JSON.parse(fs.readFileSync(args.report, 'utf8')); report(J, o); }
+  if (args.report) { J = JSON.parse(fs.readFileSync(args.report, 'utf8')); if (args.head) o(fs.readFileSync(args.head, 'utf8').replace(/\s+$/, ''), ''); report(J, o); }
   else {
     const L = load20(args), step = args.step || 'parity';
     o(`<!-- r20-live-account.mjs --step ${step} --cut ${L.cut} | ${L.U.symbols.length} EGX100 + ${L.E.symbols.length} OPEN extra stocks | calendar ${L.W.cal[0]} .. ${L.W.cal[L.W.cal.length - 1]} -->`, '');
