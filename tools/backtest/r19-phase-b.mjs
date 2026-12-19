@@ -482,6 +482,19 @@ function stepSynthetic(L, o) {
   J.ONE = list[0][1];
   return J;
 }
+// Whole-record matched random-skip control for named variants (information; hindsight rows): --step ctl --models U5,U3
+function stepCtl(L, o, args) {
+  const F = rowsFactory(L), ids = String(args.models || '').split(',').filter(Boolean), J = {};
+  checkParity(L, F, o);
+  o('## Whole-record matched random-skip control (information; the variants were not chosen by the walk-forward on these rows)', '', '| Variant | Trades | net/t | Control net/t (min … max, mean) | loss/t | Control loss/t (mean) | WR | Control WR (mean) | mW | Control mW (mean) | Beats both | Beats net/t | Paired t (years, net/t) |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const id of ids) {
+    const v = metricsB(F.recOf(id)), c = controlSeeds(F, id), b2 = c.filter((s) => v.netPT > s.netPT && v.lossPT > s.lossPT).length, b1 = c.filter((s) => v.netPT > s.netPT).length, t = yearT(F.recOf(id), F.recOf('ONE'));
+    o(`| ${id} | ${fi(v.n)} | ${sg(v.netPT, 2)}% | ${Math.min(...c.map((s) => s.netPT)).toFixed(2)} … ${Math.max(...c.map((s) => s.netPT)).toFixed(2)} (${sg(mean(c.map((s) => s.netPT)), 2)})% | ${sg(v.lossPT, 2)}% | ${sg(mean(c.map((s) => s.lossPT)), 2)}% | ${v.wr.toFixed(2)}% | ${mean(c.map((s) => s.wr)).toFixed(2)}% | ${sg(v.mW, 2)}% | ${sg(mean(c.map((s) => s.mW)), 2)}% | ${b2}/20 | ${b1}/20 | ${t.t.toFixed(2)} |`);
+    J[id] = { m: v, beat: b2, beatN: b1, t: t.t, ctl: c };
+  }
+  o('');
+  return J;
+}
 // EXAM entry point (coordinator only; never run by the researcher): a Phase B model vs ONE on the EXAM stocks.
 function stepExam(L, o, args) {
   if (!args['confirm-exam']) throw new Error('EXAM is run once by the coordinator: add --confirm-exam');
@@ -496,7 +509,7 @@ function stepExam(L, o, args) {
 function main() {
   const args = parseArgs(), t0 = Date.now(), Lo = [], o = (...s) => Lo.push(...(s.length ? s : ['']));
   const step = args.step || 'parity', L = load19(args);
-  const J = args.exam ? stepExam(L, o, args) : step === 'parity' ? (() => { o('## Parity', ''); return checkParity(L, rowsFactory(L), o); })() : step === 'all' ? stepAll(L, o, args) : step === 'synthetic' ? stepSynthetic(L, o) : (() => { throw new Error('unknown --step'); })();
+  const J = args.exam ? stepExam(L, o, args) : step === 'parity' ? (() => { o('## Parity', ''); return checkParity(L, rowsFactory(L), o); })() : step === 'all' ? stepAll(L, o, args) : step === 'synthetic' ? stepSynthetic(L, o) : step === 'ctl' ? stepCtl(L, o, args) : (() => { throw new Error('unknown --step'); })();
   o(`<!-- run time ${((Date.now() - t0) / 1000).toFixed(0)} s -->`);
   const text = Lo.join('\n');
   if (args.out) fs.writeFileSync(args.out, text + '\n');
