@@ -6,8 +6,8 @@ on EGX: validate by disabling one of them, and test changing their numbers."
 
 **Approval note.** The approval prompt timed out after the user had asked to run the test. Per the standing rule the
 coordinator took the stricter option: **Phase A (descriptive, no tuning) runs now; Phase B runs only after the user has
-seen Phase A.** Scope: the **PB trigger as the indicator works today** (the score gates only PB in ONE), judged
-through ONE's exits. Applying points to BO / TR as filters is out of scope unless the user asks.
+seen Phase A.** Scope: the PB trigger as the indicator works today, judged through ONE's exits, **widened by
+Amendment 1 (below) to all three triggers under one standard mechanism.**
 
 ## What earlier rounds already say (read `references/research-findings.md`)
 - The 7 points gate only ONE's PB trigger, about 1/3 of ONE's trades (r7: BO 1,297 · PB 1,085 · TR 1,056). A PB-only
@@ -99,6 +99,36 @@ trade; summed net shown too), lower total loss **and** loss per trade, DD not de
 mean shuffled streak (≤ ONE), or median win (≥ ONE − 0.5 pt); both periods keep WR and loss per trade; beats a matched
 random PB-skip control (same share, 20 seeds) in ≥ 18/20; double-costs reported; t ≥ 3 if > 100 candidates.
 PROMISING: WR and loss lines hold; the rest miss by ≤ 5% / ≤ 2 years / ≥ 16/20 / t ≥ 2.5. FAIL otherwise.
+
+## Amendment 1 — one standard mechanism for all three triggers (user, 2026-12-17, before any round-19 result)
+**User request:** "What if it's not only PB, and we standardise one mechanism?" Today the score gates only PB; BO and
+TR ignore it. This amendment measures the same pillars, points and indicators on **every** ONE trigger, and adds a
+Phase B family where one scoring gate applies to BO, PB and TR alike.
+
+**Phase A additions (run now, same rules A2–A4):**
+- **Population U:** every ONE signal bar from all three sources (BO, PB, TR), each simulated independently with ONE's
+  exits from the next open (no slot, no hidden-slot blocking). Every A1 feature and each of the 7 points is computed on
+  that bar, long side, exactly as for S. For BO and TR, the zone-specific pillars (zone touch, displacement,
+  Confirmation) don't apply: report them as n/a.
+- Report every feature **pooled over U and per source** (BO / PB / TR). The A3 "counts" rule is applied pooled and per
+  source. A feature that counts pooled but flips sign in one source is labelled **source-specific** and is not a
+  candidate for the unified gate.
+- Report the **today's score** (points earned of 6, killzone constant) as quintile-style buckets 0–6 per source: does a
+  higher score mean better trades on any trigger?
+
+**Phase B addition: family U, the unified gate (≤ 6 variants; total cap raised from 40 to 46, declared now):**
+- U1: today's score, minScore 5 of 7 (killzone earned), applied to BO, PB and TR alike.
+- U2 / U3: the same with minScore 4 / 6 (neighbours).
+- U4: a standard score built only from the features that count pooled under A3 (A4 shortlist plus counted points),
+  gate = at least half of them true, applied to all three.
+- U5: U4 with "all of them true".
+- U0 (reference, the other end): no score anywhere (PB ungated too).
+Skip semantics: a skipped signal leaves the stock free; a later signal on the same stock may open (one position per
+stock as today). Same walk-forward, selection rule and pass gate as the rest of Phase B.
+
+**Prior evidence to weigh (not a rule):** round 13 applied a 5-factor score (Astra, ≥ 55–80) to all ONE signals and
+FAILED the walk-forward; the entry money-flow check found no separation for RSI / MFI / CMF / volume ratio on ONE's
+entries. Family U differs in using the indicator's own points and only those that count in Phase A.
 
 ## Skeptic checks (on top of the skill checklist)
 Independent re-run of Phase A tables; ONE parity 0 differ; the setup population is causal (pivots used only after their
