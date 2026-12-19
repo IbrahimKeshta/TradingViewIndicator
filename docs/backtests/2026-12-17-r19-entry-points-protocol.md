@@ -130,6 +130,38 @@ stock as today). Same walk-forward, selection rule and pass gate as the rest of 
 FAILED the walk-forward; the entry money-flow check found no separation for RSI / MFI / CMF / volume ratio on ONE's
 entries. Family U differs in using the indicator's own points and only those that count in Phase A.
 
+## Amendment 2 — Phase B go-ahead, the index filter on all triggers, comparability (user, 2026-12-17, after Phase A, before any Phase B result)
+**User go-ahead:** run Phase B as declared, plus ONE vs ONE + index filter on its own, and compare them.
+
+**Honesty note.** X-IDX was chosen **after** seeing Phase A (it was the one robust feature), so it is data-snooped. It enters
+the candidate count, and it must pass the matched random-skip control and the t ≥ 3 bar like every other variant. Its
+Phase A per-signal edge is not evidence that it helps ONE's one-position book.
+
+**New variants (cap raised from 46 to 50):**
+- **X-IDX:** ONE with the engine's index trend (`indexMode` Auto, EGX30/EGX70, read without look-ahead as in Phase A)
+  required **not Down** for BO, PB and TR signals alike. A skipped signal leaves the stock free (same rule as family U).
+  It has no knobs. It is run as a fixed rule on the whole record **and** is a candidate in the walk-forward.
+- **X-IDX-BO / X-IDX-PB / X-IDX-TR** (decomposition, information only, not candidates): the filter on one trigger at a time.
+  X-IDX-PB is the same as the declared pillar variant "index trend on"; run it once and report it under both names.
+- **Matched control:** skip the same share of ONE's signals per year at random, 20 seeds. X-IDX must beat it on net per trade
+  and loss per trade in ≥ 18/20 seeds.
+
+**Momentum settings in Phase B (fixing the ≤ 10 cap before any result):** the five fixed momentum variants (RSI only, MACD only,
+Stoch only, RSI + MACD both required, momentum off), plus the **5 counting settings with the largest 2008–19 net-per-trade
+difference** in `phase-a.md` §3. Report median win and the 0–2% share first for every momentum variant (skeptic H2).
+**Family U, concretely:** U4 = P-IDX or C-CMF top quintile (at least half of the two); U5 = both. C-CMF's cut is the pre-2020
+Q5 boundary from Phase A.
+
+**Comparability (fixed now).** Two kinds of number exist and are never mixed in one table:
+1. **Phase A per-signal numbers** (every signal simulated alone, no slot). They describe features. They are **not** comparable to
+   ONE's book and are not shown beside Phase B rows.
+2. **Phase B book numbers**: ONE, X-IDX, every Phase B variant and the walk-forward PICK, all from **one harness**: r6 fills, the
+   same universe and cut (2026-12-16), one position per stock, BO/PB/TR priority, hidden PB/TR slots, `spansJump` excluded, the
+   sized 10-slot book over the same 20 tie orders and the same shuffled-streak seeds. Only these are compared with each other.
+Within Phase B there are two views, labelled as such: the **whole-record row per variant (hindsight)** and the **walk-forward
+record** (each year picked from earlier years only). X-IDX appears in both. The user's comparison table puts ONE, X-IDX, the
+walk-forward PICK and the best whole-record variant of each family side by side, in the two standard tables.
+
 ## Skeptic checks (on top of the skill checklist)
 Independent re-run of Phase A tables; ONE parity 0 differ; the setup population is causal (pivots used only after their
 confirmation bars; HTF read one closed bar back; index without look-ahead; confirmation group measured at the
