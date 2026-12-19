@@ -74,6 +74,8 @@ export const DEFAULTS = Object.freeze({
   requireConfirmation: false,
   confirmMaxWait: 3,
   requireAvwap: false,
+  // Research (round 19): true drops the PB range pillar (a pullback setup may open inside a major range). Default false = Pine.
+  relaxRange: false,
   // Index filter
   requireIndexTrend: false,
   indexMode: 'Auto', // "Auto" | "EGX30" | "EGX70"
@@ -1040,8 +1042,9 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
     const csL = confirmState(true, i), csS = confirmState(false, i);
     const [ofLong, scoreLong] = scoreTally(csL);
     const [ofShort, scoreShort] = scoreTally(csS);
-    const bullHardOk = intSt.trend === 'up' && effBullHit && !inRange && htfLongOk(i) && idxLongOkAt(i) && avwapLongOk;
-    const bearHardOk = intSt.trend === 'down' && effBearHit && !inRange && htfShortOk(i) && idxShortOkAt(i) && avwapShortOk;
+    const rangeBlocks = inRange && !cfg.relaxRange;
+    const bullHardOk = intSt.trend === 'up' && effBullHit && !rangeBlocks && htfLongOk(i) && idxLongOkAt(i) && avwapLongOk;
+    const bearHardOk = intSt.trend === 'down' && effBearHit && !rangeBlocks && htfShortOk(i) && idxShortOkAt(i) && avwapShortOk;
     const longSetup = bullHardOk && scoreLong >= cfg.minScore && filtLongOk(i);
     const shortSetup = bearHardOk && scoreShort >= cfg.minScore;
     serLongSetup[i] = longSetup ? 1 : 0; serShortSetup[i] = shortSetup ? 1 : 0;
@@ -1050,7 +1053,7 @@ export function runEngine(bars, userCfg = {}, opts = {}) {
       // and the reason is the FIRST unmet condition in the order the gate applies them. 'bar not closed' is the panel's.
       const gl = intSt.trend !== 'down', cs = gl ? csL : csS;
       const gScore = gl ? scoreLong : scoreShort, gOf = gl ? ofLong : ofShort;
-      const reason = intSt.trend === null ? 'no trend' : inRange ? 'in range'
+      const reason = intSt.trend === null ? 'no trend' : rangeBlocks ? 'in range'
         : !(gl ? htfLongOk(i) : htfShortOk(i)) ? 'htf bias'
         : !(gl ? idxLongOkAt(i) : idxShortOkAt(i)) ? 'index trend'
         : !(gl ? avwapLongOk : avwapShortOk) ? 'anchored vwap'
@@ -1185,3 +1188,6 @@ export function summarize(trades, filter = () => true) {
   for (const t of trades) if (filter(t)) { n++; if (t.r > 0) wins++; r += t.r; }
   return { n, wins, r };
 }
+
+// Research export (round 19): the Pine-identical ta.* helpers above, so research scripts use the very same code.
+export const TA = Object.freeze({ taSma, taRma, taEma, taRsi, taAtr, taHighest, taLowest, taCmf, taMfi });
