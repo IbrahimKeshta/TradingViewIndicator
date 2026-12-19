@@ -1,0 +1,2 @@
+- cut 2013-12-31: years 2008:ONE 2009:U5 2010:U5 2011:U5 2012:U5 2013:U5 | pick differ 0 | training-stat rows differ 0
+- cut 2019-12-31: years 2008:ONE 2009:U5 2010:U5 2011:U5 2012:U5 2013:U5 2014:U5 2015:U5 2016:X-IDX 2017:X-IDX 2018:X-IDX 2019:U5 | pick differ 0 | training-stat rows differ 0
