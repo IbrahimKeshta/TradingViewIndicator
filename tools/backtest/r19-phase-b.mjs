@@ -42,8 +42,8 @@ import { loadList } from './rd-breakout.mjs';
 import { runEngine, TA } from './ict-engine.mjs';
 import { EGX_CFG } from './scan-core.mjs';
 import { htfBiasSeries } from '../thndrx/htf.mjs';
-import { ctx6, run6, ONE_M, parity, chain, trainRows, YEARS, WF_FROM } from './r6-f04.mjs';
-import { REC_TO } from './r9-stocks.mjs';
+import { ctx6, run6, ONE_M, parity, chain, trainRows, yearly, YEARS, WF_FROM } from './r6-f04.mjs';
+import { REC_TO, shuffleBars } from './r9-stocks.mjs';
 import { streakAt } from './r5-hybrid.mjs';
 import { streakExit } from './r8-f04.mjs';
 import { streakShuf } from './r14-regime-gate.mjs';
@@ -342,13 +342,14 @@ function stepWhole(L, F, o, J) {
   o('Definitions: ' + ids.map((id) => `${id} = ${specOf(id).desc}${specOf(id).nb.length ? ` [nb ${specOf(id).nb.join(', ')}]` : ''}`).join('; ') + '.', '');
   // mechanics: what each variant changed vs ONE
   const one = F.recOf('ONE'), A = new Set(one.map(keyOf)), Ao = new Set(one.map((r) => `${r.sym}|${r.open}`));
-  o('### What each variant changed (record trades)', '', '| Variant | Trades | Same entry as ONE | Identical trade | ONE trades missing | New entries | BO / PB / TR trades |', '|---|---|---|---|---|---|---|');
+  o('### What each variant changed (record trades)', '', '| Variant | Trades | Same entry as ONE | Identical trade | ONE trades missing | New entries | BO / PB / TR trades | Signal bars BO / PB / TR (all years, before slots) |', '|---|---|---|---|---|---|---|---|');
   J.mech = {};
   for (const id of ['ONE', ...ids]) {
-    const r = F.recOf(id), B = new Set(r.map((x) => `${x.sym}|${x.open}`)), sp = srcSplit(r);
-    const m = { n: r.length, same: r.filter((x) => Ao.has(`${x.sym}|${x.open}`)).length, ident: r.filter((x) => A.has(keyOf(x))).length, miss: one.filter((x) => !B.has(`${x.sym}|${x.open}`)).length, extra: r.filter((x) => !Ao.has(`${x.sym}|${x.open}`)).length, src: sp.map((x) => x.n) };
+    const r = F.recOf(id), B = new Set(r.map((x) => `${x.sym}|${x.open}`)), sp = srcSplit(r), sb = { BO: 0, PB: 0, TR: 0 };
+    for (const a of F.sigsOf(id)) for (const s of a) if (s) sb[s]++;
+    const m = { n: r.length, same: r.filter((x) => Ao.has(`${x.sym}|${x.open}`)).length, ident: r.filter((x) => A.has(keyOf(x))).length, miss: one.filter((x) => !B.has(`${x.sym}|${x.open}`)).length, extra: r.filter((x) => !Ao.has(`${x.sym}|${x.open}`)).length, src: sp.map((x) => x.n), sig: sb };
     J.mech[id] = m;
-    o(`| ${id} | ${fi(m.n)} | ${fi(m.same)} | ${fi(m.ident)} | ${fi(m.miss)} | ${fi(m.extra)} | ${m.src.map(fi).join(' / ')} |`);
+    o(`| ${id} | ${fi(m.n)} | ${fi(m.same)} | ${fi(m.ident)} | ${fi(m.miss)} | ${fi(m.extra)} | ${m.src.map(fi).join(' / ')} | ${fi(sb.BO)} / ${fi(sb.PB)} / ${fi(sb.TR)} |`);
   }
   o('');
 }
@@ -374,6 +375,11 @@ function stepXidx(L, F, D, o, J) {
   o('### Decomposition by trigger (trades inside each book, whole record)', '', '| Book | Source | Trades | WR | mW | net/t | loss/t |', '|---|---|---|---|---|---|---|');
   for (const [lab, rows] of [['ONE', one], ['X-IDX', x]]) for (const s of srcSplit(rows)) o(`| ${lab} | ${s.s} | ${fi(s.n)} | ${pc(s.wr, 2)} | ${sg(s.mW, 2)}% | ${sg(s.netPT, 2)}% | ${sg(s.lossPT, 2)}% |`);
   o('', 'Rows X-IDX-BO / -PB / -TR above apply the filter to one trigger at a time (information, not candidates).', '');
+  // why the sized DD moves the other way (information): per-year sized book, one tie order (r6 yearly: eqSim 1% risk / 10 slots / 1x)
+  const yo = yearly(one), yx = yearly(x);
+  o('### Sized book by year (information: r6 `yearly`, one tie order, 1% risk / 10 slots; trades opened that year)', '', '| Year | ONE n | ONE ret | ONE DD | X-IDX n | X-IDX ret | X-IDX DD |', '|---|---|---|---|---|---|---|');
+  for (const Y of YEARS) o(`| ${Y} | ${yo[Y].n} | ${sg(yo[Y].ret, 1)}% | ${yo[Y].dd.toFixed(1)}% | ${yx[Y].n} | ${sg(yx[Y].ret, 1)}% | ${yx[Y].dd.toFixed(1)}% |`);
+  o('');
   const g = gate19(b, v, { beat }, tN.t);
   o('### X-IDX fixed rule vs ONE: gate items (whole record; hindsight-chosen rule)', '', `| ${Object.values(RULES19).join(' | ')} | Verdict |`, '|' + '---|'.repeat(Object.keys(RULES19).length + 1),
     `| ${Object.keys(RULES19).map((k) => yn(g[k])).join(' | ')} | **${g.verdict}** |`, '');
@@ -449,6 +455,33 @@ function stepAll(L, o, args) {
   o(...outs.whole, ...outs.x, ...outs.wf);
   return J;
 }
+// Synthetic random-walk sanity (skill checklist; once per new rule type): every stock's bars shuffled (r9 shuffleBars, EGX100 seeds
+// 9500 + k, extras 9700 + k, as Phase A); index and market series stay real. X-IDX, P-IDX, U5 and U1 against ONE and their matched
+// random-skip controls. A filter that only times the (real) index may still separate on noise; a stock-level look-ahead would show
+// as a large edge of the score / CMF rules over their controls.
+function stepSynthetic(L, o) {
+  const shuf = (S, s0) => ({ ...S, bars: Object.fromEntries(S.symbols.map((s, k) => [s, shuffleBars(S.bars[s], s0 + k)])) });
+  const SU = shuf(L.U, 9500), SE = shuf(L.E, 9700), XU = ctx6(SU, L.Mk), XE = ctx6(SE, L.Mk), stocks = [];
+  for (const [S, X, liq] of [[SU, XU, false], [SE, XE, true]]) for (const s of S.symbols)
+    stocks.push({ sym: s, p: X.prep[s], ict: X.ict[s], d: X.D[s], tr: X.T[s], bars: S.bars[s], mintick: S.meta[s]?.mintick ?? 0.01, liq, Mk: L.Mk, idxBars: S.indexBars,
+      valid: (r) => !spansJump(X.jumps, r) && (!liq || liquidAt(S.bars[s], r.openIdx)) });
+  const E = { stocks, stockIdx: new Map(stocks.map((s, k) => [s.sym, k])), cmfCut: L.cmfCut }, F = rowsFactory(E), J = {};
+  let sdif = 0; stocks.forEach((st, k) => { const a = F.sigsOf('ONE')[k], b = sigOf(st); for (let i = 0; i < a.length; i++) if ((a[i] ?? null) !== (b[i] ?? null)) sdif++; });
+  if (sdif) throw new Error('synthetic base signals differ from sigOf: ' + sdif);
+  o('## Synthetic random-walk sanity (shuffled stock bars; index real; information)', '', `Base signal arrays = ONE's sigOf on the shuffled bars: ${sdif} differ.`, '');
+  const ids = ['X-IDX', 'P-IDX', 'U5', 'U1'], list = [['ONE', metricsB(F.recOf('ONE'))]];
+  for (const id of ids) list.push([id, metricsB(F.recOf(id))]);
+  tables19(o, list);
+  o('| Variant | net/t | Control net/t (mean) | loss/t | Control loss/t (mean) | Beats both | Beats net/t |', '|---|---|---|---|---|---|---|');
+  for (const id of ids) {
+    const v = list.find((x) => x[0] === id)[1], c = controlSeeds(F, id), b2 = c.filter((s) => v.netPT > s.netPT && v.lossPT > s.lossPT).length, b1 = c.filter((s) => v.netPT > s.netPT).length;
+    o(`| ${id} | ${sg(v.netPT, 2)}% | ${sg(mean(c.map((s) => s.netPT)), 2)}% | ${sg(v.lossPT, 2)}% | ${sg(mean(c.map((s) => s.lossPT)), 2)}% | ${b2}/20 | ${b1}/20 |`);
+    J[id] = { m: v, beat: b2, beatN: b1 };
+  }
+  o('');
+  J.ONE = list[0][1];
+  return J;
+}
 // EXAM entry point (coordinator only; never run by the researcher): a Phase B model vs ONE on the EXAM stocks.
 function stepExam(L, o, args) {
   if (!args['confirm-exam']) throw new Error('EXAM is run once by the coordinator: add --confirm-exam');
@@ -463,7 +496,7 @@ function stepExam(L, o, args) {
 function main() {
   const args = parseArgs(), t0 = Date.now(), Lo = [], o = (...s) => Lo.push(...(s.length ? s : ['']));
   const step = args.step || 'parity', L = load19(args);
-  const J = args.exam ? stepExam(L, o, args) : step === 'parity' ? (() => { o('## Parity', ''); return checkParity(L, rowsFactory(L), o); })() : step === 'all' ? stepAll(L, o, args) : (() => { throw new Error('unknown --step'); })();
+  const J = args.exam ? stepExam(L, o, args) : step === 'parity' ? (() => { o('## Parity', ''); return checkParity(L, rowsFactory(L), o); })() : step === 'all' ? stepAll(L, o, args) : step === 'synthetic' ? stepSynthetic(L, o) : (() => { throw new Error('unknown --step'); })();
   o(`<!-- run time ${((Date.now() - t0) / 1000).toFixed(0)} s -->`);
   const text = Lo.join('\n');
   if (args.out) fs.writeFileSync(args.out, text + '\n');
