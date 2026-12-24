@@ -1,0 +1,18 @@
+ABUK: TV 40 main trades, Node 40, identical entry+exit bar 39
+   TV only : 2001-07-11 -> 2001-08-29  0.14 -> 0.12
+   Node only: 2001-08-07 -> 2001-08-29  0.125 -> 0.127 lock climax_bo
+AMOC: TV 33 main trades, Node 33, identical entry+exit bar 33
+COMI: TV 32 main trades, Node 32, identical entry+exit bar 32
+EAST: TV 26 main trades, Node 27, identical entry+exit bar 26
+   Node only: 2001-07-11 -> 2001-09-17  0.061 -> 0.062 lock climax_bo
+EFIH: TV 9 main trades, Node 9, identical entry+exit bar 9
+ETEL: TV 45 main trades, Node 45, identical entry+exit bar 45
+HDBK: TV 33 main trades, Node 33, identical entry+exit bar 33
+HRHO: TV 65 main trades, Node 65, identical entry+exit bar 65
+JUFO: TV 28 main trades, Node 29, identical entry+exit bar 28
+   Node only: 2010-11-10 -> 2010-12-09  2.082 -> 2.143 lock accum
+ORAS: TV 9 main trades, Node 9, identical entry+exit bar 9
+SWDY: TV 43 main trades, Node 43, identical entry+exit bar 43
+TMGH: TV 41 main trades, Node 40, identical entry+exit bar 40
+   TV only : 2008-02-04 -> 2008-04-16  10.04 -> 8.81
+TOTAL: TV 404, Node 405, identical 402
